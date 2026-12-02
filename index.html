@@ -773,10 +773,10 @@ const I18N = {
     modalPrivacyP1:'ArtQR Studio 採用 100% 純前端離線架構。你的相片、Wi-Fi 密碼、名片資料與所有 QR Code 均只在瀏覽器記憶體中運算，絕不傳送至任何外部伺服器。',
     modalPrivacyP2:'即使完全斷開網路，所有功能（包含 PNG / 向量 SVG / WebP 匯出）依然可以正常運作。',
     kbPaste:'直接貼上剪貼簿相片', kbExport:'快速匯出高畫質 PNG', kbEsc:'關閉彈窗',
-    healthOk:'掃描優良', healthWarn:'掃描良好', healthBad:'對比偏低',
+    healthOk:'對比優良（估算）', healthWarn:'對比一般（估算）', healthBad:'對比偏低',
     toastRandom:'已套用隨機風格（原相保持不變）', toastAutoFix:'已套用最佳掃描安全參數', toastReset:'已重置樣式設定',
     toastPalette:'已從相片提取協調配色', toastNoPhoto:'請先上傳相片或選擇範例', toastCopiedImg:'已複製圖片到剪貼簿',
-    toastCopyImgFail:'瀏覽器不支援直接複製圖片，請使用下載 PNG', toastCopiedPayload:'已複製編碼字串',
+    toastCopyImgFail:'瀏覽器不支援直接複製圖片，請使用下載 PNG', toastCopiedPayload:'已複製編碼字串', toastCopyPayloadFail:'無法複製，請檢查瀏覽器剪貼簿權限',
     toastJsonExported:'已匯出風格設定檔 JSON', toastJsonImported:'已成功匯入風格設定', toastJsonInvalid:'JSON 檔案格式無效',
     toastPng:'已開始下載高畫質 PNG', toastSvg:'已開始下載向量 SVG', toastWebp:'已開始下載 WebP'
   },
@@ -816,10 +816,10 @@ const I18N = {
     modalPrivacyP1:'ArtQR Studio runs 100% client-side inside your browser. Your photos, Wi-Fi passwords, vCards, and QR codes never leave your device.',
     modalPrivacyP2:'Works completely offline with zero external runtime dependencies.',
     kbPaste:'Paste image from clipboard', kbExport:'Quick export high-res PNG', kbEsc:'Close modal',
-    healthOk:'Excellent', healthWarn:'Good', healthBad:'Risk',
+    healthOk:'High contrast (estimate)', healthWarn:'Moderate contrast (estimate)', healthBad:'Risk',
     toastRandom:'Applied random QR style (photo untouched)', toastAutoFix:'Applied scan-safe parameters', toastReset:'Reset style to defaults',
     toastPalette:'Extracted harmonious palette from photo', toastNoPhoto:'Please upload a photo or select a sample first', toastCopiedImg:'Copied QR image to clipboard',
-    toastCopyImgFail:'Clipboard image copy unsupported — use Download PNG', toastCopiedPayload:'Copied encoded payload',
+    toastCopyImgFail:'Clipboard image copy unsupported — use Download PNG', toastCopiedPayload:'Copied encoded payload', toastCopyPayloadFail:'Copy failed — check browser clipboard permissions',
     toastJsonExported:'Exported style JSON', toastJsonImported:'Imported style JSON', toastJsonInvalid:'Invalid JSON file',
     toastPng:'Downloading high-res PNG', toastSvg:'Downloading vector SVG', toastWebp:'Downloading WebP'
   },
@@ -859,10 +859,10 @@ const I18N = {
     modalPrivacyP1:'ArtQR Studio 采用 100% 纯前端离线架构。你的相片、Wi-Fi 密码、名片数据与所有二维码仅在浏览器内存中运算，绝不上传至任何外部服务器。',
     modalPrivacyP2:'即使完全断开网络，所有功能（包含 PNG / 矢量 SVG / WebP 导出）依然可以正常工作。',
     kbPaste:'直接粘贴剪贴板相片', kbExport:'快速导出高清 PNG', kbEsc:'关闭弹窗',
-    healthOk:'扫描优良', healthWarn:'扫描良好', healthBad:'对比偏低',
+    healthOk:'对比优良（估算）', healthWarn:'对比一般（估算）', healthBad:'对比偏低',
     toastRandom:'已应用随机风格（原图保持不变）', toastAutoFix:'已应用最佳扫描安全参数', toastReset:'已重置样式设置',
     toastPalette:'已从相片提取协调配色', toastNoPhoto:'请先上传相片或选择示例', toastCopiedImg:'已复制图片到剪贴板',
-    toastCopyImgFail:'浏览器不支持直接复制图片，请使用下载 PNG', toastCopiedPayload:'已复制编码字符串',
+    toastCopyImgFail:'浏览器不支持直接复制图片，请使用下载 PNG', toastCopiedPayload:'已复制编码字符串', toastCopyPayloadFail:'无法复制，请检查浏览器剪贴板权限',
     toastJsonExported:'已导出风格 JSON', toastJsonImported:'已成功导入风格设置', toastJsonInvalid:'JSON 文件格式无效',
     toastPng:'已开始下载高清 PNG', toastSvg:'已开始下载矢量 SVG', toastWebp:'已开始下载 WebP'
   },
@@ -902,10 +902,10 @@ const I18N = {
     modalPrivacyP1:'ArtQR Studio は 100% ブラウザ内で完結します。写真、Wi-Fi パスワード、名刺情報などが外部サーバーへ送信されることはありません。',
     modalPrivacyP2:'オフライン環境でも PNG / ベクター SVG / WebP の書き出しを含め全機能が動作します。',
     kbPaste:'クリップボードから写真を貼り付け', kbExport:'高画質 PNG を即時書き出し', kbEsc:'モーダルを閉じる',
-    healthOk:'読取良好', healthWarn:'読取可能', healthBad:'コントラスト低下',
+    healthOk:'高コントラスト（推定）', healthWarn:'中コントラスト（推定）', healthBad:'コントラスト低下',
     toastRandom:'ランダムスタイルを適用しました（写真はそのまま）', toastAutoFix:'読取安全パラメータを適用しました', toastReset:'スタイルをリセットしました',
     toastPalette:'写真から調和する配色を抽出しました', toastNoPhoto:'先に写真をアップロードしてください', toastCopiedImg:'画像をクリップボードにコピーしました',
-    toastCopyImgFail:'画像コピー非対応のため PNG ダウンロードをご利用ください', toastCopiedPayload:'エンコード文字列をコピーしました',
+    toastCopyImgFail:'画像コピー非対応のため PNG ダウンロードをご利用ください', toastCopiedPayload:'エンコード文字列をコピーしました', toastCopyPayloadFail:'コピーできません。ブラウザのクリップボード権限を確認してください',
     toastJsonExported:'スタイル JSON を書き出しました', toastJsonImported:'スタイル JSON を読み込みました', toastJsonInvalid:'無効な JSON ファイルです',
     toastPng:'高画質 PNG をダウンロード中', toastSvg:'ベクター SVG をダウンロード中', toastWebp:'WebP をダウンロード中'
   }
@@ -1044,9 +1044,12 @@ const QR = (() => {
   const $ = id => document.getElementById(id);
   const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
 
+  const getPref = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const setPref = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+
   const state = {
-    lang: localStorage.getItem('artqr_lang') || (navigator.language.startsWith('ja') ? 'ja' : navigator.language.startsWith('zh-CN') ? 'zh-Hans' : navigator.language.startsWith('zh') ? 'zh-Hant' : 'en'),
-    theme: localStorage.getItem('artqr_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+    lang: getPref('artqr_lang') || (navigator.language.startsWith('ja') ? 'ja' : /^zh-(CN|SG|Hans)(-|$)/i.test(navigator.language) ? 'zh-Hans' : navigator.language.startsWith('zh') ? 'zh-Hant' : 'en'),
+    theme: getPref('artqr_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
     activeType: 'url', bgMode: 'photo', cleanCanvas: 'white', pattern: 'liquid', eyeStyle: 'leaf',
     activePreset: 'botanical', backdrop: 'light', scanSim: false, zoom1to1: false,
     sourceImage: null, workImage: null, logoImage: null, qr: null, payload: 'https://example.com', layout: null
@@ -1063,7 +1066,7 @@ const QR = (() => {
   function applyI18n(lang) {
     try {
       state.lang = I18N[lang] ? lang : 'en';
-      localStorage.setItem('artqr_lang', state.lang);
+      setPref('artqr_lang', state.lang);
       document.documentElement.lang = state.lang;
       document.title = t('docTitle');
       if ($('langSelect')) $('langSelect').value = state.lang;
@@ -1077,7 +1080,7 @@ const QR = (() => {
 
   function applyTheme(theme) {
     state.theme = theme === 'dark' ? 'dark' : 'light';
-    localStorage.setItem('artqr_theme', state.theme);
+    setPref('artqr_theme', state.theme);
     document.documentElement.setAttribute('data-theme', state.theme);
     if ($('iconSun')) $('iconSun').classList.toggle('hidden', state.theme !== 'dark');
     if ($('iconMoon')) $('iconMoon').classList.toggle('hidden', state.theme === 'dark');
@@ -1725,6 +1728,8 @@ const QR = (() => {
       $('payloadPreviewText').textContent = state.payload.length > 160 ? state.payload.slice(0,160)+'…' : state.payload;
     } catch (e) {
       state.qr = null;
+      const cv = $('qrCanvas'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+      for (const id of ['statVer','statMatrix','statBytes','statMask','statHealth','payloadBytesMini','payloadPreviewText']) $(id).textContent = '—';
       $('errorBanner').textContent = e.message;
       $('errorBanner').classList.remove('hidden');
     }
@@ -1869,18 +1874,21 @@ const QR = (() => {
     applyPreset(keys[Math.floor(Math.random() * keys.length)]);
     showToast(t('toastRandom'));
   });
-  on('autoFixBtn', 'click', () => {
+  function applyScanSafeStyle() {
+    state.pattern = 'classic'; state.eyeStyle = 'square'; state.activePreset = null;
+    document.querySelectorAll('#patternGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.pattern === state.pattern));
+    document.querySelectorAll('#eyeGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.eye === state.eyeStyle));
+    document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
+    Object.entries({photoOpacity:'70',dotScale:'96',finderBlend:'classic',colorMode:'solid',color1:'#163b2b',color2:'#163b2b',eyeColor:'#163b2b',frameStyle:'none',minVerSelect:'1'}).forEach(([id,value]) => $(id).value=value);
+    $('softAlign').checked = false;
     $('ecSelect').value = 'H'; $('quietZone').value = '4'; $('maskSelect').value = 'auto';
-    $('dotScale').value = state.bgMode === 'photo' ? '56' : '84'; $('smartFusion').checked = true;
-    if ($('finderBlend').value === 'pure') $('finderBlend').value = 'halo';
-    render(); showToast(t('toastAutoFix'));
-  });
-  on('resetBtn', 'click', () => {
-    $('ecSelect').value = 'H'; $('minVerSelect').value = '4'; $('quietZone').value = '4'; $('maskSelect').value = 'auto';
-    $('dotScale').value = '56'; $('finderBlend').value = 'halo'; $('smartFusion').checked = true; $('softAlign').checked = true;
-    $('centerMode').value = 'none'; $('centerExtra').classList.add('hidden');
-    applyPreset('botanical'); showToast(t('toastReset'));
-  });
+    $('smartFusion').checked = true; $('centerMode').value = 'none';
+    $('centerExtra').classList.add('hidden'); $('logoUploadWrap').classList.add('hidden');
+    if (state.bgMode === 'clean') { state.cleanCanvas = 'white'; document.querySelectorAll('#cleanCanvasGrid .canvas-sw-btn').forEach(b => b.classList.toggle('active', b.dataset.canvas === 'white')); $('cleanColorPickers').classList.add('hidden'); $('cleanBg2Wrap').classList.add('hidden'); setBackdrop('light'); }
+  }
+
+  on('autoFixBtn', 'click', () => { applyScanSafeStyle(); render(); showToast(t('toastAutoFix')); });
+  on('resetBtn', 'click', () => { applyScanSafeStyle(); render(); showToast(t('toastReset')); });
 
   on('exportJsonBtn', 'click', () => {
     try {
@@ -1940,12 +1948,14 @@ const QR = (() => {
       else showToast(t('toastCopyImgFail'));
     } catch { showToast(t('toastCopyImgFail')); }
   });
-  on('copyPayloadBtn', 'click', () => {
-    const ta = document.createElement('textarea'); ta.value = state.payload || ''; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  on('copyPayloadBtn', 'click', async () => {
+    if (!state.qr) return;
+    const value = state.payload;
+    try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(value); showToast(t('toastCopiedPayload')); return; } } catch {}
+    const ta = document.createElement('textarea'); ta.value = value; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast(t('toastCopiedPayload')); }
-    catch { if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => showToast(t('toastCopiedPayload'))).catch(() => {}); }
-    document.body.removeChild(ta);
+    let copied = false; try { copied = document.execCommand('copy'); } catch {} finally { ta.remove(); }
+    showToast(copied ? t('toastCopiedPayload') : t('toastCopyPayloadFail'));
   });
 
   // Bind all live inputs
@@ -1980,13 +1990,7 @@ const QR = (() => {
   // Boot
   applyTheme(state.theme);
   applyI18n(state.lang);
-  // Start with a high-contrast photo design; artistic presets remain available.
-  state.pattern = 'classic'; state.eyeStyle = 'square'; state.activePreset = null;
-  document.querySelectorAll('#patternGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.pattern === state.pattern));
-  document.querySelectorAll('#eyeGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.eye === state.eyeStyle));
-  document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
-  Object.entries({photoOpacity:'70',dotScale:'96',finderBlend:'classic',colorMode:'solid',color1:'#163b2b',color2:'#163b2b',eyeColor:'#163b2b',frameStyle:'none',minVerSelect:'1'}).forEach(([id,value]) => $(id).value=value);
-  $('softAlign').checked = false;
+  applyScanSafeStyle();
   loadSamplePhoto('botanical');
 })();
 </script>
