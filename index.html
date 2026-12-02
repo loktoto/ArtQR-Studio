@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>光影碼 ArtQR Studio — 藝術相片與純淨 QR Code 創作工坊</title>
+<meta name="description" content="100% 離線、隱私優先的專業藝術相片與純淨向量 QR Code 創作工坊。支援 14 款藝術紋理、7 款定位眼、無縫柔霧融合與高解析 PNG/SVG/WebP 匯出。" />
+<meta name="theme-color" content="#2E6F56" />
+<meta property="og:title" content="ArtQR Studio — Artistic Photo & Clean QR Code Generator" />
+<meta property="og:description" content="Create studio-grade artistic photo QR codes and clean vector QR codes 100% client-side with zero uploads." />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232E6F56'/%3E%3Crect x='14' y='14' width='14' height='14' rx='4' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Crect x='36' y='14' width='14' height='14' rx='4' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Crect x='14' y='36' width='14' height='14' rx='4' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='43' cy='43' r='6' fill='%23fff'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #F7F7F5; --surface: #FFFFFF; --subtle: #EFEFEB; --hover: #E7E7E1;
+    --border: #E2E2DC; --border-s: #CECEC6; --ink: #171A18; --ink2: #565E59; --muted: #828A85;
+    --accent: #2E6F56; --accent-h: #235743; --accent-s: #EAF3EF; --accent-b: rgba(46,111,86,0.26);
+    --ok: #1D6B4B; --ok-s: #E6F5EE; --warn: #B07215; --warn-s: #FDF4E4; --bad: #C84545; --bad-s: #FCECEC;
+    --sh-xs: 0 1px 2px rgba(16,24,20,.05); --sh-sm: 0 4px 16px rgba(16,24,20,.06); --sh-lg: 0 18px 44px rgba(16,24,20,.09);
+    --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --nav-h: 58px;
+  }
+  html[data-theme="dark"] {
+    --bg: #0F1115; --surface: #161A20; --subtle: #1D222B; --hover: #252C38;
+    --border: #262D38; --border-s: #37404F; --ink: #F2F4F3; --ink2: #A6B0AA; --muted: #76807A;
+    --accent: #3F8E6F; --accent-h: #4BA380; --accent-s: rgba(63,142,111,0.16); --accent-b: rgba(63,142,111,0.38);
+    --ok: #52B788; --ok-s: rgba(82,183,136,0.14); --warn: #E2A84B; --warn-s: rgba(226,168,75,0.14); --bad: #E66A6A; --bad-s: rgba(230,106,106,0.14);
+    --sh-xs: 0 1px 2px rgba(0,0,0,.3); --sh-sm: 0 4px 18px rgba(0,0,0,.3); --sh-lg: 0 22px 54px rgba(0,0,0,.48);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Inter","PingFang TC","Noto Sans TC","Hiragino Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size: 13.5px; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased;
+    transition: background-color .2s, color .2s;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-s); border-radius: 99px; }
+
+  /* Topbar */
+  header.topbar {
+    position: sticky; top: 0; z-index: 40; height: var(--nav-h);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-in {
+    max-width: 1440px; height: 100%; margin: 0 auto; padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-logo {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent), #4E9B7C); color: #fff;
+    display: grid; place-items: center; box-shadow: 0 4px 12px rgba(46,111,86,.24);
+  }
+  .brand-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .privacy-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--accent-b); background: var(--accent-s); color: var(--accent);
+    font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: inherit;
+  }
+  .privacy-pill:hover { filter: brightness(.95); }
+  .topbar-utils { display: flex; align-items: center; gap: 6px; }
+  @media (max-width: 780px) { .privacy-pill span, .hide-sm { display: none; } }
+
+  /* Buttons & Form Controls */
+  .btn {
+    border: 1px solid transparent; border-radius: var(--r-sm); padding: 7px 11px;
+    font-size: 12.5px; font-weight: 600; font-family: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all .14s; white-space: nowrap; background: transparent; color: var(--ink);
+  }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(46,111,86,.22); }
+  .btn-primary:hover { background: var(--accent-h); }
+  .btn-sec { background: var(--surface); color: var(--ink); border-color: var(--border); box-shadow: var(--sh-xs); }
+  .btn-sec:hover { background: var(--subtle); border-color: var(--border-s); }
+  .btn-soft { background: var(--accent-s); color: var(--accent); border-color: var(--accent-b); }
+  .btn-soft:hover { filter: brightness(.95); }
+  .btn-icon { width: 34px; height: 34px; padding: 0; background: var(--surface); border: 1px solid var(--border); color: var(--ink2); }
+  .btn-icon:hover { color: var(--ink); background: var(--subtle); }
+  .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 7px; }
+  .lang-sel {
+    height: 34px; padding: 0 8px; border-radius: var(--r-sm); border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+
+  /* Workspace */
+  main.workspace {
+    max-width: 1440px; margin: 0 auto; padding: 18px;
+    display: grid; grid-template-columns: 452px minmax(0, 1fr); gap: 22px; align-items: start;
+  }
+  @media (max-width: 1024px) {
+    main.workspace { grid-template-columns: 1fr; padding: 12px; gap: 14px; }
+    aside.stage-col { order: -1; position: static !important; }
+  }
+
+  /* Left Panel */
+  section.studio-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-lg); box-shadow: var(--sh-sm); overflow: hidden;
+  }
+  .studio-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px;
+    background: var(--subtle); border-bottom: 1px solid var(--border);
+  }
+  .studio-tab {
+    border: none; background: transparent; color: var(--ink2); font-family: inherit;
+    font-size: 12.5px; font-weight: 600; padding: 9px 6px; border-radius: 9px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all .14s;
+  }
+  .studio-tab:hover { color: var(--ink); }
+  .studio-tab.active { background: var(--surface); color: var(--ink); box-shadow: var(--sh-xs); }
+  .studio-body { padding: 14px; }
+
+  .segmented {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+    background: var(--subtle); border: 1px solid var(--border); border-radius: var(--r-md); margin-bottom: 12px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--ink2); border-radius: 8px;
+    padding: 8px; font-family: inherit; cursor: pointer; text-align: center; transition: all .14s;
+  }
+  .seg-btn strong { display: block; font-size: 12.5px; font-weight: 700; color: inherit; }
+  .seg-btn small { display: block; font-size: 10.5px; opacity: .8; }
+  .seg-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(46,111,86,.24); }
+
+  .group {
+    padding: 13px; border: 1px solid var(--border); border-radius: var(--r-md);
+    background: var(--bg); margin-bottom: 12px;
+  }
+  .group:last-child { margin-bottom: 0; }
+  .group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .group-title { font-size: 11.5px; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: .04em; }
+  .group-hint { font-size: 11px; color: var(--muted); }
+
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 600; color: var(--ink2); margin-bottom: 4px;
+  }
+  .field label .val { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 700; }
+  input[type="text"], input[type="email"], input[type="tel"], textarea, select {
+    width: 100%; background: var(--surface); border: 1px solid var(--border-s); color: var(--ink);
+    border-radius: var(--r-sm); padding: 7px 10px; font-size: 13px; font-family: inherit; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-s); }
+  textarea { resize: vertical; min-height: 60px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 2px 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  .switch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-sm);
+    background: var(--surface); cursor: pointer; user-select: none; margin-bottom: 9px;
+  }
+  .switch-row:last-child { margin-bottom: 0; }
+  .switch-row span { font-size: 12px; font-weight: 600; color: var(--ink); display: block; }
+  .switch-row small { font-size: 11px; color: var(--muted); display: block; line-height: 1.35; }
+  .switch-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; cursor: pointer; }
+
+  .type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  @media (max-width: 440px) { .type-grid { grid-template-columns: repeat(2, 1fr); } }
+  .type-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--ink2);
+    border-radius: var(--r-sm); padding: 8px 4px; font-size: 11.5px; font-weight: 600; font-family: inherit;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all .14s;
+  }
+  .type-btn:hover { border-color: var(--border-s); color: var(--ink); background: var(--surface); }
+  .type-btn.active { background: var(--accent-s); border-color: var(--accent); color: var(--accent); }
+
+  .visual-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 420px) { .visual-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  .visual-card {
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--ink2);
+    border-radius: 10px; padding: 7px 4px 6px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit; transition: all .14s;
+  }
+  .visual-card:hover { border-color: var(--border-s); color: var(--ink); transform: translateY(-1px); }
+  .visual-card.active { border-color: var(--accent); background: var(--accent-s); color: var(--accent); }
+  .visual-card svg { width: 26px; height: 26px; pointer-events: none; }
+  .visual-card span { font-size: 10.5px; font-weight: 600; text-align: center; line-height: 1.2; pointer-events: none; }
+
+  .preset-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .preset-pill {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; font-family: inherit;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all .14s;
+  }
+  .preset-pill:hover { border-color: var(--border-s); }
+  .preset-pill.active { border-color: var(--accent); background: var(--accent-s); color: var(--accent); }
+  .swatch { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); flex-shrink: 0; }
+
+  .upload-zone {
+    border: 1.5px dashed var(--border-s); border-radius: var(--r-md); padding: 10px;
+    background: var(--surface); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all .14s;
+  }
+  .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: var(--accent-s); }
+  .upload-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: var(--subtle); flex-shrink: 0; }
+  .upload-meta { flex: 1; min-width: 0; }
+  .upload-meta strong { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .upload-meta span { display: block; font-size: 11px; color: var(--muted); }
+  .upload-actions { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .sample-chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink2);
+    border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .sample-chip.active, .sample-chip:hover { border-color: var(--accent); background: var(--accent-s); color: var(--accent); }
+
+  .canvas-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .canvas-sw-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink2);
+    border-radius: 8px; padding: 6px 2px; font-size: 10.5px; font-weight: 600; font-family: inherit;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .canvas-sw-btn.active { border-color: var(--accent); background: var(--accent-s); color: var(--accent); }
+  .c-dot { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(0,0,0,.16); }
+  .c-dot.checker {
+    background-color: #fff;
+    background-image: linear-gradient(45deg,#d4d4ce 25%,transparent 25%),linear-gradient(-45deg,#d4d4ce 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d4d4ce 75%),linear-gradient(-45deg,transparent 75%,#d4d4ce 75%);
+    background-size: 8px 8px; background-position: 0 0,0 4px,4px -4px,-4px 0;
+  }
+
+  .color-chip {
+    display: flex; align-items: center; gap: 6px; background: var(--surface);
+    border: 1px solid var(--border-s); border-radius: var(--r-sm); padding: 4px 7px;
+  }
+  .color-chip input[type="color"] { width: 22px; height: 22px; border: none; background: transparent; padding: 0; cursor: pointer; }
+  .color-chip span { font-size: 11px; color: var(--ink2); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  details.acc { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); margin-bottom: 10px; overflow: hidden; }
+  details.acc:last-child { margin-bottom: 0; }
+  details.acc summary {
+    list-style: none; padding: 10px 13px; font-size: 12.5px; font-weight: 700; color: var(--ink);
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between; background: var(--surface);
+  }
+  details.acc summary::-webkit-details-marker { display: none; }
+  details.acc summary::after { content: ""; width: 6px; height: 6px; border-right: 1.8px solid var(--muted); border-bottom: 1.8px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+  details.acc[open] summary::after { transform: rotate(-135deg); }
+  details.acc[open] summary { border-bottom: 1px solid var(--border); }
+  .acc-body { padding: 12px; }
+
+  /* Right Stage */
+  aside.stage-col { position: sticky; top: calc(var(--nav-h) + 18px); }
+  .stage-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 15px; box-shadow: var(--sh-sm); }
+  .stage-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .stage-group { display: inline-flex; align-items: center; gap: 3px; background: var(--subtle); padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
+  .stage-btn {
+    border: none; background: transparent; color: var(--ink2); padding: 5px 8px; border-radius: 6px;
+    font-size: 11.5px; font-weight: 600; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .stage-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--sh-xs); }
+
+  .viewport {
+    border-radius: var(--r-md); border: 1px solid var(--border); min-height: 430px; padding: 22px;
+    display: grid; place-items: center; position: relative; overflow: auto;
+  }
+  .viewport.bg-light { background: #F4F3EE; }
+  .viewport.bg-gray { background: #D6D8DC; }
+  .viewport.bg-dark { background: #14171C; }
+  .viewport.bg-checker {
+    background-color: #EBEBE6;
+    background-image: linear-gradient(45deg,#D5D5CE 25%,transparent 25%),linear-gradient(-45deg,#D5D5CE 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#D5D5CE 75%),linear-gradient(-45deg,transparent 75%,#D5D5CE 75%);
+    background-size: 20px 20px; background-position: 0 0,0 10px,10px -10px,-10px 0;
+  }
+  #qrCanvas { max-width: 100%; max-height: 490px; width: auto; height: auto; border-radius: 8px; box-shadow: var(--sh-lg); touch-action: none; }
+  #qrCanvas.zoom-1to1 { max-width: none; max-height: none; }
+  #qrCanvas.scan-sim { filter: grayscale(100%) contrast(82%) brightness(104%); }
+  #qrCanvas.pannable { cursor: grab; }
+  #qrCanvas.pannable:active { cursor: grabbing; }
+  .pan-hint {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(20,24,22,.72); color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 999px; pointer-events: none;
+  }
+
+  .diag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; background: var(--subtle); border: 1px solid var(--border); color: var(--ink2);
+  }
+  .pill strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pill.ok { background: var(--ok-s); border-color: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); }
+  .pill.warn { background: var(--warn-s); border-color: color-mix(in srgb, var(--warn) 30%, transparent); color: var(--warn); }
+  .pill.bad { background: var(--bad-s); border-color: color-mix(in srgb, var(--bad) 30%, transparent); color: var(--bad); }
+
+  .export-dock { margin-top: 12px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; }
+  @media (max-width: 560px) { .export-dock { grid-template-columns: 1fr; } }
+  .png-split { display: flex; gap: 6px; }
+  .png-split select { width: 92px; flex-shrink: 0; font-size: 12px; padding: 6px 8px; }
+  .png-split .btn { flex: 1; }
+  .export-sub { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .error-banner { margin-top: 10px; padding: 8px 11px; border-radius: var(--r-sm); background: var(--bad-s); color: var(--bad); font-size: 12px; font-weight: 600; }
+  .stage-footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); }
+
+  .payload-strip { margin-top: 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg); overflow: hidden; }
+  .payload-strip summary { padding: 8px 10px; font-size: 11.5px; font-weight: 600; color: var(--ink2); cursor: pointer; display: flex; justify-content: space-between; list-style: none; }
+  .payload-code { padding: 8px 10px; border-top: 1px solid var(--border); font-family: ui-monospace,monospace; font-size: 11px; color: var(--ink2); word-break: break-all; display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .decoded-box { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); }
+  .decoded-box img { width: 52px; height: 52px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(10,14,12,.55); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; z-index: 100; }
+  .modal-card { width: 100%; max-width: 450px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; box-shadow: var(--sh-lg); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .modal-head h3 { margin: 0; font-size: 15.5px; }
+  .modal-card p { margin: 0 0 10px; font-size: 13px; color: var(--ink2); }
+  .kbd { display: inline-block; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border-s); background: var(--subtle); font-family: ui-monospace,monospace; font-size: 11px; }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: var(--surface);
+    padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; box-shadow: var(--sh-lg);
+    opacity: 0; transform: translateY(8px); pointer-events: none; transition: all .2s; z-index: 120;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar" role="banner">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><circle cx="17.5" cy="17.5" r="3.2"/></svg>
+      </div>
+      <h1 class="brand-title" data-i18n="appTitle">光影碼 ArtQR Studio</h1>
+      <button class="privacy-pill" id="privacyBtn" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span data-i18n="privacyBadge">100% 本機離線 · 隱私優先</span>
+      </button>
+    </div>
+    <div class="topbar-utils">
+      <select class="lang-sel" id="langSelect" aria-label="Language">
+        <option value="zh-Hant">繁體中文</option>
+        <option value="en">English</option>
+        <option value="zh-Hans">简体中文</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button class="btn btn-icon" id="themeBtn" type="button" aria-label="Toggle Theme">
+        <svg id="iconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button class="btn btn-soft" id="randomStyleBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="8.5" cy="15.5" r="1"/></svg>
+        <span class="hide-sm" data-i18n="btnRandom">隨機風格</span>
+      </button>
+      <button class="btn btn-sec" id="autoFixBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span class="hide-sm" data-i18n="btnAutoFix">掃描優化</span>
+      </button>
+      <button class="btn btn-sec" id="resetBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <span class="hide-sm" data-i18n="btnReset">重置</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="workspace" role="main">
+  <!-- LEFT STUDIO PANEL -->
+  <section class="studio-panel" aria-label="Studio Controls">
+    <div class="studio-tabs" id="studioTabs" role="tablist">
+      <button class="studio-tab" data-tab="content" role="tab" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span data-i18n="tabContent">1. 內容</span>
+      </button>
+      <button class="studio-tab active" data-tab="style" role="tab" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/></svg>
+        <span data-i18n="tabStyle">2. 風格與相片</span>
+      </button>
+      <button class="studio-tab" data-tab="pro" role="tab" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+        <span data-i18n="tabPro">3. 進階精調</span>
+      </button>
+    </div>
+
+    <div class="studio-body">
+      <!-- TAB 1: CONTENT -->
+      <div id="tab-content" class="hidden">
+        <div class="type-grid" id="typeTabs">
+          <button class="type-btn active" data-type="url" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span data-i18n="typeUrl">網址</span></button>
+          <button class="type-btn" data-type="wifi" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13a10 10 0 0 1 14 0"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 20 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg><span data-i18n="typeWifi">Wi-Fi</span></button>
+          <button class="type-btn" data-type="vcard" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M14 10h4m-4 4h4"/></svg><span data-i18n="typeVcard">名片</span></button>
+          <button class="type-btn" data-type="whatsapp" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span data-i18n="typeWhatsapp">WhatsApp</span></button>
+          <button class="type-btn" data-type="email" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span data-i18n="typeEmail">電郵</span></button>
+          <button class="type-btn" data-type="phone" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span data-i18n="typePhone">電話/SMS</span></button>
+          <button class="type-btn" data-type="text" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 6.1H3m18 6H3m12.1 5.9H3"/></svg><span data-i18n="typeText">純文字</span></button>
+          <button class="type-btn" data-type="offlinePhoto" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg><span data-i18n="typeOfflinePhoto">離線相片</span></button>
+        </div>
+
+        <div class="group">
+          <div class="type-panel" id="panel-url">
+            <div class="field"><label for="urlInput" data-i18n="lblUrl">目標網址 (URL)</label><input type="text" id="urlInput" value="https://artqr.studio" /></div>
+          </div>
+          <div class="type-panel hidden" id="panel-wifi">
+            <div class="grid-2">
+              <div class="field"><label for="wifiSsid" data-i18n="lblSsid">網絡名稱 (SSID)</label><input type="text" id="wifiSsid" value="Studio_Guest_5G" /></div>
+              <div class="field"><label for="wifiEnc" data-i18n="lblEnc">加密方式</label>
+                <select id="wifiEnc"><option value="WPA" selected>WPA / WPA2</option><option value="SAE">WPA3 (SAE)</option><option value="WEP">WEP</option><option value="nopass" data-i18n="optOpenWifi">開放網絡（無密碼）</option></select>
+              </div>
+            </div>
+            <div class="field"><label for="wifiPass" data-i18n="lblWifiPass">Wi-Fi 密碼</label><input type="text" id="wifiPass" value="Welcome@2026" /></div>
+            <label class="switch-row"><span data-i18n="lblHiddenWifi">隱藏 SSID 網絡 (Hidden Network)</span><input type="checkbox" id="wifiHidden" /></label>
+          </div>
+          <div class="type-panel hidden" id="panel-vcard">
+            <div class="grid-2">
+              <div class="field"><label for="vcName" data-i18n="lblVcName">姓名</label><input type="text" id="vcName" value="Alex Chen" /></div>
+              <div class="field"><label for="vcOrg" data-i18n="lblVcOrg">公司 / 職稱</label><input type="text" id="vcOrg" value="ArtQR Design Studio" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="vcTel" data-i18n="lblVcTel">聯絡電話</label><input type="tel" id="vcTel" value="+852 9123 4567" /></div>
+              <div class="field"><label for="vcEmail" data-i18n="lblVcEmail">電子郵箱</label><input type="email" id="vcEmail" value="hello@artqr.studio" /></div>
+            </div>
+            <div class="field"><label for="vcWeb" data-i18n="lblVcWeb">個人網站</label><input type="text" id="vcWeb" value="https://artqr.studio" /></div>
+          </div>
+          <div class="type-panel hidden" id="panel-whatsapp">
+            <div class="grid-2">
+              <div class="field"><label for="waCode" data-i18n="lblWaCode">區號</label><input type="text" id="waCode" value="852" /></div>
+              <div class="field"><label for="waPhone" data-i18n="lblWaPhone">電話號碼</label><input type="tel" id="waPhone" value="91234567" /></div>
+            </div>
+            <div class="field"><label for="waMsg" data-i18n="lblWaMsg">預設開場訊息</label><input type="text" id="waMsg" value="Hi! I scanned your ArtQR code." /></div>
+          </div>
+          <div class="type-panel hidden" id="panel-email">
+            <div class="field"><label for="emTo" data-i18n="lblEmTo">收件人 Email</label><input type="email" id="emTo" value="hello@artqr.studio" /></div>
+            <div class="field"><label for="emSub" data-i18n="lblEmSub">主旨</label><input type="text" id="emSub" value="Project Inquiry" /></div>
+            <div class="field"><label for="emBody" data-i18n="lblEmBody">內文</label><textarea id="emBody">Hello, I would like to connect regarding a collaboration.</textarea></div>
+          </div>
+          <div class="type-panel hidden" id="panel-phone">
+            <div class="grid-2">
+              <div class="field"><label for="phMode" data-i18n="lblPhMode">模式</label>
+                <select id="phMode"><option value="tel" data-i18n="optTel">直接撥號 (Tel)</option><option value="sms" data-i18n="optSms">傳送短訊 (SMS)</option></select>
+              </div>
+              <div class="field"><label for="phNum" data-i18n="lblPhNum">電話號碼</label><input type="tel" id="phNum" value="+85291234567" /></div>
+            </div>
+            <div class="field"><label for="phMsg" data-i18n="lblPhMsg">短訊內容 (SMS)</label><input type="text" id="phMsg" value="Hello from ArtQR!" /></div>
+          </div>
+          <div class="type-panel hidden" id="panel-text">
+            <div class="field"><label for="plainText" data-i18n="lblPlainText">自由文字內容</label><textarea id="plainText">Crafted with ArtQR Studio — 100% offline artistic QR code studio.</textarea></div>
+          </div>
+          <div class="type-panel hidden" id="panel-offlinePhoto">
+            <div class="field"><label><span data-i18n="lblBudget">相片位元組預算 (v40 上限 2,953 B)</span> <span class="val" id="budgetVal">2400 B</span></label><input type="range" id="byteBudget" min="900" max="2850" step="50" value="2400" /></div>
+            <p style="font-size:11.5px;color:var(--muted);margin:4px 0;" data-i18n="descOfflinePhoto">將目前相片壓縮為 data:image/webp;base64 直接寫入 QR Code，無需任何雲端伺服器。</p>
+            <div class="decoded-box"><img id="decodedThumb" alt="Decoded" /><div style="font-size:11.5px;"><strong data-i18n="lblDecodedTitle">即時解碼預覽</strong><div id="decodedMeta" style="color:var(--muted);margin-top:2px;">—</div></div></div>
+          </div>
+        </div>
+
+        <details class="payload-strip">
+          <summary><span data-i18n="lblPayloadPreview">編碼字串預覽與複製</span><span id="payloadBytesMini">—</span></summary>
+          <div class="payload-code"><span id="payloadPreviewText">https://artqr.studio</span><button class="btn btn-sec btn-xs" id="copyPayloadBtn" type="button" data-i18n="btnCopy">複製</button></div>
+        </details>
+      </div>
+
+      <!-- TAB 2: STYLE & PHOTO -->
+      <div id="tab-style">
+        <div class="segmented" id="bgModeSwitch" role="group">
+          <button class="seg-btn active" data-bgmode="photo" type="button"><strong data-i18n="modePhoto">相片融合碼</strong><small data-i18n="modePhotoSub">保留原相 · 智慧融合</small></button>
+          <button class="seg-btn" data-bgmode="clean" type="button"><strong data-i18n="modeClean">純淨藝術碼</strong><small data-i18n="modeCleanSub">無底圖 · 支援透明匯出</small></button>
+        </div>
+
+        <!-- Photo Section -->
+        <div class="group" id="photoBgCard">
+          <div class="group-head">
+            <span class="group-title" data-i18n="secPhoto">相片素材</span>
+            <button class="btn btn-soft btn-xs" id="extractPaletteBtn" type="button" data-i18n="btnExtractPalette">提取相片配色</button>
+          </div>
+          <div class="upload-zone" id="dropzone" tabindex="0" role="button">
+            <input type="file" id="fileInput" accept="image/*" class="hidden" />
+            <img id="uploadThumb" class="upload-thumb" alt="Photo" />
+            <div class="upload-meta"><strong id="fileNameLabel" data-i18n="uploadPrompt">拖放、點擊上傳或 Ctrl+V 貼上相片</strong><span id="fileMetaLabel">—</span></div>
+          </div>
+          <div class="upload-actions" id="sampleChips">
+            <span style="font-size:11px;color:var(--muted);" data-i18n="lblTrySample">範例：</span>
+            <button class="sample-chip active" data-sample="botanical" type="button" data-i18n="sampleBotanical">森系植物</button>
+            <button class="sample-chip" data-sample="sunset" type="button" data-i18n="sampleSunset">山巒日落</button>
+            <button class="sample-chip" data-sample="ocean" type="button" data-i18n="sampleOcean">海面波光</button>
+            <button class="sample-chip" data-sample="watercolor" type="button" data-i18n="sampleWatercolor">水彩花卉</button>
+            <button class="btn btn-sec btn-xs" id="removePhotoBtn" type="button" style="margin-left:auto;" data-i18n="btnRemove">移除</button>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field"><label><span data-i18n="lblPhotoOpacity">相片透明度</span> <span class="val" id="photoOpacityVal">92%</span></label><input type="range" id="photoOpacity" min="15" max="100" value="92" /></div>
+            <div class="field"><label><span data-i18n="lblPhotoZoom">縮放 Zoom</span> <span class="val" id="photoZoomVal">100%</span></label><input type="range" id="photoZoom" min="100" max="220" value="100" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field" style="margin:0;"><label><span data-i18n="lblPanX">水平 X</span> <span class="val" id="panXVal">0%</span></label><input type="range" id="photoPanX" min="-50" max="50" value="0" /></div>
+            <div class="field" style="margin:0;"><label><span data-i18n="lblPanY">垂直 Y</span> <span class="val" id="panYVal">0%</span></label><input type="range" id="photoPanY" min="-50" max="50" value="0" /></div>
+            <div class="field" style="margin:0;"><label for="photoFilter" data-i18n="lblPhotoFilter">相片濾鏡</label>
+              <select id="photoFilter"><option value="none" selected data-i18n="fltNone">原圖無濾鏡</option><option value="soft" data-i18n="fltSoft">清新柔光</option><option value="morandi" data-i18n="fltMorandi">莫蘭迪</option><option value="bw" data-i18n="fltBw">黑白膠片</option><option value="cyanotype" data-i18n="fltCyan">復古藍曬</option></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean Background Section -->
+        <div class="group hidden" id="cleanBgCard">
+          <div class="group-head"><span class="group-title" data-i18n="secCleanBg">純淨畫布底色</span><span class="group-hint" data-i18n="hintPhotoSaved">已保留你的相片設定</span></div>
+          <div class="canvas-swatches" id="cleanCanvasGrid">
+            <button class="canvas-sw-btn active" data-canvas="white" type="button"><span class="c-dot" style="background:#FFF"></span><span data-i18n="bgWhite">純白</span></button>
+            <button class="canvas-sw-btn" data-canvas="paper" type="button"><span class="c-dot" style="background:#F7F4EC"></span><span data-i18n="bgPaper">溫潤紙色</span></button>
+            <button class="canvas-sw-btn" data-canvas="solid" type="button"><span class="c-dot" style="background:#EEF3F0"></span><span data-i18n="bgSolid">自訂純色</span></button>
+            <button class="canvas-sw-btn" data-canvas="gradient" type="button"><span class="c-dot" style="background:linear-gradient(135deg,#EDF5F0,#F7EFE8)"></span><span data-i18n="bgGradient">柔霧漸層</span></button>
+            <button class="canvas-sw-btn" data-canvas="transparent" type="button"><span class="c-dot checker"></span><span data-i18n="bgTransparent">透明背景</span></button>
+          </div>
+          <div class="grid-2 hidden" id="cleanColorPickers">
+            <div class="field" style="margin:0;"><label data-i18n="lblBg1">主底色</label><div class="color-chip"><input type="color" id="cleanBg1" value="#EFF5F1" /><span id="bg1Hex">#eff5f1</span></div></div>
+            <div class="field" id="cleanBg2Wrap" style="margin:0;"><label data-i18n="lblBg2">漸層副色</label><div class="color-chip"><input type="color" id="cleanBg2" value="#F7EFE8" /><span id="bg2Hex">#f7efe8</span></div></div>
+          </div>
+        </div>
+
+        <!-- 8 One-Click Art Style Presets -->
+        <div class="group">
+          <div class="group-head"><span class="group-title" data-i18n="secPresets">一鍵藝術風格</span><span class="group-hint" data-i18n="hintPresets">僅套用於 QR，絕不動原相</span></div>
+          <div class="preset-wrap" id="presetGrid">
+            <button class="preset-pill active" data-preset="botanical" type="button"><span class="swatch" style="background:linear-gradient(135deg,#245441,#5B997E)"></span><span data-i18n="preBotanical">森系清新</span></button>
+            <button class="preset-pill" data-preset="terracotta" type="button"><span class="swatch" style="background:linear-gradient(135deg,#9E3F2C,#DA8843)"></span><span data-i18n="preTerracotta">日落暖陶</span></button>
+            <button class="preset-pill" data-preset="gallery" type="button"><span class="swatch" style="background:linear-gradient(135deg,#1C211E,#55605A)"></span><span data-i18n="preGallery">極簡畫廊</span></button>
+            <button class="preset-pill" data-preset="morandi" type="button"><span class="swatch" style="background:linear-gradient(135deg,#3E5870,#8E5D66)"></span><span data-i18n="preMorandi">莫蘭迪粉霧</span></button>
+            <button class="preset-pill" data-preset="editorial" type="button"><span class="swatch" style="background:linear-gradient(135deg,#14171A,#3B4248)"></span><span data-i18n="preEditorial">雜誌墨黑</span></button>
+            <button class="preset-pill" data-preset="midnight" type="button"><span class="swatch" style="background:linear-gradient(135deg,#192338,#9E7728)"></span><span data-i18n="preMidnight">午夜鎏金</span></button>
+            <button class="preset-pill" data-preset="cyanotype" type="button"><span class="swatch" style="background:linear-gradient(135deg,#153B66,#3872AD)"></span><span data-i18n="preCyanotype">海洋藍曬</span></button>
+            <button class="preset-pill" data-preset="sakura" type="button"><span class="swatch" style="background:linear-gradient(135deg,#8F2D56,#D85A7F)"></span><span data-i18n="preSakura">櫻霧胭脂</span></button>
+          </div>
+        </div>
+
+        <!-- 14 Visual QR Patterns -->
+        <div class="group">
+          <div class="group-head"><span class="group-title" data-i18n="secPattern">QR 模組紋理 (14 款)</span></div>
+          <div class="visual-grid-4" id="patternGrid">
+            <button class="visual-card active" data-pattern="liquid" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M4,9 A5,5 0 0,1 9,4 H17 A5,5 0 0,1 22,9 V12 A2,2 0 0,0 24,14 H27 A5,5 0 0,1 32,19 V23 A5,5 0 0,1 27,28 H17 A5,5 0 0,1 12,23 V18 A2,2 0 0,0 10,16 H9 A5,5 0 0,1 4,11 Z"/><circle cx="26" cy="7" r="3"/></svg><span data-i18n="patLiquid">真流體</span></button>
+            <button class="visual-card" data-pattern="halftone" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="6" cy="6" r="2.2"/><circle cx="16" cy="6" r="1.7"/><circle cx="26" cy="6" r="2.4"/><circle cx="6" cy="16" r="1.6"/><circle cx="16" cy="16" r="2.6"/><circle cx="26" cy="16" r="1.8"/><circle cx="6" cy="26" r="2.3"/><circle cx="16" cy="26" r="2"/><circle cx="26" cy="26" r="2.2"/></svg><span data-i18n="patHalftone">微網點</span></button>
+            <button class="visual-card" data-pattern="ribbon" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><rect x="3" y="4" width="18" height="6" rx="3"/><rect x="23" y="4" width="6" height="6" rx="3"/><rect x="3" y="13" width="9" height="6" rx="3"/><rect x="14" y="13" width="15" height="6" rx="3"/><rect x="6" y="22" width="20" height="6" rx="3"/></svg><span data-i18n="patRibbon">水平絲帶</span></button>
+            <button class="visual-card" data-pattern="pillars" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><rect x="4" y="3" width="6" height="18" rx="3"/><rect x="4" y="23" width="6" height="6" rx="3"/><rect x="13" y="3" width="6" height="9" rx="3"/><rect x="13" y="14" width="6" height="15" rx="3"/><rect x="22" y="6" width="6" height="20" rx="3"/></svg><span data-i18n="patPillars">垂直音浪</span></button>
+            <button class="visual-card" data-pattern="weave" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6L26 26M16 6L26 16M6 16L16 26"/><circle cx="26" cy="6" r="2.5" fill="currentColor" stroke="none"/><circle cx="6" cy="26" r="2.5" fill="currentColor" stroke="none"/></svg><span data-i18n="patWeave">斜向編織</span></button>
+            <button class="visual-card" data-pattern="circuit" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 7h10v9h10M6 25h10v-5"/><circle cx="6" cy="7" r="2.5" fill="currentColor"/><circle cx="26" cy="16" r="2.5" fill="currentColor"/><circle cx="6" cy="25" r="2.5" fill="currentColor"/><circle cx="26" cy="7" r="2.5" fill="currentColor"/></svg><span data-i18n="patCircuit">賽博電路</span></button>
+            <button class="visual-card" data-pattern="squircle" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><rect x="3" y="3" width="7.5" height="7.5" rx="2.8"/><rect x="12.2" y="3" width="7.5" height="7.5" rx="2.8"/><rect x="12.2" y="12.2" width="7.5" height="7.5" rx="2.8"/><rect x="21.5" y="12.2" width="7.5" height="7.5" rx="2.8"/><rect x="3" y="21.5" width="7.5" height="7.5" rx="2.8"/><rect x="21.5" y="21.5" width="7.5" height="7.5" rx="2.8"/></svg><span data-i18n="patSquircle">超橢圓</span></button>
+            <button class="visual-card" data-pattern="bubble" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="7" cy="7" r="3.4"/><circle cx="16" cy="7" r="3.4"/><circle cx="25" cy="16" r="3.4"/><circle cx="16" cy="16" r="3.4"/><circle cx="7" cy="25" r="3.4"/><circle cx="25" cy="25" r="3.4"/></svg><span data-i18n="patBubble">氣泡圓點</span></button>
+            <button class="visual-card" data-pattern="sparkle" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M8,2 Q9.2,6.8 14,8 Q9.2,9.2 8,14 Q6.8,9.2 2,8 Q6.8,6.8 8,2Z M24,4 Q25,8 29,9 Q25,10 24,14 Q23,10 19,9 Q23,8 24,4Z M16,12 Q17.2,16.8 22,18 Q17.2,19.2 16,24 Q14.8,19.2 10,18 Q14.8,16.8 16,12Z"/></svg><span data-i18n="patSparkle">星芒花瓣</span></button>
+            <button class="visual-card" data-pattern="hexagon" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><polygon points="8,3 13,6 13,11 8,14 3,11 3,6"/><polygon points="24,3 29,6 29,11 24,14 19,11 19,6"/><polygon points="16,11 21,14 21,19 16,22 11,19 11,14"/><polygon points="8,19 13,22 13,27 8,30 3,27 3,22"/><polygon points="24,19 29,22 29,27 24,30 19,27 19,22"/></svg><span data-i18n="patHexagon">蜂巢六角</span></button>
+            <button class="visual-card" data-pattern="heart" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M8.5 13.5C8.5 13.5 3 9.8 3 6.5 3 4.6 4.5 3.2 6.2 3.2 7.3 3.2 8.2 3.8 8.5 4.7 8.8 3.8 9.7 3.2 10.8 3.2 12.5 3.2 14 4.6 14 6.5 14 9.8 8.5 13.5 8.5 13.5Z M23.5 13.5C23.5 13.5 18 9.8 18 6.5 18 4.6 19.5 3.2 21.2 3.2 22.3 3.2 23.2 3.8 23.5 4.7 23.8 3.8 24.7 3.2 25.8 3.2 27.5 3.2 29 4.6 29 6.5 29 9.8 23.5 13.5 23.5 13.5Z M16 28.5C16 28.5 9.5 24 9.5 20.2 9.5 18 11.2 16.4 13.2 16.4 14.5 16.4 15.6 17.1 16 18.2 16.4 17.1 17.5 16.4 18.8 16.4 20.8 16.4 22.5 18 22.5 20.2 22.5 24 16 28.5 16 28.5Z"/></svg><span data-i18n="patHeart">浪漫愛心</span></button>
+            <button class="visual-card" data-pattern="cross" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M6.5 3h3v3.5H13v3H9.5V13h-3V9.5H3v-3h3.5V3zM21.5 3h3v3.5H28v3h-3.5V13h-3V9.5H18v-3h3.5V3zM14 11h3v3.5h3.5v3H17V21h-3v-3.5h-3.5v-3H14V11z"/></svg><span data-i18n="patCross">十字繡</span></button>
+            <button class="visual-card" data-pattern="mosaic" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><rect x="3" y="3" width="8" height="7" rx="2"/><rect x="13" y="4" width="7" height="8" rx="2.5" opacity=".72"/><rect x="22" y="3" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="8" rx="2.5" opacity=".72"/><rect x="13" y="14" width="8" height="7" rx="2"/><rect x="22" y="13" width="7" height="8" rx="3" opacity=".82"/><rect x="3" y="23" width="8" height="6" rx="2"/><rect x="14" y="23" width="7" height="6" rx="1.5" opacity=".7"/></svg><span data-i18n="patMosaic">彩繪馬賽克</span></button>
+            <button class="visual-card" data-pattern="classic" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><rect x="3" y="3" width="8" height="8"/><rect x="12" y="3" width="8" height="8"/><rect x="12" y="12" width="8" height="8"/><rect x="21" y="12" width="8" height="8"/><rect x="3" y="21" width="8" height="8"/><rect x="21" y="21" width="8" height="8"/></svg><span data-i18n="patClassic">經典方格</span></button>
+          </div>
+        </div>
+
+        <!-- 7 Finder Eyes & 4 Corner Blends -->
+        <div class="group">
+          <div class="group-head"><span class="group-title" data-i18n="secFinder">定位眼 (7 款) 與無縫融合</span></div>
+          <div class="visual-grid-4" id="eyeGrid" style="margin-bottom:10px;">
+            <button class="visual-card active" data-eye="leaf" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 5h14v14a8 8 0 0 1-8 8H5V13a8 8 0 0 1 8-8Z"/><path d="M14 12h6v6a2 2 0 0 1-2 2h-6v-6a2 2 0 0 1 2-2Z" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeLeaf">葉片</span></button>
+            <button class="visual-card" data-eye="cushion" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22" rx="6"/><rect x="12" y="12" width="8" height="8" rx="2.5" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeCushion">圓潤</span></button>
+            <button class="visual-card" data-eye="circle" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="4.5" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeCircle">圓環</span></button>
+            <button class="visual-card" data-eye="dots" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="7" cy="7" r="2.2"/><circle cx="16" cy="7" r="2.2"/><circle cx="25" cy="7" r="2.2"/><circle cx="7" cy="16" r="2.2"/><circle cx="25" cy="16" r="2.2"/><circle cx="7" cy="25" r="2.2"/><circle cx="16" cy="25" r="2.2"/><circle cx="25" cy="25" r="2.2"/><circle cx="16" cy="16" r="4"/></svg><span data-i18n="eyeDots">點陣眼</span></button>
+            <button class="visual-card" data-eye="star" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22" rx="6"/><path d="M16 10 Q17.2 14.8 22 16 Q17.2 17.2 16 22 Q14.8 17.2 10 16 Q14.8 14.8 16 10Z" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeStar">星芒核</span></button>
+            <button class="visual-card" data-eye="heart" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22" rx="6"/><path d="M16 21.5C16 21.5 10.8 18 10.8 14.8 10.8 13.1 12.1 11.8 13.7 11.8 14.7 11.8 15.6 12.4 16 13.2 16.4 12.4 17.3 11.8 18.3 11.8 19.9 11.8 21.2 13.1 21.2 14.8 21.2 18 16 21.5 16 21.5Z" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeHeart">愛心核</span></button>
+            <button class="visual-card" data-eye="square" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22"/><rect x="12" y="12" width="8" height="8" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeSquare">經典</span></button>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="finderBlend" data-i18n="lblFinderBlend">角落背景融合模式（消除生硬白框）</label>
+            <select id="finderBlend">
+              <option value="halo" selected data-i18n="blendHalo">柔霧光暈融合 (Soft Halo · 推薦)</option>
+              <option value="pure" data-i18n="blendPure">純透相片 (Pure Photo · 零白框)</option>
+              <option value="fitted" data-i18n="blendFitted">圓弧貼合 (Fitted Rounded)</option>
+              <option value="classic" data-i18n="blendClassic">經典白底 (Classic Clean)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Colors & Frame -->
+        <div class="group">
+          <div class="group-head">
+            <span class="group-title" data-i18n="secColors">色彩與畫框</span>
+            <button class="btn btn-sec btn-xs" id="swapColorsBtn" type="button" data-i18n="btnSwapColors">互換漸層色</button>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="field" style="margin:0;"><label data-i18n="lblColor1">主色調</label><div class="color-chip"><input type="color" id="color1" value="#245441" /><span id="c1Hex">#245441</span></div></div>
+            <div class="field" style="margin:0;"><label data-i18n="lblColor2">漸層副色</label><div class="color-chip"><input type="color" id="color2" value="#4F8F75" /><span id="c2Hex">#4f8f75</span></div></div>
+            <div class="field" style="margin:0;"><label data-i18n="lblEyeColor">定位眼色</label><div class="color-chip"><input type="color" id="eyeColor" value="#1D4234" /><span id="eyeHex">#1d4234</span></div></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="field" style="margin:0;"><label for="colorMode" data-i18n="lblColorMode">著色方式 (5 款)</label>
+              <select id="colorMode"><option value="linear" selected data-i18n="cmLinear">斜向線性漸層</option><option value="radial" data-i18n="cmRadial">中心放射漸層</option><option value="aurora" data-i18n="cmAurora">極光三色漸層</option><option value="photoTint" data-i18n="cmPhotoTint">相片取色融合</option><option value="solid" data-i18n="cmSolid">純淨單色</option></select>
+            </div>
+            <div class="field" style="margin:0;"><label for="frameStyle" data-i18n="lblFrame">藝術外框 (5 款)</label>
+              <select id="frameStyle"><option value="gallery" selected data-i18n="frGallery">畫廊白框</option><option value="polaroid" data-i18n="frPolaroid">拍立得相紙</option><option value="pill" data-i18n="frPill">圓角膠囊</option><option value="medallion" data-i18n="frMedallion">圓形徽章 (Medallion)</option><option value="none" data-i18n="frNone">無外框（純 QR）</option></select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field" style="margin:0;"><label for="frameText" data-i18n="lblCaption">底部標語</label><input type="text" id="frameText" value="SCAN TO EXPLORE" placeholder="SCAN ME" /></div>
+            <div class="field" style="margin:0;"><label for="captionFont" data-i18n="lblCaptionFont">標語字體</label>
+              <select id="captionFont"><option value="serif" selected>Serif</option><option value="sans">Sans-serif</option><option value="mono">Monospace</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PRO TUNING -->
+      <div id="tab-pro" class="hidden">
+        <details class="acc" open>
+          <summary data-i18n="proBlending">智慧相片融合與對比</summary>
+          <div class="acc-body">
+            <label class="switch-row"><div><span data-i18n="lblSmartLum">智慧明暗融合 (Smart Luminance)</span><small data-i18n="descSmartLum">相片亮部免加白點、暗部柔化深點，提升通透感</small></div><input type="checkbox" id="smartFusion" checked /></label>
+            <label class="switch-row"><div><span data-i18n="lblSoftAlign">柔化內部對齊點與時序線</span><small data-i18n="descSoftAlign">讓內部功能方塊與相片自然融為一體</small></div><input type="checkbox" id="softAlign" checked /></label>
+            <div class="field" style="margin-top:8px;"><label><span data-i18n="lblDotScale">點陣飽滿度 / 密度</span> <span class="val" id="dotScaleVal">56%</span></label><input type="range" id="dotScale" min="32" max="96" value="56" /></div>
+          </div>
+        </details>
+
+        <details class="acc" open>
+          <summary data-i18n="proCenter">中心 Logo 與主體透視窗</summary>
+          <div class="acc-body">
+            <div class="field"><label for="centerMode" data-i18n="lblCenterMode">中心區域模式（自動鎖定高容錯 H）</label>
+              <select id="centerMode"><option value="none" selected data-i18n="cmNone">無（完整均勻點陣）</option><option value="window" data-i18n="cmWindow">主體透視窗（清空中心露出主體）</option><option value="logo" data-i18n="cmLogo">自訂中心 Logo 徽章</option></select>
+            </div>
+            <div id="centerExtra" class="hidden">
+              <div class="grid-2" style="margin-bottom:8px;">
+                <div class="field" style="margin:0;"><label><span data-i18n="lblCenterSize">安全區大小</span> <span class="val" id="centerSizeVal">18%</span></label><input type="range" id="centerSize" min="10" max="22" value="18" /></div>
+                <div class="field" style="margin:0;"><label for="centerShape" data-i18n="lblCenterShape">形狀</label>
+                  <select id="centerShape"><option value="rounded" selected data-i18n="shRounded">圓角方框</option><option value="circle" data-i18n="shCircle">正圓形</option></select>
+                </div>
+              </div>
+              <div id="logoUploadWrap" class="hidden">
+                <div class="grid-2" style="margin-bottom:6px;">
+                  <div class="field" style="margin:0;"><label data-i18n="lblLogoFile">Logo 圖片</label><div style="display:flex;gap:5px;"><button class="btn btn-soft btn-xs" id="uploadLogoBtn" type="button" style="flex:1;" data-i18n="btnChooseLogo">選擇圖片</button><button class="btn btn-sec btn-xs" id="clearLogoBtn" type="button" data-i18n="btnClear">清除</button></div><input type="file" id="logoFileInput" accept="image/*" class="hidden" /></div>
+                  <div class="field" style="margin:0;"><label for="logoBorder" data-i18n="lblLogoBorder">底框樣式</label>
+                    <select id="logoBorder"><option value="pill" selected data-i18n="lbPill">純白底框</option><option value="halo" data-i18n="lbHalo">柔霧光暈</option><option value="none" data-i18n="lbNone">無底框</option></select>
+                  </div>
+                </div>
+                <div id="logoFileName" style="font-size:11px;color:var(--muted);">—</div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc">
+          <summary data-i18n="proTech">ISO/IEC 18004 技術參數</summary>
+          <div class="acc-body">
+            <div class="grid-2">
+              <div class="field"><label for="ecSelect" data-i18n="lblEc">容錯等級</label><select id="ecSelect"><option value="H" selected>H (30%)</option><option value="Q">Q (25%)</option><option value="M">M (15%)</option><option value="L">L (7%)</option></select></div>
+              <div class="field"><label for="minVerSelect" data-i18n="lblMinVer">最小版本</label><select id="minVerSelect"><option value="1" data-i18n="optAuto">自動 (Auto)</option><option value="4" selected>v4</option><option value="6">v6</option><option value="9">v9</option></select></div>
+            </div>
+            <div class="grid-2">
+              <div class="field" style="margin:0;"><label for="maskSelect" data-i18n="lblMask">ISO 遮罩</label><select id="maskSelect"><option value="auto" selected data-i18n="optAutoMask">自動最佳評分</option><option value="0">Mask 0</option><option value="1">Mask 1</option><option value="2">Mask 2</option><option value="3">Mask 3</option><option value="4">Mask 4</option><option value="5">Mask 5</option><option value="6">Mask 6</option><option value="7">Mask 7</option></select></div>
+              <div class="field" style="margin:0;"><label><span data-i18n="lblQuiet">靜默區</span> <span class="val" id="quietVal">4</span></label><input type="range" id="quietZone" min="2" max="6" value="4" /></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="acc">
+          <summary data-i18n="proPortability">風格設定檔匯出與匯入 (JSON)</summary>
+          <div class="acc-body">
+            <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;" data-i18n="descPortability">儲存你的品牌配色與紋理參數為 JSON 檔案，方便重複使用。</p>
+            <div class="grid-2">
+              <button class="btn btn-sec" id="exportJsonBtn" type="button" data-i18n="btnExportJson">匯出風格 JSON</button>
+              <button class="btn btn-sec" id="importJsonBtn" type="button" data-i18n="btnImportJson">匯入風格 JSON</button>
+              <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT STICKY STAGE -->
+  <aside class="stage-col" aria-label="Live Preview">
+    <div class="stage-card">
+      <div class="stage-toolbar">
+        <div class="stage-group" id="backdropGroup">
+          <button class="stage-btn active" data-backdrop="light" type="button" data-i18n="stLight">淺色</button>
+          <button class="stage-btn" data-backdrop="gray" type="button" data-i18n="stGray">中性灰</button>
+          <button class="stage-btn" data-backdrop="dark" type="button" data-i18n="stDark">深色</button>
+          <button class="stage-btn" data-backdrop="checker" type="button" data-i18n="stChecker">透明格</button>
+        </div>
+        <div class="stage-group">
+          <button class="stage-btn" id="scanSimBtn" type="button"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="stScanSim">掃描灰階模擬</span></button>
+          <button class="stage-btn" id="zoomToggleBtn" type="button">1:1</button>
+        </div>
+      </div>
+
+      <div class="viewport bg-light" id="canvasViewport">
+        <canvas id="qrCanvas" width="960" height="1060"></canvas>
+        <div class="pan-hint" id="panHint" data-i18n="panHint">拖曳畫布可微調相片位置</div>
+      </div>
+
+      <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+      <div class="diag-bar">
+        <span class="pill ok" id="statHealth">—</span>
+        <span class="pill" id="statVer"><strong>—</strong></span>
+        <span class="pill" id="statMatrix"><strong>—</strong></span>
+        <span class="pill" id="statBytes"><strong>—</strong></span>
+        <span class="pill" id="statMask"><strong>—</strong></span>
+      </div>
+
+      <div class="export-dock">
+        <div class="png-split">
+          <select id="pngRes" aria-label="PNG Resolution"><option value="1024">1024px</option><option value="2048" selected>2048px</option><option value="4096">4096px</option></select>
+          <button class="btn btn-primary" id="downloadPngBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5 5 5-5m-5 5V3"/></svg><span data-i18n="btnPng">下載 PNG</span></button>
+        </div>
+        <button class="btn btn-sec" id="downloadSvgBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span data-i18n="btnSvg">下載向量 SVG</span></button>
+      </div>
+
+      <div class="export-sub">
+        <button class="btn btn-sec" id="downloadWebpBtn" type="button"><span data-i18n="btnWebp">下載 WebP</span></button>
+        <button class="btn btn-sec" id="copyImgBtn" type="button"><span data-i18n="btnCopyImg">複製圖片</span></button>
+      </div>
+
+      <footer class="stage-footer">
+        <span data-i18n="footerNote">100% 瀏覽器本地運算 · 符合 ISO/IEC 18004 標準 · 零相片上傳</span>
+        <span>ArtQR Studio v2.5</span>
+      </footer>
+    </div>
+  </aside>
+</main>
+
+<!-- PRIVACY MODAL -->
+<div class="modal-bg hidden" id="privacyModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 data-i18n="modalPrivacyTitle">隱私保護與快捷鍵</h3>
+      <button class="btn btn-icon" id="closeModalBtn" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p data-i18n="modalPrivacyP1">ArtQR Studio 採用 100% 純前端離線架構。你的相片、Wi-Fi 密碼、名片資料與所有 QR Code 均只在你的瀏覽器記憶體中運算，絕不傳送至任何外部伺服器。</p>
+    <p data-i18n="modalPrivacyP2">即使完全斷開網路，所有功能（包含 PNG / 向量 SVG / WebP 匯出）依然可以正常運作。</p>
+    <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px;font-size:12px;color:var(--ink2);display:grid;gap:6px;">
+      <div><span class="kbd">Ctrl / Cmd + V</span> — <span data-i18n="kbPaste">直接貼上剪貼簿相片</span></div>
+      <div><span class="kbd">Ctrl / Cmd + Shift + E</span> — <span data-i18n="kbExport">快速匯出高畫質 PNG</span></div>
+      <div><span class="kbd">Esc</span> — <span data-i18n="kbEsc">關閉彈窗</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ============================================================================
+// 1. FOUR-LANGUAGE DICTIONARY (zh-Hant, en, zh-Hans, ja)
+// ============================================================================
+const I18N = {
+  'zh-Hant': {
+    docTitle:'光影碼 ArtQR Studio — 藝術相片與純淨 QR Code 創作工坊', appTitle:'光影碼 ArtQR Studio', privacyBadge:'100% 本機離線 · 隱私優先',
+    btnRandom:'隨機風格', btnAutoFix:'掃描優化', btnReset:'重置', tabContent:'1. 內容', tabStyle:'2. 風格與相片', tabPro:'3. 進階精調',
+    typeUrl:'網址', typeWifi:'Wi-Fi', typeVcard:'名片', typeWhatsapp:'WhatsApp', typeEmail:'電郵', typePhone:'電話/SMS', typeText:'純文字', typeOfflinePhoto:'離線相片',
+    lblUrl:'目標網址 (URL)', lblSsid:'網絡名稱 (SSID)', lblEnc:'加密方式', optOpenWifi:'開放網絡（無密碼）', lblWifiPass:'Wi-Fi 密碼', lblHiddenWifi:'隱藏 SSID 網絡',
+    lblVcName:'姓名', lblVcOrg:'公司 / 職稱', lblVcTel:'聯絡電話', lblVcEmail:'電子郵箱', lblVcWeb:'個人網站',
+    lblWaCode:'區號', lblWaPhone:'電話號碼', lblWaMsg:'預設開場訊息', lblEmTo:'收件人 Email', lblEmSub:'主旨', lblEmBody:'內文',
+    lblPhMode:'模式', optTel:'直接撥號 (Tel)', optSms:'傳送短訊 (SMS)', lblPhNum:'電話號碼', lblPhMsg:'短訊內容 (SMS)',
+    lblPlainText:'自由文字內容', lblBudget:'相片位元組預算 (v40 上限 2,953 B)', descOfflinePhoto:'將相片壓縮為 data:image/webp;base64 直接寫入 QR Code，無需雲端伺服器。',
+    lblDecodedTitle:'即時解碼預覽', lblPayloadPreview:'編碼字串預覽與複製', btnCopy:'複製',
+    modePhoto:'相片融合碼', modePhotoSub:'保留原相 · 智慧融合', modeClean:'純淨藝術碼', modeCleanSub:'無底圖 · 支援透明匯出',
+    secPhoto:'相片素材', btnExtractPalette:'提取相片配色', uploadPrompt:'拖放、點擊上傳或 Ctrl+V 貼上相片', lblTrySample:'範例：',
+    sampleBotanical:'森系植物', sampleSunset:'山巒日落', sampleOcean:'海面波光', sampleWatercolor:'水彩花卉', btnRemove:'移除',
+    lblPhotoOpacity:'相片透明度', lblPhotoZoom:'縮放 Zoom', lblPanX:'水平 X', lblPanY:'垂直 Y', lblPhotoFilter:'相片濾鏡',
+    fltNone:'原圖無濾鏡', fltSoft:'清新柔光', fltMorandi:'莫蘭迪', fltBw:'黑白膠片', fltCyan:'復古藍曬',
+    secCleanBg:'純淨畫布底色', hintPhotoSaved:'已保留你的相片設定', bgWhite:'純白', bgPaper:'溫潤紙色', bgSolid:'自訂純色', bgGradient:'柔霧漸層', bgTransparent:'透明背景',
+    lblBg1:'主底色', lblBg2:'漸層副色', secPresets:'一鍵藝術風格', hintPresets:'僅套用於 QR，絕不動原相',
+    preBotanical:'森系清新', preTerracotta:'日落暖陶', preGallery:'極簡畫廊', preMorandi:'莫蘭迪粉霧', preEditorial:'雜誌墨黑', preMidnight:'午夜鎏金', preCyanotype:'海洋藍曬', preSakura:'櫻霧胭脂',
+    secPattern:'QR 模組紋理 (14 款)', patLiquid:'真流體', patHalftone:'微網點', patRibbon:'水平絲帶', patPillars:'垂直音浪', patWeave:'斜向編織', patCircuit:'賽博電路', patSquircle:'超橢圓', patBubble:'氣泡圓點', patSparkle:'星芒花瓣', patHexagon:'蜂巢六角', patHeart:'浪漫愛心', patCross:'十字繡', patMosaic:'彩繪馬賽克', patClassic:'經典方格',
+    secFinder:'定位眼 (7 款) 與無縫融合', eyeLeaf:'葉片', eyeCushion:'圓潤', eyeCircle:'圓環', eyeDots:'點陣眼', eyeStar:'星芒核', eyeHeart:'愛心核', eyeSquare:'經典',
+    lblFinderBlend:'角落背景融合模式（消除生硬白框）', blendHalo:'柔霧光暈融合 (推薦)', blendPure:'純透相片 (零白框)', blendFitted:'圓弧貼合', blendClassic:'經典白底',
+    secColors:'色彩與畫框', btnSwapColors:'互換漸層色', lblColor1:'主色調', lblColor2:'漸層副色', lblEyeColor:'定位眼色', lblColorMode:'著色方式 (5 款)',
+    cmLinear:'斜向線性漸層', cmRadial:'中心放射漸層', cmAurora:'極光三色漸層', cmPhotoTint:'相片取色融合', cmSolid:'純淨單色',
+    lblFrame:'藝術外框 (5 款)', frGallery:'畫廊白框', frPolaroid:'拍立得相紙', frPill:'圓角膠囊', frMedallion:'圓形徽章 (Medallion)', frNone:'無外框（純 QR）',
+    lblCaption:'底部標語', lblCaptionFont:'標語字體', proBlending:'智慧相片融合與對比', lblSmartLum:'智慧明暗融合', descSmartLum:'相片亮部免加白點、暗部柔化深點，提升通透感',
+    lblSoftAlign:'柔化內部對齊點與時序線', descSoftAlign:'讓內部功能方塊與相片自然融為一體', lblDotScale:'點陣飽滿度 / 密度',
+    proCenter:'中心 Logo 與主體透視窗', lblCenterMode:'中心區域模式（自動鎖定高容錯 H）', cmNone:'無（完整均勻點陣）', cmWindow:'主體透視窗（清空中心露出主體）', cmLogo:'自訂中心 Logo 徽章',
+    lblCenterSize:'安全區大小', lblCenterShape:'形狀', shRounded:'圓角方框', shCircle:'正圓形', lblLogoFile:'Logo 圖片', btnChooseLogo:'選擇圖片', btnClear:'清除',
+    lblLogoBorder:'底框樣式', lbPill:'純白底框', lbHalo:'柔霧光暈', lbNone:'無底框', proTech:'ISO/IEC 18004 技術參數', lblEc:'容錯等級', lblMinVer:'最小版本', optAuto:'自動 (Auto)',
+    lblMask:'ISO 遮罩', optAutoMask:'自動最佳評分', lblQuiet:'靜默區', proPortability:'風格設定檔匯出與匯入 (JSON)', descPortability:'儲存你的品牌配色與紋理參數為 JSON 檔案，方便重複使用。',
+    btnExportJson:'匯出風格 JSON', btnImportJson:'匯入風格 JSON', stLight:'淺色', stGray:'中性灰', stDark:'深色', stChecker:'透明格', stScanSim:'掃描灰階模擬',
+    panHint:'拖曳畫布可微調相片位置', btnPng:'下載 PNG', btnSvg:'下載向量 SVG', btnWebp:'下載 WebP', btnCopyImg:'複製圖片',
+    footerNote:'100% 瀏覽器本地運算 · 符合 ISO/IEC 18004 標準 · 零相片上傳', modalPrivacyTitle:'隱私保護與快捷鍵',
+    modalPrivacyP1:'ArtQR Studio 採用 100% 純前端離線架構。你的相片、Wi-Fi 密碼、名片資料與所有 QR Code 均只在瀏覽器記憶體中運算，絕不傳送至任何外部伺服器。',
+    modalPrivacyP2:'即使完全斷開網路，所有功能（包含 PNG / 向量 SVG / WebP 匯出）依然可以正常運作。',
+    kbPaste:'直接貼上剪貼簿相片', kbExport:'快速匯出高畫質 PNG', kbEsc:'關閉彈窗',
+    healthOk:'掃描優良', healthWarn:'掃描良好', healthBad:'對比偏低',
+    toastRandom:'已套用隨機風格（原相保持不變）', toastAutoFix:'已套用最佳掃描安全參數', toastReset:'已重置樣式設定',
+    toastPalette:'已從相片提取協調配色', toastNoPhoto:'請先上傳相片或選擇範例', toastCopiedImg:'已複製圖片到剪貼簿',
+    toastCopyImgFail:'瀏覽器不支援直接複製圖片，請使用下載 PNG', toastCopiedPayload:'已複製編碼字串',
+    toastJsonExported:'已匯出風格設定檔 JSON', toastJsonImported:'已成功匯入風格設定', toastJsonInvalid:'JSON 檔案格式無效',
+    toastPng:'已開始下載高畫質 PNG', toastSvg:'已開始下載向量 SVG', toastWebp:'已開始下載 WebP'
+  },
+  'en': {
+    docTitle:'ArtQR Studio — Artistic Photo & Clean QR Code Generator', appTitle:'ArtQR Studio', privacyBadge:'100% Local & Private',
+    btnRandom:'Random Style', btnAutoFix:'Scan-Safe Fix', btnReset:'Reset', tabContent:'1. Content', tabStyle:'2. Style & Photo', tabPro:'3. Pro Tuning',
+    typeUrl:'URL', typeWifi:'Wi-Fi', typeVcard:'vCard', typeWhatsapp:'WhatsApp', typeEmail:'Email', typePhone:'Phone/SMS', typeText:'Text', typeOfflinePhoto:'Offline Photo',
+    lblUrl:'Target URL', lblSsid:'Network Name (SSID)', lblEnc:'Security', optOpenWifi:'Open (No Password)', lblWifiPass:'Wi-Fi Password', lblHiddenWifi:'Hidden SSID Network',
+    lblVcName:'Full Name', lblVcOrg:'Organization / Title', lblVcTel:'Phone', lblVcEmail:'Email', lblVcWeb:'Website',
+    lblWaCode:'Country Code', lblWaPhone:'Phone Number', lblWaMsg:'Prefilled Message', lblEmTo:'Recipient Email', lblEmSub:'Subject', lblEmBody:'Body',
+    lblPhMode:'Mode', optTel:'Direct Call (Tel)', optSms:'Text Message (SMS)', lblPhNum:'Phone Number', lblPhMsg:'SMS Message',
+    lblPlainText:'Plain Text', lblBudget:'Photo Byte Budget (v40 max 2,953 B)', descOfflinePhoto:'Compresses photo into data:image/webp;base64 directly inside the QR code.',
+    lblDecodedTitle:'Live Decoded Preview', lblPayloadPreview:'Payload Preview & Copy', btnCopy:'Copy',
+    modePhoto:'Photo Fusion QR', modePhotoSub:'Keep photo · Smart blend', modeClean:'Clean Artistic QR', modeCleanSub:'No photo · Transparent export',
+    secPhoto:'Photo Background', btnExtractPalette:'Extract Palette', uploadPrompt:'Drop, click to upload, or Ctrl+V to paste', lblTrySample:'Samples:',
+    sampleBotanical:'Botanical', sampleSunset:'Sunset', sampleOcean:'Ocean', sampleWatercolor:'Watercolor', btnRemove:'Remove',
+    lblPhotoOpacity:'Photo Opacity', lblPhotoZoom:'Zoom', lblPanX:'Pan X', lblPanY:'Pan Y', lblPhotoFilter:'Photo Filter',
+    fltNone:'Original (None)', fltSoft:'Soft Glow', fltMorandi:'Morandi', fltBw:'B&W Film', fltCyan:'Cyanotype',
+    secCleanBg:'Clean Canvas Background', hintPhotoSaved:'Photo & crop preserved', bgWhite:'Pure White', bgPaper:'Warm Paper', bgSolid:'Custom Solid', bgGradient:'Soft Gradient', bgTransparent:'Transparent',
+    lblBg1:'Primary Bg', lblBg2:'Gradient Bg', secPresets:'One-Click QR Art Presets', hintPresets:'Styles QR only — never alters photo',
+    preBotanical:'Botanical Sage', preTerracotta:'Terracotta Sunset', preGallery:'Minimal Gallery', preMorandi:'Morandi Mist', preEditorial:'Editorial Ink', preMidnight:'Midnight Gold', preCyanotype:'Ocean Cyanotype', preSakura:'Sakura Blush',
+    secPattern:'QR Module Pattern (14 Styles)', patLiquid:'Liquid', patHalftone:'Halftone', patRibbon:'Ribbon', patPillars:'Pillars', patWeave:'Weave', patCircuit:'Circuit', patSquircle:'Squircle', patBubble:'Bubbles', patSparkle:'Sparkle', patHexagon:'Hexagon', patHeart:'Hearts', patCross:'Cross', patMosaic:'Mosaic', patClassic:'Classic',
+    secFinder:'Finder Eyes (7) & Corner Blending', eyeLeaf:'Leaf', eyeCushion:'Cushion', eyeCircle:'Circle', eyeDots:'Dots', eyeStar:'Star Core', eyeHeart:'Heart Core', eyeSquare:'Square',
+    lblFinderBlend:'Corner Blending (No Harsh White Box)', blendHalo:'Soft Halo (Recommended)', blendPure:'Pure Photo (Zero Cutout)', blendFitted:'Fitted Rounded', blendClassic:'Classic Clean',
+    secColors:'Colors & Frame', btnSwapColors:'Swap Colors', lblColor1:'Primary', lblColor2:'Secondary', lblEyeColor:'Accent Eye', lblColorMode:'Color Mode (5)',
+    cmLinear:'Linear Gradient', cmRadial:'Radial Gradient', cmAurora:'Aurora 3-Color', cmPhotoTint:'Photo-Tinted', cmSolid:'Solid Color',
+    lblFrame:'Frame Style (5)', frGallery:'Gallery Border', frPolaroid:'Polaroid Card', frPill:'Pill Badge', frMedallion:'Circular Medallion', frNone:'None (Pure QR)',
+    lblCaption:'Bottom Caption', lblCaptionFont:'Caption Font', proBlending:'Smart Photo Blending', lblSmartLum:'Smart Luminance', descSmartLum:'Skips redundant white dots on bright areas & softens dark dots.',
+    lblSoftAlign:'Soften Alignment & Timing', descSoftAlign:'Blends internal functional blocks naturally.', lblDotScale:'Module Scale / Density',
+    proCenter:'Center Logo & Subject Window', lblCenterMode:'Center Mode (Enforces EC H)', cmNone:'None (Full Pattern)', cmWindow:'Subject Clear Window', cmLogo:'Custom Logo Badge',
+    lblCenterSize:'Safe Zone Size', lblCenterShape:'Shape', shRounded:'Rounded Square', shCircle:'Circle', lblLogoFile:'Logo Image', btnChooseLogo:'Choose', btnClear:'Clear',
+    lblLogoBorder:'Border Style', lbPill:'White Pill', lbHalo:'Soft Halo', lbNone:'None', proTech:'ISO/IEC 18004 Technical', lblEc:'Error Correction', lblMinVer:'Min Version', optAuto:'Auto',
+    lblMask:'ISO Mask', optAutoMask:'Auto Best Score', lblQuiet:'Quiet Zone', proPortability:'Config Portability (JSON)', descPortability:'Export or import your brand palette and pattern settings as JSON.',
+    btnExportJson:'Export JSON', btnImportJson:'Import JSON', stLight:'Light', stGray:'Gray', stDark:'Dark', stChecker:'Checker', stScanSim:'Grayscale Scan View',
+    panHint:'Drag canvas to pan photo', btnPng:'Download PNG', btnSvg:'Vector SVG', btnWebp:'Download WebP', btnCopyImg:'Copy Image',
+    footerNote:'100% Client-Side Engine · ISO/IEC 18004 Compliant · Zero Uploads', modalPrivacyTitle:'Privacy & Keyboard Shortcuts',
+    modalPrivacyP1:'ArtQR Studio runs 100% client-side inside your browser. Your photos, Wi-Fi passwords, vCards, and QR codes never leave your device.',
+    modalPrivacyP2:'Works completely offline with zero external runtime dependencies.',
+    kbPaste:'Paste image from clipboard', kbExport:'Quick export high-res PNG', kbEsc:'Close modal',
+    healthOk:'Excellent', healthWarn:'Good', healthBad:'Risk',
+    toastRandom:'Applied random QR style (photo untouched)', toastAutoFix:'Applied scan-safe parameters', toastReset:'Reset style to defaults',
+    toastPalette:'Extracted harmonious palette from photo', toastNoPhoto:'Please upload a photo or select a sample first', toastCopiedImg:'Copied QR image to clipboard',
+    toastCopyImgFail:'Clipboard image copy unsupported — use Download PNG', toastCopiedPayload:'Copied encoded payload',
+    toastJsonExported:'Exported style JSON', toastJsonImported:'Imported style JSON', toastJsonInvalid:'Invalid JSON file',
+    toastPng:'Downloading high-res PNG', toastSvg:'Downloading vector SVG', toastWebp:'Downloading WebP'
+  },
+  'zh-Hans': {
+    docTitle:'光影码 ArtQR Studio — 艺术相片与纯净 QR Code 创作工坊', appTitle:'光影码 ArtQR Studio', privacyBadge:'100% 本地离线 · 隐私优先',
+    btnRandom:'随机风格', btnAutoFix:'扫描优化', btnReset:'重置', tabContent:'1. 内容', tabStyle:'2. 风格与相片', tabPro:'3. 进阶精调',
+    typeUrl:'网址', typeWifi:'Wi-Fi', typeVcard:'名片', typeWhatsapp:'WhatsApp', typeEmail:'邮箱', typePhone:'电话/短信', typeText:'纯文本', typeOfflinePhoto:'离线相片',
+    lblUrl:'目标网址 (URL)', lblSsid:'网络名称 (SSID)', lblEnc:'加密方式', optOpenWifi:'开放网络（无密码）', lblWifiPass:'Wi-Fi 密码', lblHiddenWifi:'隐藏 SSID 网络',
+    lblVcName:'姓名', lblVcOrg:'公司 / 职位', lblVcTel:'联系电话', lblVcEmail:'电子邮箱', lblVcWeb:'个人网站',
+    lblWaCode:'区号', lblWaPhone:'电话号码', lblWaMsg:'预设开场消息', lblEmTo:'收件人邮箱', lblEmSub:'主题', lblEmBody:'正文',
+    lblPhMode:'模式', optTel:'直接拨号 (Tel)', optSms:'发送短信 (SMS)', lblPhNum:'电话号码', lblPhMsg:'短信内容 (SMS)',
+    lblPlainText:'自由文本内容', lblBudget:'相片字节预算 (v40 上限 2,953 B)', descOfflinePhoto:'将相片压缩为 data:image/webp;base64 直接写入二维码，无需云服务器。',
+    lblDecodedTitle:'实时解码预览', lblPayloadPreview:'编码字符串预览与复制', btnCopy:'复制',
+    modePhoto:'相片融合码', modePhotoSub:'保留原图 · 智能融合', modeClean:'纯净艺术码', modeCleanSub:'无底图 · 支持透明导出',
+    secPhoto:'相片素材', btnExtractPalette:'提取相片配色', uploadPrompt:'拖放、点击上传或 Ctrl+V 粘贴相片', lblTrySample:'示例：',
+    sampleBotanical:'森系植物', sampleSunset:'山峦日落', sampleOcean:'海面波光', sampleWatercolor:'水彩花卉', btnRemove:'移除',
+    lblPhotoOpacity:'相片透明度', lblPhotoZoom:'缩放 Zoom', lblPanX:'水平 X', lblPanY:'垂直 Y', lblPhotoFilter:'相片滤镜',
+    fltNone:'原图无滤镜', fltSoft:'清新柔光', fltMorandi:'莫兰迪', fltBw:'黑白胶片', fltCyan:'复古蓝晒',
+    secCleanBg:'纯净画布底色', hintPhotoSaved:'已保留你的相片设置', bgWhite:'纯白', bgPaper:'温润纸色', bgSolid:'自定纯色', bgGradient:'柔雾渐变', bgTransparent:'透明背景',
+    lblBg1:'主底色', lblBg2:'渐变副色', secPresets:'一键艺术风格', hintPresets:'仅应用于 QR，绝不动原图',
+    preBotanical:'森系清新', preTerracotta:'日落暖陶', preGallery:'极简画廊', preMorandi:'莫兰迪粉雾', preEditorial:'杂志墨黑', preMidnight:'午夜鎏金', preCyanotype:'海洋蓝晒', preSakura:'樱雾胭脂',
+    secPattern:'QR 模块纹理 (14 款)', patLiquid:'真流体', patHalftone:'微网点', patRibbon:'水平丝带', patPillars:'垂直音浪', patWeave:'斜向编织', patCircuit:'赛博电路', patSquircle:'超椭圆', patBubble:'气泡圆点', patSparkle:'星芒花瓣', patHexagon:'蜂巢六角', patHeart:'浪漫爱心', patCross:'十字绣', patMosaic:'彩绘马赛克', patClassic:'经典方格',
+    secFinder:'定位眼 (7 款) 与无缝融合', eyeLeaf:'叶片', eyeCushion:'圆润', eyeCircle:'圆环', eyeDots:'点阵眼', eyeStar:'星芒核', eyeHeart:'爱心核', eyeSquare:'经典',
+    lblFinderBlend:'角落背景融合模式（消除生硬白框）', blendHalo:'柔雾光晕融合 (推荐)', blendPure:'纯透相片 (零白框)', blendFitted:'圆弧贴合', blendClassic:'经典白底',
+    secColors:'色彩与画框', btnSwapColors:'互换渐变色', lblColor1:'主色调', lblColor2:'渐变副色', lblEyeColor:'定位眼色', lblColorMode:'着色方式 (5 款)',
+    cmLinear:'斜向线性渐变', cmRadial:'中心放射渐变', cmAurora:'极光三色渐变', cmPhotoTint:'相片取色融合', cmSolid:'纯净单色',
+    lblFrame:'艺术外框 (5 款)', frGallery:'画廊白框', frPolaroid:'拍立得相纸', frPill:'圆角胶囊', frMedallion:'圆形徽章 (Medallion)', frNone:'无外框（纯 QR）',
+    lblCaption:'底部标语', lblCaptionFont:'标语字体', proBlending:'智能相片融合与对比', lblSmartLum:'智能明暗融合', descSmartLum:'相片亮部免加白点、暗部柔化深点，提升通透感',
+    lblSoftAlign:'柔化内部对齐点与时序线', descSoftAlign:'让内部功能方块与相片自然融为一体', lblDotScale:'点阵饱满度 / 密度',
+    proCenter:'中心 Logo 与主体透视窗', lblCenterMode:'中心区域模式（自动锁定高容错 H）', cmNone:'无（完整均匀点阵）', cmWindow:'主体透视窗（清空中心露出主体）', cmLogo:'自定中心 Logo 徽章',
+    lblCenterSize:'安全区大小', lblCenterShape:'形状', shRounded:'圆角方框', shCircle:'正圆形', lblLogoFile:'Logo 图片', btnChooseLogo:'选择图片', btnClear:'清除',
+    lblLogoBorder:'底框样式', lbPill:'纯白底框', lbHalo:'柔雾光晕', lbNone:'无底框', proTech:'ISO/IEC 18004 技术参数', lblEc:'容错等级', lblMinVer:'最小版本', optAuto:'自动 (Auto)',
+    lblMask:'ISO 掩码', optAutoMask:'自动最佳评分', lblQuiet:'静默区', proPortability:'风格配置文件导出与导入 (JSON)', descPortability:'保存你的品牌配色与纹理参数为 JSON 文件，方便复用。',
+    btnExportJson:'导出风格 JSON', btnImportJson:'导入风格 JSON', stLight:'浅色', stGray:'中性灰', stDark:'深色', stChecker:'透明格', stScanSim:'扫描灰度模拟',
+    panHint:'拖拽画布可微调相片位置', btnPng:'下载 PNG', btnSvg:'下载矢量 SVG', btnWebp:'下载 WebP', btnCopyImg:'复制图片',
+    footerNote:'100% 浏览器本地运算 · 符合 ISO/IEC 18004 标准 · 零相片上传', modalPrivacyTitle:'隐私保护与快捷键',
+    modalPrivacyP1:'ArtQR Studio 采用 100% 纯前端离线架构。你的相片、Wi-Fi 密码、名片数据与所有二维码仅在浏览器内存中运算，绝不上传至任何外部服务器。',
+    modalPrivacyP2:'即使完全断开网络，所有功能（包含 PNG / 矢量 SVG / WebP 导出）依然可以正常工作。',
+    kbPaste:'直接粘贴剪贴板相片', kbExport:'快速导出高清 PNG', kbEsc:'关闭弹窗',
+    healthOk:'扫描优良', healthWarn:'扫描良好', healthBad:'对比偏低',
+    toastRandom:'已应用随机风格（原图保持不变）', toastAutoFix:'已应用最佳扫描安全参数', toastReset:'已重置样式设置',
+    toastPalette:'已从相片提取协调配色', toastNoPhoto:'请先上传相片或选择示例', toastCopiedImg:'已复制图片到剪贴板',
+    toastCopyImgFail:'浏览器不支持直接复制图片，请使用下载 PNG', toastCopiedPayload:'已复制编码字符串',
+    toastJsonExported:'已导出风格 JSON', toastJsonImported:'已成功导入风格设置', toastJsonInvalid:'JSON 文件格式无效',
+    toastPng:'已开始下载高清 PNG', toastSvg:'已开始下载矢量 SVG', toastWebp:'已开始下载 WebP'
+  },
+  'ja': {
+    docTitle:'ArtQR Studio — アート写真＆クリーン QRコード作成スタジオ', appTitle:'ArtQR Studio', privacyBadge:'100% ローカル処理 · プライバシー保護',
+    btnRandom:'ランダム', btnAutoFix:'読取最適化', btnReset:'リセット', tabContent:'1. 内容', tabStyle:'2. スタイル・写真', tabPro:'3. 詳細設定',
+    typeUrl:'URL', typeWifi:'Wi-Fi', typeVcard:'名刺', typeWhatsapp:'WhatsApp', typeEmail:'メール', typePhone:'電話/SMS', typeText:'テキスト', typeOfflinePhoto:'オフライン写真',
+    lblUrl:'リンク先 URL', lblSsid:'ネットワーク名 (SSID)', lblEnc:'セキュリティ', optOpenWifi:'暗号化なし', lblWifiPass:'Wi-Fi パスワード', lblHiddenWifi:'ステルス SSID',
+    lblVcName:'氏名', lblVcOrg:'会社・役職', lblVcTel:'電話番号', lblVcEmail:'メール', lblVcWeb:'ウェブサイト',
+    lblWaCode:'国番号', lblWaPhone:'電話番号', lblWaMsg:'初期メッセージ', lblEmTo:'宛先メール', lblEmSub:'件名', lblEmBody:'本文',
+    lblPhMode:'モード', optTel:'電話発信 (Tel)', optSms:'SMS 送信', lblPhNum:'電話番号', lblPhMsg:'SMS 本文',
+    lblPlainText:'フリーテキスト', lblBudget:'写真バイト上限 (v40 最大 2,953 B)', descOfflinePhoto:'写真を data:image/webp;base64 として QR に直接埋め込みます。',
+    lblDecodedTitle:'デコードプレビュー', lblPayloadPreview:'エンコード文字列の確認・コピー', btnCopy:'コピー',
+    modePhoto:'写真融合 QR', modePhotoSub:'写真そのまま・スマート融合', modeClean:'クリーンアート QR', modeCleanSub:'背景なし・透過書き出し対応',
+    secPhoto:'写真素材', btnExtractPalette:'写真から配色抽出', uploadPrompt:'ドロップ、クリック、または Ctrl+V で貼り付け', lblTrySample:'サンプル：',
+    sampleBotanical:'ボタニカル', sampleSunset:'夕焼け', sampleOcean:'海面', sampleWatercolor:'水彩花柄', btnRemove:'削除',
+    lblPhotoOpacity:'写真の不透明度', lblPhotoZoom:'ズーム', lblPanX:'横位置 X', lblPanY:'縦位置 Y', lblPhotoFilter:'写真フィルター',
+    fltNone:'オリジナル', fltSoft:'ソフトグロー', fltMorandi:'モランディ', fltBw:'モノクロ', fltCyan:'藍染め',
+    secCleanBg:'クリーン背景', hintPhotoSaved:'写真とトリミングは保持されます', bgWhite:'ピュア白', bgPaper:'温かみ紙色', bgSolid:'単色', bgGradient:'グラデーション', bgTransparent:'背景透過',
+    lblBg1:'メイン背景色', lblBg2:'グラデ副色', secPresets:'ワンクリック・アートスタイル', hintPresets:'QR の装飾のみ変更（写真は変更しません）',
+    preBotanical:'ボタニカル', preTerracotta:'サンセット', preGallery:'ギャラリー', preMorandi:'モランディ', preEditorial:'インク', preMidnight:'ミッドナイト', preCyanotype:'藍染め', preSakura:'サクラ',
+    secPattern:'QR モジュールパターン (14 種)', patLiquid:'リキッド', patHalftone:'ハーフトーン', patRibbon:'リボン', patPillars:'ピラー', patWeave:'斜め織り', patCircuit:'回路基板', patSquircle:'スクワークル', patBubble:'バブル', patSparkle:'星芒', patHexagon:'ハニカム', patHeart:'ハート', patCross:'クロス', patMosaic:'モザイク', patClassic:'クラシック',
+    secFinder:'ファインダー (7 種) と角の馴染ませ', eyeLeaf:'リーフ', eyeCushion:'クッション', eyeCircle:'サークル', eyeDots:'ドット', eyeStar:'星コア', eyeHeart:'ハートコア', eyeSquare:'スクエア',
+    lblFinderBlend:'コーナー背景ブレンド（白枠を自然に消去）', blendHalo:'ソフトハロー融合（推奨）', blendPure:'ピュア写真（白枠なし）', blendFitted:'フィット角丸', blendClassic:'クラシック白枠',
+    secColors:'カラーとフレーム', btnSwapColors:'グラデ色入替', lblColor1:'メイン色', lblColor2:'サブ色', lblEyeColor:'角のアクセント', lblColorMode:'塗り方 (5 種)',
+    cmLinear:'線形グラデーション', cmRadial:'放射グラデーション', cmAurora:'オーロラ3色', cmPhotoTint:'写真カラー融合', cmSolid:'単色',
+    lblFrame:'フレーム (5 種)', frGallery:'ギャラリー枠', frPolaroid:'ポラロイド', frPill:'ピルバッジ', frMedallion:'円形メダリオン', frNone:'枠なし',
+    lblCaption:'下部キャプション', lblCaptionFont:'フォント', proBlending:'スマート輝度融合', lblSmartLum:'スマート輝度適応', descSmartLum:'明るい部分の白ドットを省き写真を美しく保ちます。',
+    lblSoftAlign:'アライメント・タイミング線を柔らかく', descSoftAlign:'内部の固定パターンを自然に馴染ませます。', lblDotScale:'ドット密度 / サイズ',
+    proCenter:'中央ロゴ・被写体ウィンドウ', lblCenterMode:'中央エリア（誤り訂正 H を自動適用）', cmNone:'なし', cmWindow:'クリアウィンドウ', cmLogo:'カスタムロゴバッジ',
+    lblCenterSize:'エリアサイズ', lblCenterShape:'形状', shRounded:'角丸四角', shCircle:'正円', lblLogoFile:'ロゴ画像', btnChooseLogo:'選択', btnClear:'クリア',
+    lblLogoBorder:'枠スタイル', lbPill:'白バッジ', lbHalo:'ソフトハロー', lbNone:'枠なし', proTech:'ISO/IEC 18004 技術パラメータ', lblEc:'誤り訂正', lblMinVer:'最小バージョン', optAuto:'自動',
+    lblMask:'ISO マスク', optAutoMask:'自動最適スコア', lblQuiet:'クワイエットゾーン', proPortability:'設定の保存・読込 (JSON)', descPortability:'配色やパターン設定を JSON 形式で保存・共有できます。',
+    btnExportJson:'JSON 書き出し', btnImportJson:'JSON 読み込み', stLight:'ライト', stGray:'グレー', stDark:'ダーク', stChecker:'透過', stScanSim:'グレースケール確認',
+    panHint:'キャンバスをドラッグして写真位置を調整', btnPng:'PNG ダウンロード', btnSvg:'ベクター SVG', btnWebp:'WebP 保存', btnCopyImg:'画像をコピー',
+    footerNote:'100% クライアント処理 · ISO/IEC 18004 準拠 · サーバー送信ゼロ', modalPrivacyTitle:'プライバシーとショートカット',
+    modalPrivacyP1:'ArtQR Studio は 100% ブラウザ内で完結します。写真、Wi-Fi パスワード、名刺情報などが外部サーバーへ送信されることはありません。',
+    modalPrivacyP2:'オフライン環境でも PNG / ベクター SVG / WebP の書き出しを含め全機能が動作します。',
+    kbPaste:'クリップボードから写真を貼り付け', kbExport:'高画質 PNG を即時書き出し', kbEsc:'モーダルを閉じる',
+    healthOk:'読取良好', healthWarn:'読取可能', healthBad:'コントラスト低下',
+    toastRandom:'ランダムスタイルを適用しました（写真はそのまま）', toastAutoFix:'読取安全パラメータを適用しました', toastReset:'スタイルをリセットしました',
+    toastPalette:'写真から調和する配色を抽出しました', toastNoPhoto:'先に写真をアップロードしてください', toastCopiedImg:'画像をクリップボードにコピーしました',
+    toastCopyImgFail:'画像コピー非対応のため PNG ダウンロードをご利用ください', toastCopiedPayload:'エンコード文字列をコピーしました',
+    toastJsonExported:'スタイル JSON を書き出しました', toastJsonImported:'スタイル JSON を読み込みました', toastJsonInvalid:'無効な JSON ファイルです',
+    toastPng:'高画質 PNG をダウンロード中', toastSvg:'ベクター SVG をダウンロード中', toastWebp:'WebP をダウンロード中'
+  }
+};
+
+// ============================================================================
+// 2. ISO/IEC 18004 PURE-JS QR ENCODER (v1-40, UTF-8, GF256 RS, 4-Rule Mask)
+// ============================================================================
+const QR = (() => {
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gfMul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+  function rsEncode(data, ecLen) {
+    let gen = new Uint8Array([1]);
+    for (let i = 0; i < ecLen; i++) {
+      const n = new Uint8Array(gen.length + 1), f = EXP[i];
+      for (let j = 0; j < gen.length; j++) { n[j] ^= gen[j]; n[j + 1] ^= gfMul(gen[j], f); }
+      gen = n;
+    }
+    const res = new Uint8Array(ecLen);
+    for (let i = 0; i < data.length; i++) {
+      const f = data[i] ^ res[0];
+      res.copyWithin(0, 1); res[ecLen - 1] = 0;
+      if (f) for (let j = 0; j < ecLen; j++) res[j] ^= gfMul(gen[j + 1], f);
+    }
+    return res;
+  }
+  const EC_FMT = { L: 1, M: 0, Q: 3, H: 2 }, EC_IDX = { L: 0, M: 1, Q: 2, H: 3 };
+  const ALIGN = [[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]];
+  const EC_CW = [[7,10,13,17],[10,16,22,28],[15,26,18,22],[20,18,26,16],[26,24,18,22],[18,16,24,28],[20,18,18,26],[24,22,22,26],[30,22,20,24],[18,26,24,28],[20,30,28,24],[24,22,26,28],[26,22,24,22],[30,24,20,24],[22,24,30,24],[24,28,24,30],[28,28,28,28],[30,26,28,28],[28,26,26,26],[28,26,30,28],[28,26,28,30],[28,28,30,24],[30,28,30,30],[30,28,30,30],[26,28,30,30],[28,28,28,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30],[30,28,30,30]];
+  const EC_BLK = [[1,1,1,1],[1,1,1,1],[1,1,2,2],[1,2,2,4],[1,2,4,4],[2,4,4,4],[2,4,6,5],[2,4,6,6],[2,5,8,8],[4,5,8,8],[4,5,8,11],[4,8,10,11],[4,9,12,16],[4,9,16,16],[6,10,12,18],[6,10,17,16],[6,11,16,19],[6,13,18,21],[7,14,21,25],[8,16,20,25],[8,17,23,25],[9,17,23,34],[9,18,25,30],[10,20,27,32],[12,21,29,35],[12,23,34,37],[12,25,34,40],[13,26,35,42],[14,28,38,45],[15,29,40,48],[16,31,43,51],[17,33,45,54],[18,35,48,57],[19,37,51,60],[19,38,53,63],[20,40,56,66],[21,43,59,70],[22,45,62,74],[24,47,65,77],[25,49,68,81]];
+  const rawMods = v => { let r = (16*v+128)*v+64; if (v>=2) { const a = Math.floor(v/7)+2; r -= (25*a-10)*a-55; if (v>=7) r -= 36; } return r; };
+  const dataCw = (v, ei) => Math.floor(rawMods(v)/8) - EC_CW[v-1][ei]*EC_BLK[v-1][ei];
+
+  function encode(text, ecl = 'H', minVer = 1, maskOverride = 'auto') {
+    const bytes = new TextEncoder().encode(text), ei = EC_IDX[ecl] ?? 3;
+    let ver = Math.max(1, minVer);
+    for (; ver <= 40; ver++) if (4 + (ver <= 9 ? 8 : 16) + bytes.length*8 <= dataCw(ver, ei)*8) break;
+    if (ver > 40) throw new Error(`Payload too large (${bytes.length} B) for EC ${ecl}`);
+
+    const cap = dataCw(ver, ei), bits = [];
+    const push = (val, len) => { for (let i = len-1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    push(4, 4); push(bytes.length, ver <= 9 ? 8 : 16);
+    for (const b of bytes) push(b, 8);
+    push(0, Math.min(4, cap*8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+
+    const dcw = new Uint8Array(cap);
+    for (let i = 0; i < bits.length; i += 8) { let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i+j]; dcw[i>>3] = v; }
+    for (let i = bits.length>>3, p = 0; i < cap; i++, p ^= 1) dcw[i] = p ? 0x11 : 0xec;
+
+    const nBlk = EC_BLK[ver-1][ei], ecPer = EC_CW[ver-1][ei], rawCw = Math.floor(rawMods(ver)/8);
+    const nShort = nBlk - (rawCw % nBlk), shortLen = Math.floor(rawCw / nBlk);
+    const blks = [], ecBlks = [];
+    for (let i = 0, off = 0; i < nBlk; i++) {
+      const len = shortLen - ecPer + (i < nShort ? 0 : 1), d = dcw.slice(off, off + len);
+      off += len; blks.push(d); ecBlks.push(rsEncode(d, ecPer));
+    }
+    const finalB = [], maxD = shortLen - ecPer + (nShort < nBlk ? 1 : 0);
+    for (let i = 0; i < maxD; i++) for (let b = 0; b < nBlk; b++) if (i < blks[b].length) finalB.push(blks[b][i]);
+    for (let i = 0; i < ecPer; i++) for (let b = 0; b < nBlk; b++) finalB.push(ecBlks[b][i]);
+
+    const size = ver*4 + 17;
+    const mod = Array.from({ length: size }, () => new Uint8Array(size));
+    const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+    const setF = (r, c, d) => { mod[r][c] = d ? 1 : 0; isFunc[r][c] = 1; };
+
+    for (let i = 0; i < size; i++) { setF(6, i, i%2===0); setF(i, 6, i%2===0); }
+    const finder = (cr, cc) => { for (let dy=-4; dy<=4; dy++) for (let dx=-4; dx<=4; dx++) { const r=cr+dy, c=cc+dx; if (r>=0&&r<size&&c>=0&&c<size) setF(r,c,Math.max(Math.abs(dx),Math.abs(dy))!==2&&Math.max(Math.abs(dx),Math.abs(dy))!==4); } };
+    finder(3,3); finder(3,size-4); finder(size-4,3);
+
+    const ap = ALIGN[ver-1];
+    for (let i=0; i<ap.length; i++) for (let j=0; j<ap.length; j++) {
+      if ((i===0&&j===0)||(i===0&&j===ap.length-1)||(i===ap.length-1&&j===0)) continue;
+      for (let dy=-2; dy<=2; dy++) for (let dx=-2; dx<=2; dx++) setF(ap[i]+dy, ap[j]+dx, Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }
+    for (let i=0; i<=5; i++) setF(8,i,0); setF(8,7,0); setF(8,8,0); setF(7,8,0);
+    for (let i=9; i<15; i++) setF(14-i,8,0);
+    for (let i=0; i<8; i++) setF(8,size-1-i,0);
+    for (let i=8; i<15; i++) setF(size-15+i,8,0); setF(size-8,8,1);
+
+    if (ver >= 7) {
+      let rem = ver; for (let i=0; i<12; i++) rem = (rem<<1)^((rem>>>11)*0x1f25);
+      const vb = (ver<<12)|rem;
+      for (let i=0; i<18; i++) { const b=((vb>>>i)&1)!==0, a=size-11+(i%3), c=Math.floor(i/3); setF(a,c,b); setF(c,a,b); }
+    }
+    for (let right=size-1, bi=0, tot=finalB.length*8; right>=1; right-=2) {
+      if (right===6) right=5;
+      for (let v=0; v<size; v++) for (let j=0; j<2; j++) {
+        const c=right-j, r=(((right+1)&2)===0)?size-1-v:v;
+        if (!isFunc[r][c] && bi<tot) { mod[r][c]=(finalB[bi>>3]>>>(7-(bi&7)))&1; bi++; }
+      }
+    }
+
+    const drawFmt = (mat, m) => {
+      const d = (EC_FMT[ecl]<<3)|m; let rem = d; for (let i=0; i<10; i++) rem=(rem<<1)^((rem>>>9)*0x537);
+      const fb = ((d<<10)|rem)^0x5412;
+      for (let i=0; i<=5; i++) mat[i][8]=(fb>>>i)&1;
+      mat[7][8]=(fb>>>6)&1; mat[8][8]=(fb>>>7)&1; mat[8][7]=(fb>>>8)&1;
+      for (let i=9; i<15; i++) mat[8][14-i]=(fb>>>i)&1;
+      for (let i=0; i<8; i++) mat[8][size-1-i]=(fb>>>i)&1;
+      for (let i=8; i<15; i++) mat[size-15+i][8]=(fb>>>i)&1; mat[size-8][8]=1;
+    };
+    const mPred = (m, r, c) => [(r+c)%2===0, r%2===0, c%3===0, (r+c)%3===0, (Math.floor(r/2)+Math.floor(c/3))%2===0, ((r*c)%2)+((r*c)%3)===0, (((r*c)%2)+((r*c)%3))%2===0, (((r+c)%2)+((r*c)%3))%2===0][m];
+    const penalty = (mat) => {
+      let p = 0;
+      for (let r=0; r<size; r++) for (let c=1, rc=mat[r][0], rl=1; c<size; c++) { if (mat[r][c]===rc) { rl++; if (rl===5) p+=3; else if (rl>5) p++; } else { rc=mat[r][c]; rl=1; } }
+      for (let c=0; c<size; c++) for (let r=1, rc=mat[0][c], rl=1; r<size; r++) { if (mat[r][c]===rc) { rl++; if (rl===5) p+=3; else if (rl>5) p++; } else { rc=mat[r][c]; rl=1; } }
+      for (let r=0; r<size-1; r++) for (let c=0; c<size-1; c++) { const v=mat[r][c]; if (v===mat[r][c+1]&&v===mat[r+1][c]&&v===mat[r+1][c+1]) p+=3; }
+      const n3 = arr => { for (let i=0; i<=size-11; i++) if ((arr[i]&&!arr[i+1]&&arr[i+2]&&arr[i+3]&&arr[i+4]&&!arr[i+5]&&arr[i+6]&&!arr[i+7]&&!arr[i+8]&&!arr[i+9]&&!arr[i+10])||(!arr[i]&&!arr[i+1]&&!arr[i+2]&&!arr[i+3]&&arr[i+4]&&!arr[i+5]&&arr[i+6]&&arr[i+7]&&arr[i+8]&&!arr[i+9]&&arr[i+10])) p+=40; };
+      for (let r=0; r<size; r++) n3(mat[r]);
+      const col = new Uint8Array(size); for (let c=0; c<size; c++) { for (let r=0; r<size; r++) col[r]=mat[r][c]; n3(col); }
+      let dk = 0; for (let r=0; r<size; r++) for (let c=0; c<size; c++) dk += mat[r][c];
+      return p + Math.floor(Math.abs(dk*20 - size*size*10)/(size*size))*10;
+    };
+
+    const cands = (maskOverride !== 'auto' && +maskOverride >= 0 && +maskOverride <= 7) ? [+maskOverride] : [0,1,2,3,4,5,6,7];
+    let bestM = cands[0], bestP = Infinity, bestMat = null;
+    for (const m of cands) {
+      const mat = mod.map(row => row.slice());
+      for (let r=0; r<size; r++) for (let c=0; c<size; c++) if (!isFunc[r][c] && mPred(m,r,c)) mat[r][c] ^= 1;
+      drawFmt(mat, m);
+      const pen = penalty(mat);
+      if (pen < bestP) { bestP = pen; bestM = m; bestMat = mat; }
+    }
+    return { version: ver, size, ecl, mask: bestM, modules: bestMat, isFunc };
+  }
+  return { encode };
+})();
+
+// ============================================================================
+// 3. STUDIO APPLICATION CONTROLLER (SAFE BINDING FIRST)
+// ============================================================================
+(() => {
+  const $ = id => document.getElementById(id);
+  const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+
+  const state = {
+    lang: localStorage.getItem('artqr_lang') || (navigator.language.startsWith('ja') ? 'ja' : navigator.language.startsWith('zh-CN') ? 'zh-Hans' : navigator.language.startsWith('zh') ? 'zh-Hant' : 'en'),
+    theme: localStorage.getItem('artqr_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+    activeType: 'url', bgMode: 'photo', cleanCanvas: 'white', pattern: 'liquid', eyeStyle: 'leaf',
+    activePreset: 'botanical', backdrop: 'light', scanSim: false, zoom1to1: false,
+    sourceImage: null, workImage: null, logoImage: null, qr: null, payload: 'https://artqr.studio', layout: null
+  };
+  if (!I18N[state.lang]) state.lang = 'zh-Hant';
+  const t = k => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+
+  function showToast(msg) {
+    const el = $('toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function applyI18n(lang) {
+    try {
+      state.lang = I18N[lang] ? lang : 'en';
+      localStorage.setItem('artqr_lang', state.lang);
+      document.documentElement.lang = state.lang;
+      document.title = t('docTitle');
+      if ($('langSelect')) $('langSelect').value = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[state.lang][k]) el.textContent = I18N[state.lang][k];
+      });
+      if (state.qr) updateDiagnostics();
+    } catch (e) { showToast('i18n error: ' + e.message); }
+  }
+
+  function applyTheme(theme) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
+    localStorage.setItem('artqr_theme', state.theme);
+    document.documentElement.setAttribute('data-theme', state.theme);
+    if ($('iconSun')) $('iconSun').classList.toggle('hidden', state.theme !== 'dark');
+    if ($('iconMoon')) $('iconMoon').classList.toggle('hidden', state.theme === 'dark');
+  }
+
+  // Color & Image Utilities
+  const escapeWifi = s => String(s || '').replace(/([\\;,:"])/g, '\\$1');
+  const rgbToHex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const hexToRgb = hex => [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
+  const lerpColor = (h1, h2, u) => { const a = hexToRgb(h1), b = hexToRgb(h2); return rgbToHex(a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u, a[2]+(b[2]-a[2])*u); };
+  function hexLum(hex) {
+    const l = hexToRgb(hex).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126*l[0] + 0.7152*l[1] + 0.0722*l[2];
+  }
+  function makeDarkSafe(r, g, b, target = 0.09) {
+    let nr = r, ng = g, nb = b;
+    for (let i = 0; i < 16; i++) { if (hexLum(rgbToHex(nr, ng, nb)) <= target) break; nr *= 0.82; ng *= 0.82; nb *= 0.82; }
+    return rgbToHex(nr, ng, nb);
+  }
+  function createWorkImg(img) {
+    const max = 900, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (iw <= max && ih <= max) return img;
+    const sc = max / Math.max(iw, ih), c = document.createElement('canvas');
+    c.width = Math.round(iw*sc); c.height = Math.round(ih*sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  function loadSamplePhoto(kind) {
+    document.querySelectorAll('#sampleChips .sample-chip').forEach(b => b.classList.toggle('active', b.dataset.sample === kind));
+    const c = document.createElement('canvas'); c.width = 640; c.height = 640;
+    const ctx = c.getContext('2d');
+    if (kind === 'botanical') {
+      const g = ctx.createLinearGradient(0,0,640,640); g.addColorStop(0,'#eef5ef'); g.addColorStop(.5,'#d6e9de'); g.addColorStop(1,'#f4efe4');
+      ctx.fillStyle = g; ctx.fillRect(0,0,640,640);
+      [[160,200,120,46,-.5,'rgba(82,148,118,.42)'],[470,180,130,50,.45,'rgba(55,116,92,.34)'],[320,340,165,62,-.2,'rgba(125,180,148,.38)'],[190,480,140,52,.35,'rgba(210,150,115,.28)'],[460,460,130,48,-.6,'rgba(72,135,108,.35)']].forEach(([x,y,rx,ry,r,col]) => { ctx.save(); ctx.translate(x,y); ctx.rotate(r); ctx.fillStyle=col; ctx.beginPath(); ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2); ctx.fill(); ctx.restore(); });
+    } else if (kind === 'sunset') {
+      const g = ctx.createLinearGradient(0,0,0,640); g.addColorStop(0,'#fdebd0'); g.addColorStop(.45,'#f5b79c'); g.addColorStop(.75,'#e68c74'); g.addColorStop(1,'#7a5c6d');
+      ctx.fillStyle = g; ctx.fillRect(0,0,640,640);
+      ctx.fillStyle = 'rgba(255,248,225,.88)'; ctx.beginPath(); ctx.arc(320,270,100,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(110,78,94,.65)'; ctx.beginPath(); ctx.moveTo(0,470); ctx.lineTo(200,340); ctx.lineTo(390,445); ctx.lineTo(540,355); ctx.lineTo(640,430); ctx.lineTo(640,640); ctx.lineTo(0,640); ctx.fill();
+    } else if (kind === 'ocean') {
+      const g = ctx.createLinearGradient(0,0,640,640); g.addColorStop(0,'#e3f1f7'); g.addColorStop(.5,'#a8d1e4'); g.addColorStop(1,'#689db8');
+      ctx.fillStyle = g; ctx.fillRect(0,0,640,640);
+      for (let i=0; i<9; i++) { ctx.fillStyle = i%2===0?'rgba(255,255,255,.24)':'rgba(54,104,138,.16)'; ctx.beginPath(); ctx.ellipse(320+Math.sin(i)*90, 80+i*68, 290, 38, 0, 0, Math.PI*2); ctx.fill(); }
+    } else {
+      ctx.fillStyle = '#faf5ef'; ctx.fillRect(0,0,640,640);
+      [[180,190,130,'rgba(232,160,152,.45)'],[450,210,140,'rgba(155,196,178,.45)'],[310,420,155,'rgba(240,206,142,.45)'],[460,470,120,'rgba(158,184,216,.42)']].forEach(([x,y,r,col]) => { ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); });
+    }
+    const img = new Image();
+    img.onload = () => {
+      state.sourceImage = img; state.workImage = img;
+      $('uploadThumb').src = img.src;
+      $('fileNameLabel').textContent = t('sample' + kind[0].toUpperCase() + kind.slice(1));
+      $('fileMetaLabel').textContent = '640 × 640 px';
+      if (state.bgMode !== 'photo') setBgMode('photo'); else render();
+    };
+    img.src = c.toDataURL('image/png');
+  }
+
+  function loadImageFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        state.sourceImage = img; state.workImage = createWorkImg(img);
+        $('uploadThumb').src = ev.target.result;
+        $('fileNameLabel').textContent = file.name || 'Pasted Image';
+        $('fileMetaLabel').textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+        document.querySelectorAll('#sampleChips .sample-chip').forEach(b => b.classList.remove('active'));
+        if (state.bgMode !== 'photo') setBgMode('photo'); else render();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function extractPaletteFromPhoto() {
+    if (!state.sourceImage) { showToast(t('toastNoPhoto')); return; }
+    const c = document.createElement('canvas'); c.width = 48; c.height = 48;
+    const ctx = c.getContext('2d'); ctx.drawImage(state.sourceImage, 0, 0, 48, 48);
+    const d = ctx.getImageData(0, 0, 48, 48).data, buckets = new Map();
+    for (let i = 0; i < d.length; i += 4) {
+      const k = ((d[i]>>5)<<6)|((d[i+1]>>5)<<3)|(d[i+2]>>5);
+      const e = buckets.get(k) || { r:0, g:0, b:0, n:0 };
+      e.r += d[i]; e.g += d[i+1]; e.b += d[i+2]; e.n++; buckets.set(k, e);
+    }
+    const sorted = [...buckets.values()].map(e => ({ r:e.r/e.n, g:e.g/e.n, b:e.b/e.n, n:e.n })).sort((a,b) => b.n - a.n);
+    const picked = [];
+    for (const col of sorted) { if (picked.every(p => Math.hypot(p.r-col.r, p.g-col.g, p.b-col.b) > 46)) picked.push(col); if (picked.length >= 2) break; }
+    if (!picked.length) picked.push({ r:30, g:42, b:36 });
+    const c1 = makeDarkSafe(picked[0].r, picked[0].g, picked[0].b, 0.08);
+    const c2 = picked[1] ? makeDarkSafe(picked[1].r, picked[1].g, picked[1].b, 0.14) : c1;
+    $('colorMode').value = 'linear'; $('color1').value = c1; $('color2').value = c2; $('eyeColor').value = c1;
+    document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
+    render(); showToast(t('toastPalette'));
+  }
+
+  function compressPhotoToBudget(maxBytes) {
+    if (!state.sourceImage) return { uri: 'https://artqr.studio', w: 0, h: 0, mime: 'text', len: 20 };
+    const tc = document.createElement('canvas'); tc.width = 4; tc.height = 4;
+    const mime = tc.toDataURL('image/webp', 0.5).startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
+    const iw = state.sourceImage.naturalWidth || state.sourceImage.width, ih = state.sourceImage.naturalHeight || state.sourceImage.height, asp = iw / ih;
+    const tryEnc = (dim, q) => {
+      const w = asp >= 1 ? dim : Math.max(12, Math.round(dim*asp)), h = asp >= 1 ? Math.max(12, Math.round(dim/asp)) : dim;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(state.sourceImage,0,0,w,h);
+      const uri = c.toDataURL(mime, q); return { uri, w, h, mime, len: uri.length };
+    };
+    for (const d of [144,120,100,84,68,54,42,32,24,18]) for (const q of [.72,.55,.4,.28,.18,.1]) { const r = tryEnc(d, q); if (r.len <= maxBytes) return r; }
+    return tryEnc(16, 0.05);
+  }
+
+  function buildPayload() {
+    switch (state.activeType) {
+      case 'url': return $('urlInput').value.trim() || 'https://artqr.studio';
+      case 'wifi': {
+        const enc = $('wifiEnc').value, pass = enc === 'nopass' ? '' : escapeWifi($('wifiPass').value);
+        return `WIFI:T:${enc};S:${escapeWifi($('wifiSsid').value.trim())};P:${pass};H:${$('wifiHidden').checked?'true':'false'};;`;
+      }
+      case 'vcard': return ['BEGIN:VCARD','VERSION:3.0',`FN:${$('vcName').value.trim()}`,$('vcOrg').value.trim()?`ORG:${$('vcOrg').value.trim()}`:'',$('vcTel').value.trim()?`TEL:${$('vcTel').value.trim()}`:'',$('vcEmail').value.trim()?`EMAIL:${$('vcEmail').value.trim()}`:'',$('vcWeb').value.trim()?`URL:${$('vcWeb').value.trim()}`:'','END:VCARD'].filter(Boolean).join('\n');
+      case 'whatsapp': {
+        const ph = ($('waCode').value + $('waPhone').value).replace(/[^0-9]/g, ''), m = encodeURIComponent($('waMsg').value.trim());
+        return `https://wa.me/${ph}${m ? `?text=${m}` : ''}`;
+      }
+      case 'email': return `mailto:${$('emTo').value.trim()}?subject=${encodeURIComponent($('emSub').value.trim())}&body=${encodeURIComponent($('emBody').value.trim())}`;
+      case 'phone': {
+        const num = $('phNum').value.trim();
+        return $('phMode').value === 'sms' ? `sms:${num}${ $('phMsg').value.trim() ? `?body=${encodeURIComponent($('phMsg').value.trim())}` : '' }` : `tel:${num}`;
+      }
+      case 'text': return $('plainText').value.trim() || 'ArtQR Studio';
+      case 'offlinePhoto': {
+        const comp = compressPhotoToBudget(parseInt($('byteBudget').value, 10));
+        $('decodedThumb').src = comp.uri;
+        $('decodedMeta').textContent = `${comp.w}×${comp.h} px · ${comp.mime.replace('image/','').toUpperCase()} · ${comp.len.toLocaleString()} B`;
+        return comp.uri;
+      }
+    }
+    return 'https://artqr.studio';
+  }
+
+  function buildPreparedPhotoCanvas(pxSize, useFullRes = false) {
+    const c = document.createElement('canvas'); c.width = pxSize; c.height = pxSize;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pxSize, pxSize);
+    const img = useFullRes ? state.sourceImage : (state.workImage || state.sourceImage);
+    if (!img) return c;
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const zoom = parseInt($('photoZoom').value, 10) / 100;
+    const panX = parseInt($('photoPanX').value, 10) / 100, panY = parseInt($('photoPanY').value, 10) / 100;
+    const flt = $('photoFilter').value;
+    const fMap = { soft:'contrast(94%) brightness(106%) saturate(92%)', morandi:'contrast(92%) saturate(60%) brightness(105%)', bw:'grayscale(100%) contrast(106%) brightness(104%)', cyanotype:'grayscale(100%) sepia(100%) hue-rotate(175deg) saturate(180%)' };
+    if (fMap[flt]) ctx.filter = fMap[flt];
+    const scale = Math.max(pxSize / iw, pxSize / ih) * zoom;
+    const dw = iw * scale, dh = ih * scale;
+    ctx.drawImage(img, (pxSize - dw)/2 + panX * pxSize * 0.6, (pxSize - dh)/2 + panY * pxSize * 0.6, dw, dh);
+    ctx.filter = 'none';
+    return c;
+  }
+
+  function samplePhotoGrid(photoCanvas, qrSize, opacity) {
+    const sc = document.createElement('canvas'); sc.width = qrSize; sc.height = qrSize;
+    const ctx = sc.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,qrSize,qrSize);
+    ctx.globalAlpha = opacity; ctx.drawImage(photoCanvas, 0, 0, qrSize, qrSize);
+    const d = ctx.getImageData(0,0,qrSize,qrSize).data;
+    const lum = new Float32Array(qrSize*qrSize), tints = new Array(qrSize*qrSize);
+    for (let i = 0; i < qrSize*qrSize; i++) {
+      const r = d[i*4], g = d[i*4+1], b = d[i*4+2];
+      lum[i] = (0.2126*r + 0.7152*g + 0.0722*b) / 255;
+      tints[i] = makeDarkSafe(r, g, b, 0.085);
+    }
+    return { lum, tints };
+  }
+
+  // Geometry Helpers
+  const isFinderQuiet = (r, c, s) => (r < 8 && c < 8) || (r < 8 && c >= s - 8) || (r >= s - 8 && c < 8);
+  function rrPath(ctx, x, y, w, h, rad) {
+    const [tl, tr, br, bl] = Array.isArray(rad) ? rad : [rad, rad, rad, rad];
+    ctx.beginPath(); ctx.moveTo(x+tl,y); ctx.lineTo(x+w-tr,y); ctx.quadraticCurveTo(x+w,y,x+w,y+tr);
+    ctx.lineTo(x+w,y+h-br); ctx.quadraticCurveTo(x+w,y+h,x+w-br,y+h); ctx.lineTo(x+bl,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-bl); ctx.lineTo(x,y+tl); ctx.quadraticCurveTo(x,y,x+tl,y); ctx.closePath();
+  }
+  function sparklePath(ctx, cx, cy, r) {
+    const k = r*0.30; ctx.beginPath(); ctx.moveTo(cx,cy-r); ctx.quadraticCurveTo(cx+k,cy-k,cx+r,cy);
+    ctx.quadraticCurveTo(cx+k,cy+k,cx,cy+r); ctx.quadraticCurveTo(cx-k,cy+k,cx-r,cy); ctx.quadraticCurveTo(cx-k,cy-k,cx,cy-r); ctx.closePath();
+  }
+  function hexPath(ctx, cx, cy, r) {
+    ctx.beginPath(); for (let i=0; i<6; i++) { const a = Math.PI/3*i - Math.PI/6; i ? ctx.lineTo(cx+r*Math.cos(a), cy+r*Math.sin(a)) : ctx.moveTo(cx+r*Math.cos(a), cy+r*Math.sin(a)); } ctx.closePath();
+  }
+  function heartPath(ctx, cx, cy, s) {
+    const w = s*0.54, h = s*0.50, y0 = cy - h*0.28; ctx.beginPath(); ctx.moveTo(cx, cy+h*0.96);
+    ctx.bezierCurveTo(cx-w*1.15, cy+h*0.25, cx-w*1.15, y0-h*0.72, cx, y0-h*0.12);
+    ctx.bezierCurveTo(cx+w*1.15, y0-h*0.72, cx+w*1.15, cy+h*0.25, cx, cy+h*0.96); ctx.closePath();
+  }
+  function crossPath(ctx, cx, cy, s) {
+    const a = s*0.50, k = s*0.19; ctx.beginPath();
+    ctx.moveTo(cx-k,cy-a); ctx.lineTo(cx+k,cy-a); ctx.lineTo(cx+k,cy-k); ctx.lineTo(cx+a,cy-k); ctx.lineTo(cx+a,cy+k); ctx.lineTo(cx+k,cy+k);
+    ctx.lineTo(cx+k,cy+a); ctx.lineTo(cx-k,cy+a); ctx.lineTo(cx-k,cy+k); ctx.lineTo(cx-a,cy+k); ctx.lineTo(cx-a,cy-k); ctx.lineTo(cx-k,cy-k); ctx.closePath();
+  }
+  function fillet(ctx, cx, cy, dx, dy, r) { ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+dx*r,cy); ctx.quadraticCurveTo(cx,cy,cx,cy+dy*r); ctx.closePath(); ctx.fill(); }
+
+  const getCleanMid = () => state.cleanCanvas === 'paper' ? '#F7F4EC' : state.cleanCanvas === 'solid' ? $('cleanBg1').value : '#FFFFFF';
+  function fillCleanBg(ctx, x, y, w, h, r) {
+    if (state.cleanCanvas === 'transparent') return;
+    if (state.cleanCanvas === 'gradient') { const g = ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,$('cleanBg1').value); g.addColorStop(1,$('cleanBg2').value); ctx.fillStyle = g; }
+    else ctx.fillStyle = getCleanMid();
+    if (r > 0) { rrPath(ctx, x, y, w, h, r); ctx.fill(); } else ctx.fillRect(x, y, w, h);
+  }
+  function makeFgBrush(ctx, x0, y0, size) {
+    const m = $('colorMode').value, c1 = $('color1').value, c2 = $('color2').value, c3 = $('eyeColor').value;
+    if (m === 'solid' || m === 'photoTint') return c1;
+    if (m === 'aurora') { const g = ctx.createLinearGradient(x0,y0,x0+size,y0+size); g.addColorStop(0,c1); g.addColorStop(.52,c2); g.addColorStop(1,c3); return g; }
+    if (m === 'radial') { const g = ctx.createRadialGradient(x0+size/2,y0+size/2,size*.08,x0+size/2,y0+size/2,size*.72); g.addColorStop(0,c1); g.addColorStop(1,c2); return g; }
+    const g = ctx.createLinearGradient(x0,y0,x0+size,y0+size); g.addColorStop(0,c1); g.addColorStop(1,c2); return g;
+  }
+
+  function drawFinderEye(ctx, x, y, modPx, style, eyeFill, blend, isPhoto, isTransClean) {
+    const s7 = modPx*7, s5 = modPx*5, s3 = modPx*3, cx = x + s7/2, cy = y + s7/2;
+    let rO = 0, rM = 0, rI = 0;
+    if (style === 'cushion' || style === 'star' || style === 'heart') { rO = modPx*1.85; rM = modPx*1.25; rI = modPx*0.85; }
+    else if (style === 'circle') { rO = s7/2; rM = s5/2; rI = s3/2; }
+    else if (style === 'leaf') { rO = [modPx*2.3,modPx*.45,modPx*2.3,modPx*.45]; rM = [modPx*1.6,modPx*.35,modPx*1.6,modPx*.35]; rI = [modPx*1.05,modPx*.25,modPx*1.05,modPx*.25]; }
+    else if (style === 'dots') { rO = modPx*1.5; rM = modPx; rI = s3/2; }
+
+    ctx.save();
+    if (isPhoto) {
+      if (blend === 'halo') {
+        const g = ctx.createRadialGradient(cx,cy,modPx*1.7,cx,cy,modPx*4.85);
+        g.addColorStop(0,'rgba(255,255,255,.88)'); g.addColorStop(.66,'rgba(255,255,255,.58)'); g.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx,cy,modPx*4.85,0,Math.PI*2); ctx.fill();
+      } else if (blend === 'fitted') {
+        const pad = modPx*0.44, rB = Array.isArray(rO) ? rO.map(v=>v+pad*.7) : (rO>0 ? rO+pad*.7 : modPx*.4);
+        ctx.fillStyle = 'rgba(255,255,255,.86)'; rrPath(ctx,x-pad,y-pad,s7+pad*2,s7+pad*2,rB); ctx.fill();
+      } else if (blend === 'classic') {
+        ctx.fillStyle = '#fff'; ctx.fillRect(x-modPx*.5, y-modPx*.5, s7+modPx, s7+modPx);
+      }
+    }
+    const drawCore = () => {
+      ctx.fillStyle = eyeFill;
+      if (style === 'star') { sparklePath(ctx, cx, cy, s3*0.58); ctx.fill(); }
+      else if (style === 'heart') { heartPath(ctx, cx, cy, s3*1.08); ctx.fill(); }
+      else { rrPath(ctx, x+modPx*2, y+modPx*2, s3, s3, rI); ctx.fill(); }
+    };
+    if (style === 'dots') {
+      if (isPhoto && blend === 'pure') { ctx.fillStyle = 'rgba(255,255,255,.68)'; rrPath(ctx,x+modPx,y+modPx,s5,s5,rM); ctx.fill(); }
+      ctx.fillStyle = eyeFill;
+      for (let dr=0; dr<7; dr++) for (let dc=0; dc<7; dc++) if (dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4)) { ctx.beginPath(); ctx.arc(x+(dc+.5)*modPx, y+(dr+.5)*modPx, modPx*.43, 0, Math.PI*2); ctx.fill(); }
+    } else if (isTransClean) {
+      ctx.fillStyle = eyeFill; rrPath(ctx,x,y,s7,s7,rO); ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out'; rrPath(ctx,x+modPx,y+modPx,s5,s5,rM); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over'; drawCore();
+    } else {
+      ctx.fillStyle = eyeFill; rrPath(ctx,x,y,s7,s7,rO); ctx.fill();
+      ctx.fillStyle = isPhoto ? (blend==='pure'?'rgba(255,255,255,.72)':(blend==='halo'?'rgba(255,255,255,.88)':'#fff')) : getCleanMid();
+      rrPath(ctx,x+modPx,y+modPx,s5,s5,rM); ctx.fill(); drawCore();
+    }
+    ctx.restore();
+  }
+
+  // ============================================================================
+  // 4. CANVAS RENDERER (14 PATTERNS + 7 EYES + 5 FRAMES)
+  // ============================================================================
+  function renderQRToCanvas(canvas, baseW, recordLayout = false, useFullRes = false) {
+    const qr = state.qr; if (!qr) return;
+    const isOff = state.activeType === 'offlinePhoto';
+    const isPhoto = !isOff && state.bgMode === 'photo' && !!state.sourceImage;
+    const isTrans = !isOff && state.bgMode === 'clean' && state.cleanCanvas === 'transparent';
+    const frame = (isOff || isTrans) ? 'none' : $('frameStyle').value;
+    const isMed = frame === 'medallion', caption = $('frameText').value.trim();
+    const quiet = isOff ? 4 : parseInt($('quietZone').value, 10);
+
+    const padS = frame === 'none' ? 0 : (isMed ? Math.round(baseW*.165) : Math.round(baseW*.055));
+    const padT = padS;
+    const padB = frame === 'none' ? 0 : (isMed ? padS : (frame === 'polaroid' ? Math.round(baseW*.165) : Math.round(baseW*.115)));
+    const qrBox = baseW - padS*2, totalH = isMed ? baseW : (qrBox + padT + padB);
+    canvas.width = baseW; canvas.height = totalH;
+
+    const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, baseW, totalH);
+    if (!isTrans) {
+      if (isMed) {
+        const cx = baseW/2, cy = totalH/2, R = baseW*.475;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle = $('color1').value; ctx.lineWidth = Math.max(3, baseW*.006);
+        ctx.beginPath(); ctx.arc(cx,cy,R-baseW*.012,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle = $('color2').value;
+        for (let i=0; i<44; i++) {
+          const ang = i/44*Math.PI*2, dr = R-baseW*.042, px = cx+Math.cos(ang)*dr, py = cy+Math.sin(ang)*dr;
+          if (Math.abs(px-cx) > qrBox*.51 || Math.abs(py-cy) > qrBox*.51) { ctx.globalAlpha = i%2===0?.55:.25; ctx.beginPath(); ctx.arc(px,py,baseW*(i%3===0?.008:.005),0,Math.PI*2); ctx.fill(); }
+        }
+        ctx.globalAlpha = 1;
+      } else if (frame === 'gallery') {
+        ctx.fillStyle = '#FBFAF6'; ctx.fillRect(0,0,baseW,totalH);
+        ctx.strokeStyle = '#DFD9CB'; ctx.lineWidth = Math.max(2, baseW*.0036);
+        rrPath(ctx, baseW*.018, baseW*.018, baseW*.964, totalH-baseW*.036, baseW*.024); ctx.stroke();
+      } else if (frame === 'polaroid') {
+        ctx.fillStyle = '#fff'; ctx.fillRect(0,0,baseW,totalH);
+        ctx.strokeStyle = '#E6E2D8'; ctx.lineWidth = Math.max(2, baseW*.003);
+        ctx.strokeRect(baseW*.014, baseW*.014, baseW*.972, totalH-baseW*.028);
+      } else if (frame === 'pill') {
+        ctx.fillStyle = '#F3F5F3'; ctx.fillRect(0,0,baseW,totalH);
+        ctx.fillStyle = '#fff'; rrPath(ctx, padS*.6, padT*.6, baseW-padS*1.2, qrBox+padT*.8, baseW*.036); ctx.fill();
+      } else { ctx.fillStyle = '#fff'; ctx.fillRect(0,0,baseW,totalH); }
+    }
+
+    const totalMods = qr.size + quiet*2, modPx = qrBox / totalMods;
+    const ox = padS + quiet*modPx, oy = padT + quiet*modPx, matPx = qr.size*modPx;
+    if (recordLayout) state.layout = { ox, oy, modPx, size: qr.size };
+
+    if (isOff) {
+      ctx.fillStyle = '#fff'; ctx.fillRect(padS,padT,qrBox,qrBox); ctx.fillStyle = '#111';
+      for (let r=0; r<qr.size; r++) for (let c=0; c<qr.size; c++) if (qr.modules[r][c]) ctx.fillRect(Math.floor(ox+c*modPx), Math.floor(oy+r*modPx), Math.ceil(modPx), Math.ceil(modPx));
+      return;
+    }
+
+    if (isPhoto) { ctx.fillStyle = '#fff'; rrPath(ctx, padS, padT, qrBox, qrBox, frame==='none'?0:baseW*.014); ctx.fill(); }
+    else fillCleanBg(ctx, padS, padT, qrBox, qrBox, frame==='none'?0:baseW*.014);
+
+    const photoOp = parseInt($('photoOpacity').value, 10)/100, smartLum = $('smartFusion').checked, softAlign = $('softAlign').checked;
+    const centerMode = $('centerMode').value, centerPct = parseInt($('centerSize').value, 10)/100, centerShape = $('centerShape').value;
+    const cIdx = (qr.size-1)/2, cHalf = qr.size*(centerPct/2);
+    const isCutout = (r, c) => centerMode !== 'none' && (centerShape==='circle' ? ((r-cIdx)**2+(c-cIdx)**2 < cHalf**2) : (Math.abs(r-cIdx)<cHalf && Math.abs(c-cIdx)<cHalf));
+    const isDark = (r, c) => r>=0 && r<qr.size && c>=0 && c<qr.size && qr.modules[r][c]===1 && !isFinderQuiet(r,c,qr.size) && !isCutout(r,c);
+
+    let pSample = null;
+    if (isPhoto) {
+      const pCan = buildPreparedPhotoCanvas(Math.round(matPx), useFullRes);
+      pSample = samplePhotoGrid(pCan, qr.size, photoOp);
+      ctx.save(); rrPath(ctx, ox, oy, matPx, matPx, modPx*.85); ctx.clip();
+      ctx.globalAlpha = photoOp; ctx.drawImage(pCan, ox, oy, matPx, matPx); ctx.restore();
+    }
+
+    const brush = makeFgBrush(ctx, ox, oy, matPx), usePTint = $('colorMode').value === 'photoTint' && !!pSample;
+    const pat = state.pattern, dotScale = parseInt($('dotScale').value, 10)/100;
+    const c1 = $('color1').value, c2 = $('color2').value;
+
+    for (let r = 0; r < qr.size; r++) {
+      for (let c = 0; c < qr.size; c++) {
+        if (isFinderQuiet(r, c, qr.size) || isCutout(r, c)) continue;
+        const dark = qr.modules[r][c] === 1, func = qr.isFunc[r][c] === 1;
+        const x = ox + c*modPx, y = oy + r*modPx, cx = x + modPx/2, cy = y + modPx/2;
+        const lum = pSample ? pSample.lum[r*qr.size + c] : 0.92;
+        let modFill = usePTint ? pSample.tints[r*qr.size + c] : brush;
+        if (pat === 'mosaic' && !usePTint) modFill = lerpColor(c1, c2, ((r*37 + c*17) % 10) / 9);
+
+        if (!dark) {
+          if (pat === 'liquid' && (!isPhoto || dotScale > 0.72)) {
+            const up=isDark(r-1,c), dn=isDark(r+1,c), lt=isDark(r,c-1), rt=isDark(r,c+1), fr=modPx*.38;
+            ctx.save(); ctx.fillStyle = modFill; if (isPhoto) ctx.globalAlpha = .86;
+            if (up&&lt) fillet(ctx,x,y,1,1,fr); if (up&&rt) fillet(ctx,x+modPx,y,-1,1,fr);
+            if (dn&&lt) fillet(ctx,x,y+modPx,1,-1,fr); if (dn&&rt) fillet(ctx,x+modPx,y+modPx,-1,-1,fr);
+            ctx.restore();
+          }
+          if (isPhoto) {
+            let alpha = 0.88;
+            if (smartLum) { if (lum > 0.72) continue; alpha = Math.min(.94, Math.max(.28, (.82-lum)*1.45)); }
+            const ws = pat==='halftone' ? (func&&!softAlign?.56:Math.max(.32,Math.min(.46,.34+(.6-lum)*.22))) : (func&&!softAlign?.78:Math.min(.62,Math.max(.34,dotScale*.78)));
+            const wSize = modPx*ws, off = (modPx-wSize)/2;
+            ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = '#fff';
+            if (pat==='bubble'||pat==='halftone'||pat==='circuit'||pat==='weave') { ctx.beginPath(); ctx.arc(cx,cy,wSize/2,0,Math.PI*2); ctx.fill(); }
+            else { rrPath(ctx,x+off,y+off,wSize,wSize,wSize*.34); ctx.fill(); }
+            ctx.restore();
+          }
+          continue;
+        }
+
+        let dAlpha = (isPhoto && smartLum && lum < 0.30) ? Math.max(.68, 1-(.30-lum)*.9) : 1;
+        const eff = pat==='halftone' ? (isPhoto ? (func&&!softAlign?.62:Math.max(.34,Math.min(.48,.36+lum*.14))) : Math.max(.44,dotScale*.74))
+                  : (isPhoto ? (func&&!softAlign?.82:(func?Math.min(.68,Math.max(.54,dotScale*1.04)):dotScale)) : Math.max(.76,dotScale));
+        const s = modPx*eff, off = (modPx-s)/2;
+
+        ctx.save(); ctx.globalAlpha = dAlpha; ctx.fillStyle = modFill; ctx.strokeStyle = modFill;
+        if (pat === 'liquid') {
+          if (!isPhoto || dotScale > 0.72) {
+            const up=isDark(r-1,c), dn=isDark(r+1,c), lt=isDark(r,c-1), rt=isDark(r,c+1), rad=modPx*.46;
+            rrPath(ctx,x-.35,y-.35,modPx+.7,modPx+.7,[(!up&&!lt)?rad:0,(!up&&!rt)?rad:0,(!dn&&!rt)?rad:0,(!dn&&!lt)?rad:0]); ctx.fill();
+          } else { rrPath(ctx,x+off,y+off,s,s,s*.42); ctx.fill(); }
+        } else if (pat === 'ribbon') {
+          const lt=isDark(r,c-1), rt=isDark(r,c+1), h=modPx*(isPhoto?Math.min(.66,eff):Math.min(.76,eff)), yO=(modPx-h)/2;
+          const xL=lt?x-.4:x+(modPx-h)/2, xR=rt?x+modPx+.4:x+modPx-(modPx-h)/2;
+          rrPath(ctx,xL,y+yO,xR-xL,h,[lt?0:h/2,rt?0:h/2,rt?0:h/2,lt?0:h/2]); ctx.fill();
+        } else if (pat === 'pillars') {
+          const up=isDark(r-1,c), dn=isDark(r+1,c), w=modPx*(isPhoto?Math.min(.66,eff):Math.min(.76,eff)), xO=(modPx-w)/2;
+          const yT=up?y-.4:y+(modPx-w)/2, yB=dn?y+modPx+.4:y+modPx-(modPx-w)/2;
+          rrPath(ctx,x+xO,yT,w,yB-yT,[up?0:w/2,up?0:w/2,dn?0:w/2,dn?0:w/2]); ctx.fill();
+        } else if (pat === 'weave') {
+          const bw = modPx*(isPhoto?Math.min(.54,eff*.85):.56); ctx.lineWidth = bw; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(cx,cy,bw*.52,0,Math.PI*2); ctx.fill();
+          if (isDark(r+1,c+1)) { ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+modPx,cy+modPx); ctx.stroke(); }
+          if (isDark(r+1,c-1)) { ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx-modPx,cy+modPx); ctx.stroke(); }
+        } else if (pat === 'circuit') {
+          const up=isDark(r-1,c), dn=isDark(r+1,c), lt=isDark(r,c-1), rt=isDark(r,c+1), deg=(up?1:0)+(dn?1:0)+(lt?1:0)+(rt?1:0);
+          const tw = modPx*(isPhoto?.34:.42); ctx.lineWidth = tw; ctx.lineCap = 'round';
+          if (rt) { ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+modPx,cy); ctx.stroke(); }
+          if (dn) { ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx,cy+modPx); ctx.stroke(); }
+          ctx.beginPath(); ctx.arc(cx,cy,modPx*(deg===0?.36:(deg<=1||deg>=3?.32:tw*.5/modPx)),0,Math.PI*2); ctx.fill();
+        } else if (pat === 'halftone' || pat === 'bubble') { ctx.beginPath(); ctx.arc(cx,cy,s/2,0,Math.PI*2); ctx.fill(); }
+        else if (pat === 'sparkle') { sparklePath(ctx,cx,cy,s*.56); ctx.fill(); }
+        else if (pat === 'hexagon') { hexPath(ctx,cx,cy,s*.54); ctx.fill(); }
+        else if (pat === 'heart') { heartPath(ctx,cx,cy,s*1.04); ctx.fill(); }
+        else if (pat === 'cross') { crossPath(ctx,cx,cy,s*.98); ctx.fill(); }
+        else if (pat === 'mosaic') { const h=((r*37+c*17)%11)/11, ms=s*(.86+h*.14), mO=(modPx-ms)/2; rrPath(ctx,x+mO,y+mO,ms,ms,ms*(.14+h*.24)); ctx.fill(); }
+        else if (pat === 'squircle') { rrPath(ctx,x+off,y+off,s,s,s*.38); ctx.fill(); }
+        else ctx.fillRect(x+off,y+off,s,s);
+        ctx.restore();
+      }
+    }
+
+    const eyeFill = $('eyeColor').value, blend = $('finderBlend').value;
+    drawFinderEye(ctx, ox, oy, modPx, state.eyeStyle, eyeFill, blend, isPhoto, isTrans);
+    drawFinderEye(ctx, ox+(qr.size-7)*modPx, oy, modPx, state.eyeStyle, eyeFill, blend, isPhoto, isTrans);
+    drawFinderEye(ctx, ox, oy+(qr.size-7)*modPx, modPx, state.eyeStyle, eyeFill, blend, isPhoto, isTrans);
+
+    if (centerMode === 'logo' && state.logoImage) {
+      const bSize = matPx*centerPct, bx = ox+(matPx-bSize)/2, by = oy+(matPx-bSize)/2, isC = centerShape==='circle', bdr = $('logoBorder').value;
+      ctx.save();
+      if (bdr === 'halo') {
+        const g = ctx.createRadialGradient(bx+bSize/2,by+bSize/2,bSize*.2,bx+bSize/2,by+bSize/2,bSize*.65);
+        g.addColorStop(0,'rgba(255,255,255,.95)'); g.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx+bSize/2,by+bSize/2,bSize*.65,0,Math.PI*2); ctx.fill();
+      } else if (bdr === 'pill') { ctx.fillStyle = '#fff'; rrPath(ctx,bx,by,bSize,bSize,isC?bSize/2:bSize*.24); ctx.fill(); }
+      rrPath(ctx,bx,by,bSize,bSize,isC?bSize/2:bSize*.24); ctx.clip();
+      const pad = bdr==='none'?0:bSize*.12; ctx.drawImage(state.logoImage, bx+pad, by+pad, bSize-pad*2, bSize-pad*2);
+      ctx.restore();
+    }
+
+    if (frame !== 'none' && caption) {
+      const cy = isMed ? (totalH - padB*.44) : (padT + qrBox + padB*.54);
+      const ff = { serif:'"Noto Serif TC",Georgia,serif', sans:'"Inter","PingFang TC",sans-serif', mono:'ui-monospace,Menlo,monospace' }[$('captionFont').value] || 'serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (frame === 'pill' || isMed) {
+        ctx.font = `700 ${Math.round(baseW*(isMed?.025:.030))}px ${ff}`;
+        const tw = ctx.measureText(caption).width, pw = tw+baseW*.07, ph = baseW*(isMed?.052:.062);
+        ctx.fillStyle = c1; rrPath(ctx,(baseW-pw)/2,cy-ph/2,pw,ph,ph/2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillText(caption, baseW/2, cy+1);
+      } else { ctx.fillStyle = c1; ctx.font = `600 ${Math.round(baseW*.034)}px ${ff}`; ctx.fillText(caption, baseW/2, cy); }
+    }
+  }
+
+  // ============================================================================
+  // 5. VECTOR SVG EXPORTER
+  // ============================================================================
+  const f3 = n => +n.toFixed(3);
+  const svgRR = (x,y,w,h,r) => { const [tl,tr,br,bl]=Array.isArray(r)?r:[r,r,r,r]; return `M${f3(x+tl)},${f3(y)}H${f3(x+w-tr)}Q${f3(x+w)},${f3(y)} ${f3(x+w)},${f3(y+tr)}V${f3(y+h-br)}Q${f3(x+w)},${f3(y+h)} ${f3(x+w-br)},${f3(y+h)}H${f3(x+bl)}Q${f3(x)},${f3(y+h)} ${f3(x)},${f3(y+h-bl)}V${f3(y+tl)}Q${f3(x)},${f3(y)} ${f3(x+tl)},${f3(y)}Z`; };
+  const svgSparkle = (cx,cy,r) => { const k=r*.3; return `M${f3(cx)},${f3(cy-r)}Q${f3(cx+k)},${f3(cy-k)} ${f3(cx+r)},${f3(cy)}Q${f3(cx+k)},${f3(cy+k)} ${f3(cx)},${f3(cy+r)}Q${f3(cx-k)},${f3(cy+k)} ${f3(cx-r)},${f3(cy)}Q${f3(cx-k)},${f3(cy-k)} ${f3(cx)},${f3(cy-r)}Z`; };
+  const svgHeart = (cx,cy,s) => { const w=s*.54, h=s*.50, y0=cy-h*.28; return `M${f3(cx)},${f3(cy+h*.96)}C${f3(cx-w*1.15)},${f3(cy+h*.25)} ${f3(cx-w*1.15)},${f3(y0-h*.72)} ${f3(cx)},${f3(y0-h*.12)}C${f3(cx+w*1.15)},${f3(y0-h*.72)} ${f3(cx+w*1.15)},${f3(cy+h*.25)} ${f3(cx)},${f3(cy+h*.96)}Z`; };
+
+  function buildScalableSVG() {
+    const qr = state.qr; if (!qr) return '';
+    const isOff = state.activeType === 'offlinePhoto', isPhoto = !isOff && state.bgMode === 'photo' && !!state.sourceImage;
+    const isTrans = !isOff && state.bgMode === 'clean' && state.cleanCanvas === 'transparent';
+    const frame = (isOff || isTrans) ? 'none' : $('frameStyle').value, isMed = frame === 'medallion';
+    const caption = $('frameText').value.trim().replace(/[<>&"]/g, s => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[s]));
+    const quiet = isOff ? 4 : parseInt($('quietZone').value, 10), totalMods = qr.size + quiet*2;
+    const padS = frame==='none'?0:(isMed?totalMods*.24:totalMods*.062), padT = padS;
+    const padB = frame==='none'?0:(isMed?padS:(frame==='polaroid'?totalMods*.19:totalMods*.13));
+    const W = f3(totalMods+padS*2), H = isMed ? W : f3(totalMods+padT+padB), ox = padS+quiet, oy = padT+quiet;
+    const c1 = $('color1').value, c2 = $('color2').value, eyeC = $('eyeColor').value, cm = $('colorMode').value;
+
+    const defs = [`<radialGradient id="haloG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity=".88"/><stop offset="66%" stop-color="#fff" stop-opacity=".58"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>`,`<clipPath id="pClip"><rect x="${f3(ox)}" y="${f3(oy)}" width="${qr.size}" height="${qr.size}" rx=".85"/></clipPath>`];
+    let fillRef = c1;
+    if (!isOff && cm==='linear') { defs.push(`<linearGradient id="fgG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>`); fillRef = 'url(#fgG)'; }
+    else if (!isOff && cm==='aurora') { defs.push(`<linearGradient id="fgG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c1}"/><stop offset="52%" stop-color="${c2}"/><stop offset="100%" stop-color="${eyeC}"/></linearGradient>`); fillRef = 'url(#fgG)'; }
+    else if (!isOff && cm==='radial') { defs.push(`<radialGradient id="fgG" cx="50%" cy="50%" r="65%"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></radialGradient>`); fillRef = 'url(#fgG)'; }
+    if (!isPhoto && state.cleanCanvas==='gradient') defs.push(`<linearGradient id="bgG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${$('cleanBg1').value}"/><stop offset="100%" stop-color="${$('cleanBg2').value}"/></linearGradient>`);
+
+    const out = [`<?xml version="1.0" encoding="UTF-8"?>`,`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="1024" height="${Math.round(1024*H/W)}">`,`<defs>${defs.join('')}</defs>`];
+    if (!isTrans) {
+      if (isMed) {
+        const cx=W/2, cy=H/2, R=W*.475;
+        out.push(`<circle cx="${cx}" cy="${cy}" r="${f3(R)}" fill="#fff"/><circle cx="${cx}" cy="${cy}" r="${f3(R-W*.012)}" fill="none" stroke="${c1}" stroke-width="${f3(W*.006)}"/>`);
+        for (let i=0; i<44; i++) { const a=i/44*Math.PI*2, dr=R-W*.042, px=cx+Math.cos(a)*dr, py=cy+Math.sin(a)*dr; if (Math.abs(px-cx)>totalMods*.51||Math.abs(py-cy)>totalMods*.51) out.push(`<circle cx="${f3(px)}" cy="${f3(py)}" r="${f3(W*(i%3===0?.008:.005))}" fill="${c2}" fill-opacity="${i%2===0?.55:.25}"/>`); }
+      } else {
+        out.push(`<rect width="${W}" height="${H}" fill="${frame==='gallery'?'#FBFAF6':'#fff'}"/>`);
+        if (frame==='gallery') out.push(`<rect x="${f3(W*.018)}" y="${f3(W*.018)}" width="${f3(W*.964)}" height="${f3(H-W*.036)}" rx="${f3(W*.024)}" fill="none" stroke="#DFD9CB" stroke-width="${f3(W*.0036)}"/>`);
+      }
+      out.push(`<rect x="${f3(padS)}" y="${f3(padT)}" width="${totalMods}" height="${totalMods}" fill="${isPhoto?'#fff':(state.cleanCanvas==='gradient'?'url(#bgG)':getCleanMid())}"/>`);
+    }
+    if (isOff) {
+      let d=''; for (let r=0; r<qr.size; r++) for (let c=0; c<qr.size; c++) if (qr.modules[r][c]) d+=`M${f3(ox+c)},${f3(oy+r)}h1v1h-1z`;
+      out.push(`<path d="${d}" fill="#111"/></svg>`); return out.join('\n');
+    }
+
+    const photoOp = parseInt($('photoOpacity').value,10)/100, smartLum = $('smartFusion').checked, softAlign = $('softAlign').checked;
+    const centerMode = $('centerMode').value, centerPct = parseInt($('centerSize').value,10)/100, centerShape = $('centerShape').value;
+    const cIdx = (qr.size-1)/2, cHalf = qr.size*(centerPct/2);
+    const isCutout = (r,c) => centerMode!=='none' && (centerShape==='circle'?((r-cIdx)**2+(c-cIdx)**2<cHalf**2):(Math.abs(r-cIdx)<cHalf&&Math.abs(c-cIdx)<cHalf));
+    const isDark = (r,c) => r>=0&&r<qr.size&&c>=0&&c<qr.size&&qr.modules[r][c]===1&&!isFinderQuiet(r,c,qr.size)&&!isCutout(r,c);
+
+    let pSample = null;
+    if (isPhoto) {
+      const pCan = buildPreparedPhotoCanvas(1024, true);
+      pSample = samplePhotoGrid(pCan, qr.size, photoOp);
+      out.push(`<image href="${pCan.toDataURL('image/jpeg',.92)}" x="${f3(ox)}" y="${f3(oy)}" width="${qr.size}" height="${qr.size}" opacity="${f3(photoOp)}" clip-path="url(#pClip)" preserveAspectRatio="none"/>`);
+    }
+
+    const usePTint = cm==='photoTint' && !!pSample, pat = state.pattern, dotScale = parseInt($('dotScale').value,10)/100;
+    const lightS = [], darkS = [];
+    for (let r=0; r<qr.size; r++) for (let c=0; c<qr.size; c++) {
+      if (isFinderQuiet(r,c,qr.size)||isCutout(r,c)) continue;
+      const dark = qr.modules[r][c]===1, func = qr.isFunc[r][c]===1, x = ox+c, y = oy+r, cx = x+.5, cy = y+.5;
+      const lum = pSample ? pSample.lum[r*qr.size+c] : 0.92;
+      let tintAttr = usePTint ? ` fill="${pSample.tints[r*qr.size+c]}" stroke="${pSample.tints[r*qr.size+c]}"` : '';
+      if (pat==='mosaic' && !usePTint) { const mc = lerpColor(c1,c2,((r*37+c*17)%10)/9); tintAttr = ` fill="${mc}" stroke="${mc}"`; }
+
+      if (!dark) {
+        if (pat==='liquid' && (!isPhoto || dotScale>0.72)) {
+          const up=isDark(r-1,c), dn=isDark(r+1,c), lt=isDark(r,c-1), rt=isDark(r,c+1), fr=.38;
+          if (up&&lt) darkS.push(`<path d="M${f3(x)},${f3(y)}L${f3(x+fr)},${f3(y)}Q${f3(x)},${f3(y)} ${f3(x)},${f3(y+fr)}Z"${tintAttr}/>`);
+          if (up&&rt) darkS.push(`<path d="M${f3(x+1)},${f3(y)}L${f3(x+1-fr)},${f3(y)}Q${f3(x+1)},${f3(y)} ${f3(x+1)},${f3(y+fr)}Z"${tintAttr}/>`);
+          if (dn&&lt) darkS.push(`<path d="M${f3(x)},${f3(y+1)}L${f3(x+fr)},${f3(y+1)}Q${f3(x)},${f3(y+1)} ${f3(x)},${f3(y+1-fr)}Z"${tintAttr}/>`);
+          if (dn&&rt) darkS.push(`<path d="M${f3(x+1)},${f3(y+1)}L${f3(x+1-fr)},${f3(y+1)}Q${f3(x+1)},${f3(y+1)} ${f3(x+1)},${f3(y+1-fr)}Z"${tintAttr}/>`);
+        }
+        if (isPhoto) {
+          let a = 0.88; if (smartLum) { if (lum>0.72) continue; a = Math.min(.94,Math.max(.28,(.82-lum)*1.45)); }
+          const ws = pat==='halftone'?(func&&!softAlign?.56:Math.max(.32,Math.min(.46,.34+(.6-lum)*.22))):(func&&!softAlign?.78:Math.min(.62,Math.max(.34,dotScale*.78))), off=(1-ws)/2;
+          if (pat==='bubble'||pat==='halftone'||pat==='circuit'||pat==='weave') lightS.push(`<circle cx="${f3(cx)}" cy="${f3(cy)}" r="${f3(ws/2)}" fill-opacity="${f3(a)}"/>`);
+          else lightS.push(`<rect x="${f3(x+off)}" y="${f3(y+off)}" width="${f3(ws)}" height="${f3(ws)}" rx="${f3(ws*.34)}" fill-opacity="${f3(a)}"/>`);
+        }
+        continue;
+      }
+
+      const dA = (isPhoto&&smartLum&&lum<0.30)?Math.max(.68,1-(.30-lum)*.9):1;
+      const eff = pat==='halftone'?(isPhoto?(func&&!softAlign?.62:Math.max(.34,Math.min(.48,.36+lum*.14))):Math.max(.44,dotScale*.74)):(isPhoto?(func&&!softAlign?.82:(func?Math.min(.68,Math.max(.54,dotScale*1.04)):dotScale)):Math.max(.76,dotScale));
+      const off = (1-eff)/2, op = (dA<0.99?` fill-opacity="${f3(dA)}" stroke-opacity="${f3(dA)}"`:'') + tintAttr;
+
+      if (pat==='liquid' && (!isPhoto||dotScale>0.72)) {
+        const up=isDark(r-1,c), dn=isDark(r+1,c), lt=isDark(r,c-1), rt=isDark(r,c+1), rad=.46;
+        darkS.push(`<path d="${svgRR(x-.01,y-.01,1.02,1.02,[(!up&&!lt)?rad:0,(!up&&!rt)?rad:0,(!dn&&!rt)?rad:0,(!dn&&!lt)?rad:0])}"${op}/>`);
+      } else if (pat==='ribbon') {
+        const lt=isDark(r,c-1), rt=isDark(r,c+1), h=isPhoto?Math.min(.66,eff):Math.min(.76,eff), yO=(1-h)/2, xL=lt?x-.01:x+(1-h)/2, xR=rt?x+1.01:x+1-(1-h)/2;
+        darkS.push(`<path d="${svgRR(xL,y+yO,xR-xL,h,[lt?0:h/2,rt?0:h/2,rt?0:h/2,lt?0:h/2])}"${op}/>`);
+      } else if (pat==='pillars') {
+        const up=isDark(r-1,c), dn=isDark(r+1,c), w=isPhoto?Math.min(.66,eff):Math.min(.76,eff), xO=(1-w)/2, yT=up?y-.01:y+(1-w)/2, yB=dn?y+1.01:y+1-(1-w)/2;
+        darkS.push(`<path d="${svgRR(x+xO,yT,w,yB-yT,[up?0:w/2,up?0:w/2,dn?0:w/2,dn?0:w/2])}"${op}/>`);
+      } else if (pat==='weave') {
+        const bw = isPhoto?Math.min(.54,eff*.85):.56;
+        darkS.push(`<circle cx="${f3(cx)}" cy="${f3(cy)}" r="${f3(bw*.52)}" stroke="none"${op}/>`);
+        if (isDark(r+1,c+1)) darkS.push(`<line x1="${f3(cx)}" y1="${f3(cy)}" x2="${f3(cx+1)}" y2="${f3(cy+1)}" stroke-width="${f3(bw)}" stroke-linecap="round"${op}/>`);
+        if (isDark(r+1,c-1)) darkS.push(`<line x1="${f3(cx)}" y1="${f3(cy)}" x2="${f3(cx-1)}" y2="${f3(cy+1)}" stroke-width="${f3(bw)}" stroke-linecap="round"${op}/>`);
+      } else if (pat==='circuit') {
+        const up=isDark(r-1,c), dn=isDark(r+1,c), lt=isDark(r,c-1), rt=isDark(r,c+1), deg=(up?1:0)+(dn?1:0)+(lt?1:0)+(rt?1:0), tw=isPhoto?.34:.42;
+        if (rt) darkS.push(`<line x1="${f3(cx)}" y1="${f3(cy)}" x2="${f3(cx+1)}" y2="${f3(cy)}" stroke-width="${f3(tw)}" stroke-linecap="round"${op}/>`);
+        if (dn) darkS.push(`<line x1="${f3(cx)}" y1="${f3(cy)}" x2="${f3(cx)}" y2="${f3(cy+1)}" stroke-width="${f3(tw)}" stroke-linecap="round"${op}/>`);
+        darkS.push(`<circle cx="${f3(cx)}" cy="${f3(cy)}" r="${f3(deg===0?.36:(deg<=1||deg>=3?.32:tw*.5))}" stroke="none"${op}/>`);
+      } else if (pat==='halftone'||pat==='bubble') darkS.push(`<circle cx="${f3(cx)}" cy="${f3(cy)}" r="${f3(eff/2)}" stroke="none"${op}/>`);
+      else if (pat==='sparkle') darkS.push(`<path d="${svgSparkle(cx,cy,eff*.56)}" stroke="none"${op}/>`);
+      else if (pat==='hexagon') { const pts=[]; for (let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/6;pts.push(`${f3(cx+eff*.54*Math.cos(a))},${f3(cy+eff*.54*Math.sin(a))}`);} darkS.push(`<polygon points="${pts.join(' ')}" stroke="none"${op}/>`); }
+      else if (pat==='heart') darkS.push(`<path d="${svgHeart(cx,cy,eff*1.04)}" stroke="none"${op}/>`);
+      else if (pat==='cross') { const a=eff*.5, k=eff*.19; darkS.push(`<path d="M${f3(cx-k)},${f3(cy-a)}H${f3(cx+k)}V${f3(cy-k)}H${f3(cx+a)}V${f3(cy+k)}H${f3(cx+k)}V${f3(cy+a)}H${f3(cx-k)}V${f3(cy+k)}H${f3(cx-a)}V${f3(cy-k)}H${f3(cx-k)}Z" stroke="none"${op}/>`); }
+      else if (pat==='mosaic') { const h=((r*37+c*17)%11)/11, ms=eff*(.86+h*.14), mO=(1-ms)/2; darkS.push(`<rect x="${f3(x+mO)}" y="${f3(y+mO)}" width="${f3(ms)}" height="${f3(ms)}" rx="${f3(ms*(.14+h*.24))}" stroke="none"${op}/>`); }
+      else if (pat==='classic') darkS.push(`<rect x="${f3(x+off)}" y="${f3(y+off)}" width="${f3(eff)}" height="${f3(eff)}" stroke="none"${op}/>`);
+      else darkS.push(`<rect x="${f3(x+off)}" y="${f3(y+off)}" width="${f3(eff)}" height="${f3(eff)}" rx="${f3(eff*.38)}" stroke="none"${op}/>`);
+    }
+    if (lightS.length) out.push(`<g fill="#fff">${lightS.join('')}</g>`);
+    out.push(`<g fill="${fillRef}" stroke="${fillRef}">${darkS.join('')}</g>`);
+
+    const blend = $('finderBlend').value, midF = isPhoto?'#fff':getCleanMid(), midOp = isPhoto?(blend==='pure'?.72:(blend==='halo'?.88:1)):1;
+    const rO = state.eyeStyle==='circle'?3.5:(state.eyeStyle==='square'?0:1.85), rM = state.eyeStyle==='circle'?2.5:(state.eyeStyle==='square'?0:1.25), rI = state.eyeStyle==='circle'?1.5:(state.eyeStyle==='square'?0:.85);
+    [[ox,oy],[ox+qr.size-7,oy],[ox,oy+qr.size-7]].forEach(([fx,fy]) => {
+      if (isPhoto) {
+        if (blend==='halo') out.push(`<circle cx="${f3(fx+3.5)}" cy="${f3(fy+3.5)}" r="4.85" fill="url(#haloG)"/>`);
+        else if (blend==='fitted') out.push(`<rect x="${f3(fx-.44)}" y="${f3(fy-.44)}" width="7.88" height="7.88" rx="${f3(rO+.3)}" fill="#fff" fill-opacity=".86"/>`);
+        else if (blend==='classic') out.push(`<rect x="${f3(fx-.5)}" y="${f3(fy-.5)}" width="8" height="8" fill="#fff"/>`);
+      }
+      if (state.eyeStyle==='dots') {
+        for (let dr=0;dr<7;dr++) for (let dc=0;dc<7;dc++) if (dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4)) out.push(`<circle cx="${f3(fx+dc+.5)}" cy="${f3(fy+dr+.5)}" r=".43" fill="${eyeC}"/>`);
+      } else {
+        out.push(`<rect x="${f3(fx)}" y="${f3(fy)}" width="7" height="7" rx="${rO}" fill="${eyeC}"/>`);
+        if (!isTrans) out.push(`<rect x="${f3(fx+1)}" y="${f3(fy+1)}" width="5" height="5" rx="${rM}" fill="${midF}" fill-opacity="${midOp}"/>`);
+        if (state.eyeStyle==='star') out.push(`<path d="${svgSparkle(fx+3.5,fy+3.5,1.74)}" fill="${eyeC}"/>`);
+        else if (state.eyeStyle==='heart') out.push(`<path d="${svgHeart(fx+3.5,fy+3.5,3.24)}" fill="${eyeC}"/>`);
+        else out.push(`<rect x="${f3(fx+2)}" y="${f3(fy+2)}" width="3" height="3" rx="${rI}" fill="${eyeC}"/>`);
+      }
+    });
+
+    if (centerMode==='logo' && state.logoImage) {
+      const bSize=qr.size*centerPct, bx=ox+(qr.size-bSize)/2, by=oy+(qr.size-bSize)/2;
+      const lc=document.createElement('canvas'); lc.width=256; lc.height=256; lc.getContext('2d').drawImage(state.logoImage,0,0,256,256);
+      if ($('logoBorder').value==='pill') out.push(`<rect x="${f3(bx)}" y="${f3(by)}" width="${f3(bSize)}" height="${f3(bSize)}" rx="${f3(centerShape==='circle'?bSize/2:bSize*.24)}" fill="#fff"/>`);
+      out.push(`<image href="${lc.toDataURL('image/png')}" x="${f3(bx+bSize*.1)}" y="${f3(by+bSize*.1)}" width="${f3(bSize*.8)}" height="${f3(bSize*.8)}"/>`);
+    }
+    if (frame!=='none' && caption) out.push(`<text x="${f3(W/2)}" y="${f3(isMed?H-padB*.44:padT+totalMods+padB*.56)}" text-anchor="middle" dominant-baseline="middle" fill="${c1}" font-family="Georgia,serif" font-size="${f3(W*(isMed?.025:.034))}" font-weight="600">${caption}</text>`);
+    out.push('</svg>');
+    return out.join('\n');
+  }
+
+  // ============================================================================
+  // 6. DIAGNOSTICS & MAIN RENDER LOOP
+  // ============================================================================
+  function updateDiagnostics() {
+    const qr = state.qr; if (!qr) return;
+    const bytes = new TextEncoder().encode(state.payload).length;
+    $('statVer').innerHTML = `v${qr.version} · <strong>${qr.ecl}</strong>`;
+    $('statMatrix').innerHTML = `<strong>${qr.size}×${qr.size}</strong>`;
+    $('statBytes').innerHTML = `<strong>${bytes.toLocaleString()} B</strong>`;
+    $('statMask').innerHTML = `M<strong>${qr.mask}</strong>`;
+    $('payloadBytesMini').textContent = `${bytes.toLocaleString()} B`;
+
+    const badge = $('statHealth');
+    if (state.activeType === 'offlinePhoto') {
+      badge.className = qr.version <= 32 ? 'pill ok' : 'pill warn';
+      badge.textContent = qr.version <= 32 ? `${t('healthOk')} (B&W)` : `${t('healthWarn')} (v${qr.version})`;
+      return;
+    }
+    const lay = state.layout, cv = $('qrCanvas'), imgD = cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data, W = cv.width;
+    let dSum = 0, dN = 0, lSum = 0, lN = 0, step = qr.size > 45 ? 2 : 1;
+    for (let r=0; r<qr.size; r+=step) for (let c=0; c<qr.size; c+=step) {
+      if (isFinderQuiet(r,c,qr.size)) continue;
+      const px = Math.floor(lay.ox+(c+.5)*lay.modPx), py = Math.floor(lay.oy+(r+.5)*lay.modPx), i = (py*W+px)*4, a = imgD[i+3]/255;
+      const Y = (0.2126*(imgD[i]*a+255*(1-a)) + 0.7152*(imgD[i+1]*a+255*(1-a)) + 0.0722*(imgD[i+2]*a+255*(1-a)))/255;
+      if (qr.modules[r][c]) { dSum += Y; dN++; } else { lSum += Y; lN++; }
+    }
+    const ratio = ((lN?lSum/lN:.95)+.05)/((dN?dSum/dN:.1)+.05), quiet = parseInt($('quietZone').value,10);
+    if (ratio >= 3.8 && quiet >= 4) { badge.className = 'pill ok'; badge.textContent = `${t('healthOk')} · ${ratio.toFixed(1)}:1`; }
+    else if (ratio >= 2.5 && quiet >= 3) { badge.className = 'pill warn'; badge.textContent = `${t('healthWarn')} · ${ratio.toFixed(1)}:1`; }
+    else { badge.className = 'pill bad'; badge.textContent = `${t('healthBad')} · ${ratio.toFixed(1)}:1`; }
+  }
+
+  function render() {
+    try {
+      $('photoOpacityVal').textContent = $('photoOpacity').value + '%';
+      $('photoZoomVal').textContent = $('photoZoom').value + '%';
+      $('panXVal').textContent = $('photoPanX').value + '%';
+      $('panYVal').textContent = $('photoPanY').value + '%';
+      $('dotScaleVal').textContent = $('dotScale').value + '%';
+      $('centerSizeVal').textContent = $('centerSize').value + '%';
+      $('quietVal').textContent = $('quietZone').value;
+      $('budgetVal').textContent = $('byteBudget').value + ' B';
+      $('c1Hex').textContent = $('color1').value;
+      $('c2Hex').textContent = $('color2').value;
+      $('eyeHex').textContent = $('eyeColor').value;
+      $('bg1Hex').textContent = $('cleanBg1').value;
+      $('bg2Hex').textContent = $('cleanBg2').value;
+
+      const isPhoto = state.bgMode === 'photo' && !!state.sourceImage && state.activeType !== 'offlinePhoto';
+      $('qrCanvas').classList.toggle('pannable', isPhoto);
+      $('panHint').classList.toggle('hidden', !isPhoto);
+
+      state.payload = buildPayload();
+      const isOff = state.activeType === 'offlinePhoto';
+      state.qr = QR.encode(state.payload, isOff ? 'L' : $('ecSelect').value, isOff ? 1 : parseInt($('minVerSelect').value,10), isOff ? 'auto' : $('maskSelect').value);
+      $('errorBanner').classList.add('hidden');
+      renderQRToCanvas($('qrCanvas'), 960, true, false);
+      updateDiagnostics();
+      $('payloadPreviewText').textContent = state.payload.length > 160 ? state.payload.slice(0,160)+'…' : state.payload;
+    } catch (e) {
+      $('errorBanner').textContent = e.message;
+      $('errorBanner').classList.remove('hidden');
+    }
+  }
+
+  // 8 Non-Destructive Art Style Presets (NEVER touches photo!)
+  const PRESETS = {
+    botanical:  { pat:'liquid',   eye:'leaf',    cm:'linear',    c1:'#245441', c2:'#4F8F75', eyeC:'#1D4234', frame:'gallery'   },
+    terracotta: { pat:'halftone', eye:'cushion', cm:'photoTint', c1:'#9E3F2C', c2:'#DA8843', eyeC:'#7D2E1E', frame:'polaroid'  },
+    gallery:    { pat:'ribbon',   eye:'square',  cm:'solid',     c1:'#1C211E', c2:'#55605A', eyeC:'#1C211E', frame:'gallery'   },
+    morandi:    { pat:'weave',    eye:'circle',  cm:'linear',    c1:'#3E5870', c2:'#8E5D66', eyeC:'#2E465C', frame:'pill'      },
+    editorial:  { pat:'pillars',  eye:'square',  cm:'solid',     c1:'#14171A', c2:'#3B4248', eyeC:'#14171A', frame:'gallery'   },
+    midnight:   { pat:'circuit',  eye:'star',    cm:'aurora',    c1:'#192338', c2:'#9E7728', eyeC:'#121B2D', frame:'medallion' },
+    cyanotype:  { pat:'hexagon',  eye:'dots',    cm:'radial',    c1:'#153B66', c2:'#3872AD', eyeC:'#0E2B4D', frame:'gallery'   },
+    sakura:     { pat:'heart',    eye:'heart',   cm:'linear',    c1:'#8F2D56', c2:'#C95377', eyeC:'#6E1F40', frame:'polaroid'  }
+  };
+
+  function applyPreset(key) {
+    const p = PRESETS[key]; if (!p) return;
+    state.activePreset = key;
+    document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+    state.pattern = p.pat;
+    document.querySelectorAll('#patternGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.pattern === p.pat));
+    state.eyeStyle = p.eye;
+    document.querySelectorAll('#eyeGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.eye === p.eye));
+    $('colorMode').value = p.cm; $('color1').value = p.c1; $('color2').value = p.c2; $('eyeColor').value = p.eyeC;
+    $('frameStyle').value = p.frame;
+    render();
+  }
+
+  function setBgMode(mode) {
+    state.bgMode = mode;
+    document.querySelectorAll('#bgModeSwitch .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.bgmode === mode));
+    $('photoBgCard').classList.toggle('hidden', mode !== 'photo');
+    $('cleanBgCard').classList.toggle('hidden', mode !== 'clean');
+    render();
+  }
+
+  function setCleanCanvas(kind) {
+    state.cleanCanvas = kind;
+    document.querySelectorAll('#cleanCanvasGrid .canvas-sw-btn').forEach(b => b.classList.toggle('active', b.dataset.canvas === kind));
+    $('cleanColorPickers').classList.toggle('hidden', !(kind === 'solid' || kind === 'gradient'));
+    $('cleanBg2Wrap').classList.toggle('hidden', kind !== 'gradient');
+    if (kind === 'transparent') setBackdrop('checker');
+    render();
+  }
+
+  function setBackdrop(bg) {
+    state.backdrop = bg;
+    document.querySelectorAll('#backdropGroup .stage-btn').forEach(b => b.classList.toggle('active', b.dataset.backdrop === bg));
+    $('canvasViewport').className = 'viewport bg-' + bg;
+  }
+
+  function downloadPng() {
+    try {
+      if (!state.qr) return;
+      const res = parseInt($('pngRes').value, 10) || 2048, out = document.createElement('canvas');
+      renderQRToCanvas(out, res, false, true);
+      const a = document.createElement('a'); a.href = out.toDataURL('image/png'); a.download = `artqr-${state.activeType}-${res}px.png`; a.click();
+      showToast(t('toastPng'));
+    } catch (e) { showToast(e.message); }
+  }
+
+  // ============================================================================
+  // 7. BIND ALL EVENT LISTENERS FIRST (DELEGATED & SAFE)
+  // ============================================================================
+  on('langSelect', 'change', e => applyI18n(e.target.value));
+  on('themeBtn', 'click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+  on('privacyBtn', 'click', () => $('privacyModal').classList.remove('hidden'));
+  on('closeModalBtn', 'click', () => $('privacyModal').classList.add('hidden'));
+  on('privacyModal', 'click', e => { if (e.target === $('privacyModal')) $('privacyModal').classList.add('hidden'); });
+
+  on('studioTabs', 'click', e => {
+    const btn = e.target.closest('button[data-tab]'); if (!btn) return;
+    document.querySelectorAll('#studioTabs .studio-tab').forEach(b => b.classList.toggle('active', b === btn));
+    ['content','style','pro'].forEach(id => $('tab-' + id).classList.toggle('hidden', id !== btn.dataset.tab));
+  });
+
+  on('typeTabs', 'click', e => {
+    const btn = e.target.closest('button[data-type]'); if (!btn) return;
+    state.activeType = btn.dataset.type;
+    document.querySelectorAll('#typeTabs .type-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.type-panel').forEach(p => p.classList.add('hidden'));
+    $('panel-' + state.activeType).classList.remove('hidden');
+    render();
+  });
+
+  on('bgModeSwitch', 'click', e => { const b = e.target.closest('button[data-bgmode]'); if (b) setBgMode(b.dataset.bgmode); });
+  on('cleanCanvasGrid', 'click', e => { const b = e.target.closest('button[data-canvas]'); if (b) setCleanCanvas(b.dataset.canvas); });
+  on('presetGrid', 'click', e => { const b = e.target.closest('button[data-preset]'); if (b) applyPreset(b.dataset.preset); });
+  on('patternGrid', 'click', e => {
+    const b = e.target.closest('button[data-pattern]'); if (!b) return;
+    state.pattern = b.dataset.pattern;
+    document.querySelectorAll('#patternGrid .visual-card').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+  on('eyeGrid', 'click', e => {
+    const b = e.target.closest('button[data-eye]'); if (!b) return;
+    state.eyeStyle = b.dataset.eye;
+    document.querySelectorAll('#eyeGrid .visual-card').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+  on('sampleChips', 'click', e => { const b = e.target.closest('button[data-sample]'); if (b) loadSamplePhoto(b.dataset.sample); });
+  on('backdropGroup', 'click', e => { const b = e.target.closest('button[data-backdrop]'); if (b) setBackdrop(b.dataset.backdrop); });
+
+  on('extractPaletteBtn', 'click', extractPaletteFromPhoto);
+  on('removePhotoBtn', 'click', () => {
+    state.sourceImage = null; state.workImage = null;
+    $('uploadThumb').removeAttribute('src'); $('fileNameLabel').textContent = t('uploadPrompt'); $('fileMetaLabel').textContent = '—';
+    document.querySelectorAll('#sampleChips .sample-chip').forEach(b => b.classList.remove('active'));
+    setBgMode('clean');
+  });
+  on('swapColorsBtn', 'click', () => { const tmp = $('color1').value; $('color1').value = $('color2').value; $('color2').value = tmp; render(); });
+
+  on('dropzone', 'click', () => $('fileInput').click());
+  on('fileInput', 'change', e => loadImageFile(e.target.files[0]));
+  on('dropzone', 'dragover', e => { e.preventDefault(); $('dropzone').classList.add('dragover'); });
+  on('dropzone', 'dragleave', () => $('dropzone').classList.remove('dragover'));
+  on('dropzone', 'drop', e => { e.preventDefault(); $('dropzone').classList.remove('dragover'); loadImageFile(e.dataTransfer.files[0]); });
+
+  on('centerMode', 'change', () => {
+    const m = $('centerMode').value;
+    $('centerExtra').classList.toggle('hidden', m === 'none');
+    $('logoUploadWrap').classList.toggle('hidden', m !== 'logo');
+    if (m !== 'none') $('ecSelect').value = 'H';
+    render();
+  });
+  on('uploadLogoBtn', 'click', () => $('logoFileInput').click());
+  on('clearLogoBtn', 'click', () => { state.logoImage = null; $('logoFileName').textContent = '—'; $('logoFileInput').value = ''; render(); });
+  on('logoFileInput', 'change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => { const img = new Image(); img.onload = () => { state.logoImage = img; $('logoFileName').textContent = f.name; render(); }; img.src = ev.target.result; };
+    reader.readAsDataURL(f);
+  });
+
+  on('scanSimBtn', 'click', () => { state.scanSim = !state.scanSim; $('scanSimBtn').classList.toggle('active', state.scanSim); $('qrCanvas').classList.toggle('scan-sim', state.scanSim); });
+  on('zoomToggleBtn', 'click', () => { state.zoom1to1 = !state.zoom1to1; $('zoomToggleBtn').classList.toggle('active', state.zoom1to1); $('qrCanvas').classList.toggle('zoom-1to1', state.zoom1to1); });
+
+  on('randomStyleBtn', 'click', () => {
+    const keys = Object.keys(PRESETS).filter(k => k !== state.activePreset);
+    applyPreset(keys[Math.floor(Math.random() * keys.length)]);
+    showToast(t('toastRandom'));
+  });
+  on('autoFixBtn', 'click', () => {
+    $('ecSelect').value = 'H'; $('quietZone').value = '4'; $('maskSelect').value = 'auto';
+    $('dotScale').value = state.bgMode === 'photo' ? '56' : '84'; $('smartFusion').checked = true;
+    if ($('finderBlend').value === 'pure') $('finderBlend').value = 'halo';
+    render(); showToast(t('toastAutoFix'));
+  });
+  on('resetBtn', 'click', () => {
+    $('ecSelect').value = 'H'; $('minVerSelect').value = '4'; $('quietZone').value = '4'; $('maskSelect').value = 'auto';
+    $('dotScale').value = '56'; $('finderBlend').value = 'halo'; $('smartFusion').checked = true; $('softAlign').checked = true;
+    $('centerMode').value = 'none'; $('centerExtra').classList.add('hidden');
+    applyPreset('botanical'); showToast(t('toastReset'));
+  });
+
+  on('exportJsonBtn', 'click', () => {
+    try {
+      const cfg = { pattern:state.pattern, eyeStyle:state.eyeStyle, finderBlend:$('finderBlend').value, colorMode:$('colorMode').value, color1:$('color1').value, color2:$('color2').value, eyeColor:$('eyeColor').value, frameStyle:$('frameStyle').value, frameText:$('frameText').value, captionFont:$('captionFont').value, dotScale:$('dotScale').value, smartFusion:$('smartFusion').checked, softAlign:$('softAlign').checked, ec:$('ecSelect').value, minVer:$('minVerSelect').value, quietZone:$('quietZone').value };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type:'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'artqr-style.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(t('toastJsonExported'));
+    } catch (e) { showToast(e.message); }
+  });
+  on('importJsonBtn', 'click', () => $('importJsonInput').click());
+  on('importJsonInput', 'change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const cfg = JSON.parse(ev.target.result);
+        if (cfg.pattern) { state.pattern = cfg.pattern; document.querySelectorAll('#patternGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.pattern === cfg.pattern)); }
+        if (cfg.eyeStyle) { state.eyeStyle = cfg.eyeStyle; document.querySelectorAll('#eyeGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.eye === cfg.eyeStyle)); }
+        ['finderBlend','colorMode','color1','color2','eyeColor','frameStyle','frameText','captionFont','dotScale','ec','minVer','quietZone'].forEach(k => {
+          const map = { ec:'ecSelect', minVer:'minVerSelect' }; const id = map[k] || k;
+          if (cfg[k] !== undefined && $(id)) $(id).value = cfg[k];
+        });
+        if (typeof cfg.smartFusion === 'boolean') $('smartFusion').checked = cfg.smartFusion;
+        if (typeof cfg.softAlign === 'boolean') $('softAlign').checked = cfg.softAlign;
+        document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
+        render(); showToast(t('toastJsonImported'));
+      } catch { showToast(t('toastJsonInvalid')); }
+      e.target.value = '';
+    };
+    reader.readAsText(f);
+  });
+
+  on('downloadPngBtn', 'click', downloadPng);
+  on('downloadSvgBtn', 'click', () => {
+    try {
+      if (!state.qr) return;
+      const url = URL.createObjectURL(new Blob([buildScalableSVG()], { type:'image/svg+xml;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = url; a.download = `artqr-${state.activeType}-v${state.qr.version}.svg`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(t('toastSvg'));
+    } catch (e) { showToast(e.message); }
+  });
+  on('downloadWebpBtn', 'click', () => {
+    try {
+      if (!state.qr) return;
+      const res = parseInt($('pngRes').value, 10) || 2048, out = document.createElement('canvas');
+      renderQRToCanvas(out, res, false, true);
+      const a = document.createElement('a'); a.href = out.toDataURL('image/webp', 0.94); a.download = `artqr-${state.activeType}-${res}px.webp`; a.click();
+      showToast(t('toastWebp'));
+    } catch (e) { showToast(e.message); }
+  });
+  on('copyImgBtn', 'click', async () => {
+    try {
+      if (!state.qr) return;
+      const out = document.createElement('canvas'); renderQRToCanvas(out, 1200, false, true);
+      const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+      if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); showToast(t('toastCopiedImg')); }
+      else showToast(t('toastCopyImgFail'));
+    } catch { showToast(t('toastCopyImgFail')); }
+  });
+  on('copyPayloadBtn', 'click', () => {
+    const ta = document.createElement('textarea'); ta.value = state.payload || ''; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(t('toastCopiedPayload')); }
+    catch { if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => showToast(t('toastCopiedPayload'))).catch(() => {}); }
+    document.body.removeChild(ta);
+  });
+
+  // Bind all live inputs
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    if (!['fileInput','logoFileInput','importJsonInput','pngRes','langSelect'].includes(el.id)) {
+      el.addEventListener('input', render); el.addEventListener('change', render);
+    }
+  });
+
+  // Canvas Drag-to-Pan
+  {
+    const cv = $('qrCanvas'); let drag = false, sx = 0, sy = 0, ix = 0, iy = 0;
+    const down = (x, y) => { if (state.bgMode !== 'photo' || !state.sourceImage) return; drag = true; sx = x; sy = y; ix = +$('photoPanX').value; iy = +$('photoPanY').value; };
+    const move = (x, y) => { if (!drag) return; $('photoPanX').value = Math.max(-50, Math.min(50, ix + Math.round(((x-sx)/cv.clientWidth)*140))); $('photoPanY').value = Math.max(-50, Math.min(50, iy + Math.round(((y-sy)/cv.clientHeight)*140))); render(); };
+    cv.addEventListener('mousedown', e => down(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => drag = false);
+    cv.addEventListener('touchstart', e => { if (e.touches.length === 1) down(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchmove', e => { if (drag && e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', () => drag = false);
+  }
+
+  // Global Paste & Shortcuts
+  window.addEventListener('paste', e => {
+    for (const it of (e.clipboardData?.items || [])) if (it.type?.startsWith('image/')) { loadImageFile(it.getAsFile()); break; }
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') $('privacyModal').classList.add('hidden');
+    else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); downloadPng(); }
+  });
+
+  // Boot
+  applyTheme(state.theme);
+  applyI18n(state.lang);
+  loadSamplePhoto('botanical');
+})();
+</script>
+</body>
+</html>
