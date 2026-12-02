@@ -315,6 +315,7 @@
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   .hidden { display: none !important; }
+  @media (max-width: 520px) { .topbar-in { padding: 0 8px; gap: 4px; } .brand { gap: 5px; } .brand-title { font-size: 12px; white-space: normal; line-height: 1.2; } .brand-logo { width: 27px; height: 27px; } .topbar-utils { gap: 3px; } .topbar-utils .btn { padding: 5px; } .topbar-utils .btn-icon { width: 28px; } .lang-sel { width: 64px; padding: 0 2px; } .privacy-pill { padding: 4px; } }
 </style>
 </head>
 <body>
@@ -392,7 +393,7 @@
 
         <div class="group">
           <div class="type-panel" id="panel-url">
-            <div class="field"><label for="urlInput" data-i18n="lblUrl">目標網址 (URL)</label><input type="text" id="urlInput" value="https://artqr.studio" /></div>
+            <div class="field"><label for="urlInput" data-i18n="lblUrl">目標網址 (URL)</label><input type="text" id="urlInput" value="https://example.com" /></div>
           </div>
           <div class="type-panel hidden" id="panel-wifi">
             <div class="grid-2">
@@ -411,9 +412,9 @@
             </div>
             <div class="grid-2">
               <div class="field"><label for="vcTel" data-i18n="lblVcTel">聯絡電話</label><input type="tel" id="vcTel" value="+852 9123 4567" /></div>
-              <div class="field"><label for="vcEmail" data-i18n="lblVcEmail">電子郵箱</label><input type="email" id="vcEmail" value="hello@artqr.studio" /></div>
+              <div class="field"><label for="vcEmail" data-i18n="lblVcEmail">電子郵箱</label><input type="email" id="vcEmail" value="hello@example.com" /></div>
             </div>
-            <div class="field"><label for="vcWeb" data-i18n="lblVcWeb">個人網站</label><input type="text" id="vcWeb" value="https://artqr.studio" /></div>
+            <div class="field"><label for="vcWeb" data-i18n="lblVcWeb">個人網站</label><input type="text" id="vcWeb" value="https://example.com" /></div>
           </div>
           <div class="type-panel hidden" id="panel-whatsapp">
             <div class="grid-2">
@@ -423,7 +424,7 @@
             <div class="field"><label for="waMsg" data-i18n="lblWaMsg">預設開場訊息</label><input type="text" id="waMsg" value="Hi! I scanned your ArtQR code." /></div>
           </div>
           <div class="type-panel hidden" id="panel-email">
-            <div class="field"><label for="emTo" data-i18n="lblEmTo">收件人 Email</label><input type="email" id="emTo" value="hello@artqr.studio" /></div>
+            <div class="field"><label for="emTo" data-i18n="lblEmTo">收件人 Email</label><input type="email" id="emTo" value="hello@example.com" /></div>
             <div class="field"><label for="emSub" data-i18n="lblEmSub">主旨</label><input type="text" id="emSub" value="Project Inquiry" /></div>
             <div class="field"><label for="emBody" data-i18n="lblEmBody">內文</label><textarea id="emBody">Hello, I would like to connect regarding a collaboration.</textarea></div>
           </div>
@@ -448,7 +449,7 @@
 
         <details class="payload-strip">
           <summary><span data-i18n="lblPayloadPreview">編碼字串預覽與複製</span><span id="payloadBytesMini">—</span></summary>
-          <div class="payload-code"><span id="payloadPreviewText">https://artqr.studio</span><button class="btn btn-sec btn-xs" id="copyPayloadBtn" type="button" data-i18n="btnCopy">複製</button></div>
+          <div class="payload-code"><span id="payloadPreviewText">https://example.com</span><button class="btn btn-sec btn-xs" id="copyPayloadBtn" type="button" data-i18n="btnCopy">複製</button></div>
         </details>
       </div>
 
@@ -705,7 +706,7 @@
       </div>
 
       <footer class="stage-footer">
-        <span data-i18n="footerNote">100% 瀏覽器本地運算 · 符合 ISO/IEC 18004 標準 · 零相片上傳</span>
+        <span data-i18n="footerNote">100% 瀏覽器本地運算 · 零相片上傳</span>
         <span>ArtQR Studio v2.5</span>
       </footer>
     </div>
@@ -768,7 +769,7 @@ const I18N = {
     lblMask:'ISO 遮罩', optAutoMask:'自動最佳評分', lblQuiet:'靜默區', proPortability:'風格設定檔匯出與匯入 (JSON)', descPortability:'儲存你的品牌配色與紋理參數為 JSON 檔案，方便重複使用。',
     btnExportJson:'匯出風格 JSON', btnImportJson:'匯入風格 JSON', stLight:'淺色', stGray:'中性灰', stDark:'深色', stChecker:'透明格', stScanSim:'掃描灰階模擬',
     panHint:'拖曳畫布可微調相片位置', btnPng:'下載 PNG', btnSvg:'下載向量 SVG', btnWebp:'下載 WebP', btnCopyImg:'複製圖片',
-    footerNote:'100% 瀏覽器本地運算 · 符合 ISO/IEC 18004 標準 · 零相片上傳', modalPrivacyTitle:'隱私保護與快捷鍵',
+    footerNote:'100% 瀏覽器本地運算 · 零相片上傳', modalPrivacyTitle:'隱私保護與快捷鍵',
     modalPrivacyP1:'ArtQR Studio 採用 100% 純前端離線架構。你的相片、Wi-Fi 密碼、名片資料與所有 QR Code 均只在瀏覽器記憶體中運算，絕不傳送至任何外部伺服器。',
     modalPrivacyP2:'即使完全斷開網路，所有功能（包含 PNG / 向量 SVG / WebP 匯出）依然可以正常運作。',
     kbPaste:'直接貼上剪貼簿相片', kbExport:'快速匯出高畫質 PNG', kbEsc:'關閉彈窗',
@@ -811,7 +812,7 @@ const I18N = {
     lblMask:'ISO Mask', optAutoMask:'Auto Best Score', lblQuiet:'Quiet Zone', proPortability:'Config Portability (JSON)', descPortability:'Export or import your brand palette and pattern settings as JSON.',
     btnExportJson:'Export JSON', btnImportJson:'Import JSON', stLight:'Light', stGray:'Gray', stDark:'Dark', stChecker:'Checker', stScanSim:'Grayscale Scan View',
     panHint:'Drag canvas to pan photo', btnPng:'Download PNG', btnSvg:'Vector SVG', btnWebp:'Download WebP', btnCopyImg:'Copy Image',
-    footerNote:'100% Client-Side Engine · ISO/IEC 18004 Compliant · Zero Uploads', modalPrivacyTitle:'Privacy & Keyboard Shortcuts',
+    footerNote:'100% Client-Side Engine · Zero Uploads', modalPrivacyTitle:'Privacy & Keyboard Shortcuts',
     modalPrivacyP1:'ArtQR Studio runs 100% client-side inside your browser. Your photos, Wi-Fi passwords, vCards, and QR codes never leave your device.',
     modalPrivacyP2:'Works completely offline with zero external runtime dependencies.',
     kbPaste:'Paste image from clipboard', kbExport:'Quick export high-res PNG', kbEsc:'Close modal',
@@ -854,7 +855,7 @@ const I18N = {
     lblMask:'ISO 掩码', optAutoMask:'自动最佳评分', lblQuiet:'静默区', proPortability:'风格配置文件导出与导入 (JSON)', descPortability:'保存你的品牌配色与纹理参数为 JSON 文件，方便复用。',
     btnExportJson:'导出风格 JSON', btnImportJson:'导入风格 JSON', stLight:'浅色', stGray:'中性灰', stDark:'深色', stChecker:'透明格', stScanSim:'扫描灰度模拟',
     panHint:'拖拽画布可微调相片位置', btnPng:'下载 PNG', btnSvg:'下载矢量 SVG', btnWebp:'下载 WebP', btnCopyImg:'复制图片',
-    footerNote:'100% 浏览器本地运算 · 符合 ISO/IEC 18004 标准 · 零相片上传', modalPrivacyTitle:'隐私保护与快捷键',
+    footerNote:'100% 浏览器本地运算 · 零相片上传', modalPrivacyTitle:'隐私保护与快捷键',
     modalPrivacyP1:'ArtQR Studio 采用 100% 纯前端离线架构。你的相片、Wi-Fi 密码、名片数据与所有二维码仅在浏览器内存中运算，绝不上传至任何外部服务器。',
     modalPrivacyP2:'即使完全断开网络，所有功能（包含 PNG / 矢量 SVG / WebP 导出）依然可以正常工作。',
     kbPaste:'直接粘贴剪贴板相片', kbExport:'快速导出高清 PNG', kbEsc:'关闭弹窗',
@@ -897,7 +898,7 @@ const I18N = {
     lblMask:'ISO マスク', optAutoMask:'自動最適スコア', lblQuiet:'クワイエットゾーン', proPortability:'設定の保存・読込 (JSON)', descPortability:'配色やパターン設定を JSON 形式で保存・共有できます。',
     btnExportJson:'JSON 書き出し', btnImportJson:'JSON 読み込み', stLight:'ライト', stGray:'グレー', stDark:'ダーク', stChecker:'透過', stScanSim:'グレースケール確認',
     panHint:'キャンバスをドラッグして写真位置を調整', btnPng:'PNG ダウンロード', btnSvg:'ベクター SVG', btnWebp:'WebP 保存', btnCopyImg:'画像をコピー',
-    footerNote:'100% クライアント処理 · ISO/IEC 18004 準拠 · サーバー送信ゼロ', modalPrivacyTitle:'プライバシーとショートカット',
+    footerNote:'100% クライアント処理 · サーバー送信ゼロ', modalPrivacyTitle:'プライバシーとショートカット',
     modalPrivacyP1:'ArtQR Studio は 100% ブラウザ内で完結します。写真、Wi-Fi パスワード、名刺情報などが外部サーバーへ送信されることはありません。',
     modalPrivacyP2:'オフライン環境でも PNG / ベクター SVG / WebP の書き出しを含め全機能が動作します。',
     kbPaste:'クリップボードから写真を貼り付け', kbExport:'高画質 PNG を即時書き出し', kbEsc:'モーダルを閉じる',
@@ -1048,7 +1049,7 @@ const QR = (() => {
     theme: localStorage.getItem('artqr_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
     activeType: 'url', bgMode: 'photo', cleanCanvas: 'white', pattern: 'liquid', eyeStyle: 'leaf',
     activePreset: 'botanical', backdrop: 'light', scanSim: false, zoom1to1: false,
-    sourceImage: null, workImage: null, logoImage: null, qr: null, payload: 'https://artqr.studio', layout: null
+    sourceImage: null, workImage: null, logoImage: null, qr: null, payload: 'https://example.com', layout: null
   };
   if (!I18N[state.lang]) state.lang = 'zh-Hant';
   const t = k => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
@@ -1177,7 +1178,7 @@ const QR = (() => {
   }
 
   function compressPhotoToBudget(maxBytes) {
-    if (!state.sourceImage) return { uri: 'https://artqr.studio', w: 0, h: 0, mime: 'text', len: 20 };
+    if (!state.sourceImage) return { uri: 'https://example.com', w: 0, h: 0, mime: 'text', len: 19 };
     const tc = document.createElement('canvas'); tc.width = 4; tc.height = 4;
     const mime = tc.toDataURL('image/webp', 0.5).startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
     const iw = state.sourceImage.naturalWidth || state.sourceImage.width, ih = state.sourceImage.naturalHeight || state.sourceImage.height, asp = iw / ih;
@@ -1193,7 +1194,7 @@ const QR = (() => {
 
   function buildPayload() {
     switch (state.activeType) {
-      case 'url': return $('urlInput').value.trim() || 'https://artqr.studio';
+      case 'url': return $('urlInput').value.trim() || 'https://example.com';
       case 'wifi': {
         const enc = $('wifiEnc').value, pass = enc === 'nopass' ? '' : escapeWifi($('wifiPass').value);
         return `WIFI:T:${enc};S:${escapeWifi($('wifiSsid').value.trim())};P:${pass};H:${$('wifiHidden').checked?'true':'false'};;`;
@@ -1216,7 +1217,7 @@ const QR = (() => {
         return comp.uri;
       }
     }
-    return 'https://artqr.studio';
+    return 'https://example.com';
   }
 
   function buildPreparedPhotoCanvas(pxSize, useFullRes = false) {
@@ -1723,6 +1724,7 @@ const QR = (() => {
       updateDiagnostics();
       $('payloadPreviewText').textContent = state.payload.length > 160 ? state.payload.slice(0,160)+'…' : state.payload;
     } catch (e) {
+      state.qr = null;
       $('errorBanner').textContent = e.message;
       $('errorBanner').classList.remove('hidden');
     }
