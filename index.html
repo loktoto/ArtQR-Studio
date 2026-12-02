@@ -1980,6 +1980,13 @@ const QR = (() => {
   // Boot
   applyTheme(state.theme);
   applyI18n(state.lang);
+  // Start with a high-contrast photo design; artistic presets remain available.
+  state.pattern = 'classic'; state.eyeStyle = 'square'; state.activePreset = null;
+  document.querySelectorAll('#patternGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.pattern === state.pattern));
+  document.querySelectorAll('#eyeGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.eye === state.eyeStyle));
+  document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
+  Object.entries({photoOpacity:'70',dotScale:'96',finderBlend:'classic',colorMode:'solid',color1:'#163b2b',color2:'#163b2b',eyeColor:'#163b2b',frameStyle:'none',minVerSelect:'1'}).forEach(([id,value]) => $(id).value=value);
+  $('softAlign').checked = false;
   loadSamplePhoto('botanical');
 })();
 </script>
