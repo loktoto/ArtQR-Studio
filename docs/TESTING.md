@@ -1,16 +1,37 @@
 # Testing and limitations
 
-## 2026-12-02 verification (release commit aa0027f)
+## 2026-12-02 release hardening (index.html blob 8721dccd00113c244e3080a81b954cbde63bc2ac)
+
+### Reproduced before changes
+- Restricted localStorage: boot failed with a SecurityError.
+- Reset restored the decorative botanical preset; OpenCV failed to decode its 960px preview (2.1:1 estimated contrast).
+- Clipboard fallback reported success even if execCommand returned false; encoding failures could leave an old graphic visible.
+
+### Independently verified after changes
+The local Chromium regression suite (Python Playwright 1.57.0, OpenCV 4.13.0.92, ZBar via pyzbar 0.1.9) completed all 13 printed assertion groups, with zero uncaught page errors.
+
+| Verification | Result |
+|---|---|
+| Boot without storage stub in an opaque origin | Pass |
+| Default, Reset, Scan Safe Fix, clean-mode previews | ZBar and OpenCV decode https://example.com |
+| Actual 2048px PNG and WebP export | ZBar decodes original file; OpenCV decodes after resizing to 960px, but did not decode original 2048px files in the exploratory run |
+| SVG export | Both decoders pass after 960px CairoSVG rasterization |
+| Overflow / recovery | Clears graphic, diagnostics and preview; valid input recovers |
+| Clipboard denial | Reports failure, not success |
+| 8 content categories, 14 patterns, 7 eyes, 8 presets | Render without error (not all independently decoded) |
+| 4 UI languages, theme, 390px viewport | Pass; no horizontal overflow |
+| Local synthetic PNG upload / removal | Pass |
+| Supported style JSON round-trip | Pass |
+
+[Screenshot: desktop](images/desktop.jpg) · [Screenshot: mobile dark theme](images/mobile.jpg)
+
+Reproduce: see [browser regression setup](DEVELOPMENT.md#browser-regression-tests) and [tests/browser-regression.py](../tests/browser-regression.py). Screenshots are actual Chromium captures at 1440×960 and 390×844, not mockups. The GitHub encoder workflow passed on the source change (run [46859778938](https://github.com/loktoto/ArtQR-Studio/actions/runs/46859778938)); this workflow checks QR structure, not external decoding.
+
+## Earlier 2026-12-02 verification (release commit aa0027f)
 - Original upload imported byte-for-byte; Git blob SHA matched the local original.
-- JavaScript syntax checked with Node.
-- Independent OpenCV decoding: 16 plain QR matrices (URL, text, Wi-Fi and WhatsApp × L/M/Q/H), 16/16 matched.
-- Local Chromium: original default artistic QR failed independent decode. Revised high-contrast botanical photo default and clean classic sample both decoded to https://example.com.
-- Local Chromium: all 8 payload categories rendered without error; 14 patterns and 7 finder eyes rendered; 4 language selections worked; theme switched; PNG, SVG, WebP downloads were triggered; 390px viewport had no horizontal overflow; zero uncaught page errors in this run.
-- Local browser tests loaded the source into an isolated document with a storage stub because environment navigation to file and localhost was blocked. They do not verify browser persistence or hosted network behavior.
-- Cloudflare Worker upload succeeded; workers.dev enabled. Vercel production was deployed from the same release source.
+- JavaScript syntax checked with Node. Independent OpenCV decoding of 16 plain matrices (URL, text, Wi-Fi, WhatsApp × L/M/Q/H) matched 16/16.
+- Local Chromium: initial decorative default failed decode; revised high-contrast photo default and clean classic sample decoded.
+- Both providers deployed the same release source; Vercel authorized fetch returned HTTP 200, Cloudflare Worker deployment was active.
 
 ## Remaining checks
-No guarantee that all artistic combinations decode. Test actual exported graphics with several scanner apps. Safari/Firefox, actual mobile devices, image upload/drop/paste, clipboard, JSON round trip, persistent storage, all buttons and cross-browser accessibility still require full validation. Independent anonymous HTTP testing for both hosts was unavailable in this environment. The scan-health score is a heuristic, not certification.
-
-## Release checklist
-Test all payloads; sample and user photo workflows; both render modes; 14 patterns and seven eye styles; all presets; four languages; theme; JSON round trip; downloads; clipboard; keyboard controls; error handling; mobile overflow; real camera scans of exported graphics; anonymous access to both hosting endpoints. Record browser/version, payload, expected result, actual result and screenshot or decoded result.
+The contrast score is a heuristic, not ISO certification or an actual scan. DENSO WAVE recommends a quiet zone four modules wide: https://www.qrcode.com/en/howto/code.html. No guarantee that all artistic combinations decode. Actual device cameras, Safari/Firefox, native clipboard success, persistent storage across sessions, drag/drop/paste, full accessibility audit, actual scanner handling of Wi-Fi/vCard/phone/SMS and offline-photo data URLs, independent anonymous hosted access, all possible settings and SEO indexing require further validation. Style JSON contains selected styling fields, not the whole project or photo. Public website usage does not grant source-code redistribution rights.

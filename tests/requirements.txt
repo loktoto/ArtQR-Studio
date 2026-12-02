@@ -1,0 +1,5 @@
+playwright==1.57.0
+opencv-python-headless==4.13.0.92
+numpy==2.3.5
+CairoSVG==2.8.2
+pyzbar==0.1.9

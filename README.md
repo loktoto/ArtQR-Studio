@@ -14,6 +14,14 @@ A privacy-first, browser-based artistic QR code studio. No account, no uploads, 
 
 </div>
 
+## See it in action
+
+![ArtQR Studio desktop — live photo-fusion editor with the default sample QR](docs/images/desktop.jpg)
+
+[View mobile dark-mode preview](docs/images/mobile.jpg) · [Read the complete verification log](docs/TESTING.md)
+
+> Scan Safe Fix and Reset restore a high-contrast, four-module quiet-zone style without changing your content or photo. Always scan final exports before sharing or printing.
+
 ## What can you create?
 
 | Mode | Best for |
@@ -30,7 +38,7 @@ A privacy-first, browser-based artistic QR code studio. No account, no uploads, 
 | Customization | Color modes, backgrounds, center text/logo, frames, technical QR settings |
 | Preview | Live canvas, scan simulation, contrast/quiet-zone health estimate |
 | Export | PNG (1024/2048/4096 px width), SVG, WebP, clipboard and style JSON import/export |
-| Accessibility | Responsive workspace, light/dark themes, four UI languages |
+| Accessibility | Responsive workspace, light/dark themes, four UI languages (accessibility compliance not yet audited) |
 
 ## Quick start
 
@@ -55,6 +63,12 @@ flowchart LR
 ```
 
 The self-contained HTML includes CSS, a JavaScript QR encoder, procedural sample images, Canvas rendering, SVG generation and translations. Images and payloads are processed in the browser; the app has no upload API or database. Hosting providers may retain ordinary access logs. Offline use means saving the HTML locally, not a guaranteed service-worker cache.
+
+## Development and tests
+
+No build step or runtime dependencies. Run `node --test tests/qr-encoder.test.cjs` for the encoder smoke tests. The [browser regression suite](tests/browser-regression.py) checks real exports using ZBar and OpenCV, storage-denied boot, clipboard failure, mobile layout and key workflows. See [developer setup](docs/DEVELOPMENT.md#browser-regression-tests).
+
+[![QR encoder tests](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml/badge.svg)](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml)
 
 ## Documentation
 
