@@ -68,6 +68,7 @@ The self-contained HTML includes CSS, a JavaScript QR encoder, procedural sample
 
 No build step or runtime dependencies. Run `node --test tests/qr-encoder.test.cjs` for the encoder smoke tests. The [browser regression suite](tests/browser-regression.py) checks real exports using ZBar and OpenCV, storage-denied boot, clipboard failure, mobile layout and key workflows. See [developer setup](docs/DEVELOPMENT.md#browser-regression-tests).
 
+[![Browser regression](https://github.com/loktoto/ArtQR-Studio/actions/workflows/browser-tests.yml/badge.svg)](https://github.com/loktoto/ArtQR-Studio/actions/workflows/browser-tests.yml)
 [![QR encoder tests](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml/badge.svg)](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml)
 
 ## Documentation
