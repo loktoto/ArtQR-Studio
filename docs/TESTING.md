@@ -33,5 +33,17 @@ Reproduce: see [browser regression setup](DEVELOPMENT.md#browser-regression-test
 - Local Chromium: initial decorative default failed decode; revised high-contrast photo default and clean classic sample decoded.
 - Both providers deployed the same release source; Vercel authorized fetch returned HTTP 200, Cloudflare Worker deployment was active.
 
+## Repeatable design-to-scan sample
+
+Use a synthetic payload such as `https://example.com`; do not use actual Wi-Fi or contact details. Test **Clean Artistic QR** first using its high-contrast default, then use the bundled **Photo Fusion** sample. Keep the exported quiet zone intact.
+
+| Export | Check before calling it a pass |
+| --- | --- |
+| PNG | Decode the saved file and compare the resulting text to the exact payload. |
+| SVG | Open the saved vector, render or print at the intended size, then scan that output. |
+| WebP | Decode the saved WebP (or scan the rendered file) and compare the exact payload. |
+
+Record the source/deployment revision, browser, preset, format and scanner. The historical 16/16 result above covers matrix decoding only. The historical download checks do not prove that every exported format decoded. Label an unsupported format or untested scanner separately.
+
 ## Remaining checks
 The contrast score is a heuristic, not ISO certification or an actual scan. DENSO WAVE recommends a quiet zone four modules wide: https://www.qrcode.com/en/howto/code.html. No guarantee that all artistic combinations decode. Actual device cameras, Safari/Firefox, native clipboard success, persistent storage across sessions, drag/drop/paste, full accessibility audit, actual scanner handling of Wi-Fi/vCard/phone/SMS and offline-photo data URLs, independent anonymous hosted access, all possible settings and SEO indexing require further validation. Style JSON contains selected styling fields, not the whole project or photo. Public website usage does not grant source-code redistribution rights.
