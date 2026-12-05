@@ -7,7 +7,7 @@
 Create artistic QR codes for posters, menus, invitations and packaging. Everything runs in your browser: no account, no server-side photo upload and no build step.
 
 [![Open studio](https://img.shields.io/badge/OPEN-STUDIO-2E6F56?style=for-the-badge)](https://artqr-studio.vercel.app/)
-[![Cloudflare mirror](https://img.shields.io/badge/CLOUDFLARE-MIRROR-F38020?style=for-the-badge)](https://artqr-studio.bballinbrowser-loktoto.workers.dev/)
+[![Cloudflare mirror](https://img.shields.io/badge/CLOUDFLARE-MIRROR-F38020?style=for-the-badge)](https://artqr-studio.pages.dev/)
 [![Offline](https://img.shields.io/badge/OFFLINE-SINGLE%20HTML-34495E?style=for-the-badge)](index.html)
 
 [English](#quick-start) · [繁體中文](docs/GUIDE.md#繁體中文) · [简体中文](docs/GUIDE.md#简体中文) · [日本語](docs/GUIDE.md#日本語) · [Support](#support-the-project)

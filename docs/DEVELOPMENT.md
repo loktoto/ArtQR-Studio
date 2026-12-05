@@ -16,11 +16,11 @@ Open http://localhost:8080. The browser handles encoding, photo processing and e
 
 ## Hosting
 Vercel production: https://artqr-studio.vercel.app/
-Cloudflare Worker mirror: https://artqr-studio.bballinbrowser-loktoto.workers.dev/
+Cloudflare Pages mirror: https://artqr-studio.pages.dev/
 
-Both were deployed from the same index.html snapshot via provider APIs. They are direct deployments, not automatic Git integrations. To update, redeploy the reviewed index.html on both providers. For a future Git-linked setup, connect this repository in the provider dashboard and set framework to Other, build command empty, and output directory to the folder containing index.html. For a new Cloudflare static-assets setup, see https://developers.cloudflare.com/workers/static-assets/.
+Both are deployed directly from the repository snapshot (`index.html`, with `vercel.json` for Vercel and `_headers` for Cloudflare Pages) via provider APIs rather than automatic Git integrations. To update, redeploy the reviewed `index.html` (and `_headers` / `vercel.json` security headers) on both providers. For a future Git-linked setup, connect this repository in the provider dashboard and set framework to Other, build command empty, and output directory to the root folder containing `index.html`.
 
-Do not upload credentials or enable paid services without reviewing costs. No custom domain, environment variables or backend are needed. The current Worker serves HTML directly and is subject to account request limits; a static-assets deployment would be preferable for high traffic.
+Do not upload credentials or enable paid services without reviewing costs. No custom domain, environment variables or backend are needed. Cloudflare Pages serves static `index.html` and `_headers` directly without using a `workers.dev` account subdomain or Worker request quotas.
 
 ## Testing
 Run node --test tests/qr-encoder.test.cjs. Test final graphics with real scanners and check the four languages and mobile/desktop browsers before releases.
