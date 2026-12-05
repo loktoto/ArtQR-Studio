@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 — color studio UI/UX upgrade
+
+- Replace static hex labels with editable hex inputs (`#c1Hex`, `#c2Hex`, `#eyeHex`, `#bg1Hex`, `#bg2Hex`) supporting 3- and 6-digit hex entry, live validation, and Enter/blur normalization.
+- Add visual Color Mode pills (`Solid`, `Linear`, `Radial`, `Aurora`, `Photo`), a live gradient + finder-eye preview bar, contrast badge, and 1-click scan-safe contrast fixer (`#fixContrastBtn`).
+- Add 8 curated 1-click QR Color Palettes (recoloring without overwriting pattern, eyes, or frame), 12 foreground quick swatches, 8 clean-background quick swatches, and a Finder Eye `Match` sync toggle (`#syncEyeBtn`) with smart mode switching when editing Secondary.
+- Extend `tests/browser-regression.py` to cover all Color Studio interactions on desktop and 390px mobile viewports.
+
 ## 2026-12-05 — offline photo validation & mobile UAT fixes
 
 - Remove `https://example.com` placeholder from `compressPhotoToBudget()`; show localized validation errors in all four locales and clear stale previews without making HTTP(S) requests when Offline Photo has no source image.

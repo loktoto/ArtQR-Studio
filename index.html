@@ -225,12 +225,102 @@
     background-size: 8px 8px; background-position: 0 0,0 4px,4px -4px,-4px 0;
   }
 
+  .color-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+  @media (max-width: 480px) {
+    .color-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .color-grid .color-slot:last-child { grid-column: span 2; }
+  }
+  .color-slot { min-width: 0; transition: opacity .15s; }
+  .color-slot.is-muted { opacity: .66; }
+  .color-slot-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }
+  .color-slot label { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; font-size: 11.5px; font-weight: 600; color: var(--ink2); cursor: pointer; }
+  .color-slot-head label { margin-bottom: 0; }
   .color-chip {
     display: flex; align-items: center; gap: 6px; background: var(--surface);
-    border: 1px solid var(--border-s); border-radius: var(--r-sm); padding: 4px 7px;
+    border: 1.5px solid var(--border-s); border-radius: var(--r-sm); padding: 4px 7px; transition: border-color .14s, box-shadow .14s; min-width: 0;
   }
-  .color-chip input[type="color"] { width: 22px; height: 22px; border: none; background: transparent; padding: 0; cursor: pointer; }
-  .color-chip span { font-size: 11px; color: var(--ink2); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .color-slot.active .color-chip, .color-chip.active { border-color: var(--accent); box-shadow: 0 0 0 2.5px var(--accent-s); }
+  .color-chip input[type="color"] {
+    width: 24px; height: 24px; flex-shrink: 0; border: none; border-radius: 6px;
+    background: transparent; padding: 0; cursor: pointer; -webkit-appearance: none; appearance: none;
+  }
+  .color-chip input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  .color-chip input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0,0,0,.18); border-radius: 6px; }
+  .color-chip input[type="color"]::-moz-color-swatch { border: 1px solid rgba(0,0,0,.18); border-radius: 6px; }
+  .color-chip .hex-in {
+    width: 100%; min-width: 0; border: none; background: transparent; padding: 1px 0;
+    font-size: 11.5px; font-weight: 600; color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    outline: none; box-shadow: none; text-transform: lowercase;
+  }
+  .color-chip .hex-in:focus { box-shadow: none; border: none; }
+  .color-chip .hex-in.invalid { color: var(--bad); }
+
+  .sync-pill {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink2);
+    border-radius: 999px; padding: 1px 6px; font-size: 10px; font-weight: 700; font-family: inherit;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 3px; line-height: 1.4; transition: all .14s;
+  }
+  .sync-pill:hover { border-color: var(--border-s); color: var(--ink); }
+  .sync-pill.active { border-color: var(--accent-b); background: var(--accent-s); color: var(--accent); }
+
+  .color-preview-strip {
+    display: flex; align-items: center; gap: 8px; padding: 5px 8px; margin-bottom: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm);
+  }
+  .color-preview-bar {
+    flex: 1; min-width: 0; height: 22px; border-radius: 6px; border: 1px solid rgba(0,0,0,.12);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 7px; position: relative; overflow: hidden;
+  }
+  .color-preview-eye { width: 12px; height: 12px; border-radius: 3px; border: 2px solid rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(0,0,0,.22); flex-shrink: 0; }
+  .color-contrast-pill {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    background: var(--ok-s); color: var(--ok); font-variant-numeric: tabular-nums;
+  }
+  .color-contrast-pill.warn { background: var(--warn-s); color: var(--warn); }
+  .color-contrast-pill.bad { background: var(--bad-s); color: var(--bad); }
+
+  .cm-pills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 10px; }
+  .cm-pill {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink2);
+    border-radius: 8px; padding: 6px 3px; font-size: 10.5px; font-weight: 600; font-family: inherit;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all .14s; min-width: 0;
+  }
+  .cm-pill:hover { border-color: var(--border-s); color: var(--ink); }
+  .cm-pill.active { border-color: var(--accent); background: var(--accent-s); color: var(--accent); }
+  .cm-pill span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .cm-dot { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.16); flex-shrink: 0; }
+
+  .pal-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .pal-chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 600; font-family: inherit;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all .14s;
+  }
+  .pal-chip:hover { border-color: var(--border-s); transform: translateY(-1px); }
+  .pal-chip.active { border-color: var(--accent); background: var(--accent-s); color: var(--accent); }
+  .pal-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); flex-shrink: 0; }
+
+  .swatch-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 7px 8px; margin-bottom: 10px; }
+  .swatch-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; font-size: 11px; color: var(--muted); }
+  .swatch-head > span { white-space: nowrap; }
+  .swatch-targets { display: inline-flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .swatch-target-btn {
+    border: 1px solid transparent; background: transparent; color: var(--ink2); border-radius: 999px;
+    padding: 1px 7px; font-size: 10.5px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .swatch-target-btn.active { background: var(--accent-s); border-color: var(--accent-b); color: var(--accent); }
+  .swatch-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  @media (max-width: 440px) {
+    #fgSwatchBar { display: grid; grid-template-columns: repeat(6, 22px); justify-content: space-between; gap: 6px; }
+    #bgSwatchBar { display: grid; grid-template-columns: repeat(4, 22px); justify-content: space-between; gap: 6px; }
+  }
+  .sw-dot {
+    width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.16);
+    padding: 0; cursor: pointer; transition: transform .12s, box-shadow .12s; flex-shrink: 0;
+  }
+  .sw-dot:hover { transform: scale(1.12); }
+  .sw-dot.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.8px var(--accent); transform: scale(1.06); }
+  .color-hint { font-size: 11px; color: var(--muted); margin: -4px 0 8px; }
 
   details.acc { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg); margin-bottom: 10px; overflow: hidden; }
   details.acc:last-child { margin-bottom: 0; }
@@ -503,9 +593,22 @@
             <button class="canvas-sw-btn" data-canvas="gradient" type="button"><span class="c-dot" style="background:linear-gradient(135deg,#EDF5F0,#F7EFE8)"></span><span data-i18n="bgGradient">柔霧漸層</span></button>
             <button class="canvas-sw-btn" data-canvas="transparent" type="button"><span class="c-dot checker"></span><span data-i18n="bgTransparent">透明背景</span></button>
           </div>
-          <div class="grid-2 hidden" id="cleanColorPickers">
-            <div class="field" style="margin:0;"><label data-i18n="lblBg1">主底色</label><div class="color-chip"><input type="color" id="cleanBg1" value="#EFF5F1" /><span id="bg1Hex">#eff5f1</span></div></div>
-            <div class="field" id="cleanBg2Wrap" style="margin:0;"><label data-i18n="lblBg2">漸層副色</label><div class="color-chip"><input type="color" id="cleanBg2" value="#F7EFE8" /><span id="bg2Hex">#f7efe8</span></div></div>
+          <div class="hidden" id="cleanColorPickers">
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div class="field color-slot active" id="bg1Slot" data-bgtarget="cleanBg1" style="margin:0;"><label for="bg1Hex" data-i18n="lblBg1">主底色</label><div class="color-chip"><input type="color" id="cleanBg1" value="#EFF5F1" aria-label="Primary background color" /><input type="text" id="bg1Hex" class="hex-in" maxlength="7" spellcheck="false" autocomplete="off" value="#eff5f1" aria-label="Primary background hex" /></div></div>
+              <div class="field color-slot" id="cleanBg2Wrap" data-bgtarget="cleanBg2" style="margin:0;"><label for="bg2Hex" data-i18n="lblBg2">漸層副色</label><div class="color-chip"><input type="color" id="cleanBg2" value="#F7EFE8" aria-label="Secondary background color" /><input type="text" id="bg2Hex" class="hex-in" maxlength="7" spellcheck="false" autocomplete="off" value="#f7efe8" aria-label="Secondary background hex" /></div></div>
+            </div>
+            <div class="swatch-wrap" style="margin-bottom:0;">
+              <div class="swatch-head">
+                <span data-i18n="lblSwatches">快速選色</span>
+                <div class="swatch-targets" id="bgSwatchTargets">
+                  <button class="swatch-target-btn active" type="button" data-bgtarget="cleanBg1" data-i18n="lblBg1">主底色</button>
+                  <button class="swatch-target-btn hidden" type="button" id="bgTarget2Btn" data-bgtarget="cleanBg2" data-i18n="lblBg2">漸層副色</button>
+                  <button class="btn btn-sec btn-xs hidden" id="swapBgBtn" type="button" style="padding:1px 6px;font-size:10px;" data-i18n="btnSwapColors">互換漸層色</button>
+                </div>
+              </div>
+              <div class="swatch-bar" id="bgSwatchBar"></div>
+            </div>
           </div>
         </div>
 
@@ -569,29 +672,79 @@
         </div>
 
         <!-- Colors & Frame -->
-        <div class="group">
+        <div class="group" id="colorsCard">
           <div class="group-head">
             <span class="group-title" data-i18n="secColors">色彩與畫框</span>
-            <button class="btn btn-sec btn-xs" id="swapColorsBtn" type="button" data-i18n="btnSwapColors">互換漸層色</button>
-          </div>
-          <div class="grid-3" style="margin-bottom:10px;">
-            <div class="field" style="margin:0;"><label data-i18n="lblColor1">主色調</label><div class="color-chip"><input type="color" id="color1" value="#245441" /><span id="c1Hex">#245441</span></div></div>
-            <div class="field" style="margin:0;"><label data-i18n="lblColor2">漸層副色</label><div class="color-chip"><input type="color" id="color2" value="#4F8F75" /><span id="c2Hex">#4f8f75</span></div></div>
-            <div class="field" style="margin:0;"><label data-i18n="lblEyeColor">定位眼色</label><div class="color-chip"><input type="color" id="eyeColor" value="#1D4234" /><span id="eyeHex">#1d4234</span></div></div>
-          </div>
-          <div class="grid-2" style="margin-bottom:10px;">
-            <div class="field" style="margin:0;"><label for="colorMode" data-i18n="lblColorMode">著色方式 (5 款)</label>
-              <select id="colorMode"><option value="linear" selected data-i18n="cmLinear">斜向線性漸層</option><option value="radial" data-i18n="cmRadial">中心放射漸層</option><option value="aurora" data-i18n="cmAurora">極光三色漸層</option><option value="photoTint" data-i18n="cmPhotoTint">相片取色融合</option><option value="solid" data-i18n="cmSolid">純淨單色</option></select>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <button class="btn btn-soft btn-xs" id="colorFromPhotoBtn" type="button" data-i18n="btnFromPhoto">取自相片</button>
+              <button class="btn btn-sec btn-xs" id="swapColorsBtn" type="button" data-i18n="btnSwapColors">互換漸層色</button>
             </div>
+          </div>
+
+          <div class="color-preview-strip">
+            <div class="color-preview-bar" id="colorPreviewBar" title="Live QR Color Preview">
+              <span class="color-preview-eye" id="colorPreviewEye"></span>
+              <span class="color-preview-eye" id="colorPreviewEye2"></span>
+            </div>
+            <span class="color-contrast-pill" id="colorContrastBadge">11.4:1</span>
+            <button class="btn btn-soft btn-xs hidden" id="fixContrastBtn" type="button" data-i18n="btnFixContrast">自動加深</button>
+          </div>
+
+          <div class="field" style="margin-bottom:8px;">
+            <label data-i18n="lblColorMode">著色方式 (5 款)</label>
+            <select id="colorMode" class="hidden" aria-hidden="true"><option value="linear" selected data-i18n="cmLinear">斜向線性漸層</option><option value="radial" data-i18n="cmRadial">中心放射漸層</option><option value="aurora" data-i18n="cmAurora">極光三色漸層</option><option value="photoTint" data-i18n="cmPhotoTint">相片取色融合</option><option value="solid" data-i18n="cmSolid">純淨單色</option></select>
+            <div class="cm-pills" id="colorModePills" role="group" aria-label="Color Mode">
+              <button class="cm-pill" data-cm="solid" type="button"><span class="cm-dot" id="cmDotSolid"></span><span data-i18n="cmSolidShort">單色</span></button>
+              <button class="cm-pill active" data-cm="linear" type="button"><span class="cm-dot" id="cmDotLinear"></span><span data-i18n="cmLinearShort">線性</span></button>
+              <button class="cm-pill" data-cm="radial" type="button"><span class="cm-dot" id="cmDotRadial"></span><span data-i18n="cmRadialShort">放射</span></button>
+              <button class="cm-pill" data-cm="aurora" type="button"><span class="cm-dot" id="cmDotAurora"></span><span data-i18n="cmAuroraShort">極光</span></button>
+              <button class="cm-pill" data-cm="photoTint" type="button"><span class="cm-dot" id="cmDotPhoto" style="background:conic-gradient(#d97724,#2e6f56,#2563eb,#9d174d,#d97724)"></span><span data-i18n="cmPhotoTintShort">相片</span></button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:8px;">
+            <label data-i18n="lblPalettes">精選配色</label>
+            <div class="pal-grid" id="colorPaletteRow"></div>
+          </div>
+
+          <div class="color-grid" id="fgColorGrid">
+            <div class="color-slot active" data-colortarget="color1">
+              <label for="c1Hex"><span data-i18n="lblColor1">主色調</span></label>
+              <div class="color-chip"><input type="color" id="color1" value="#245441" aria-label="Primary color" /><input type="text" id="c1Hex" class="hex-in" maxlength="7" spellcheck="false" autocomplete="off" value="#245441" aria-label="Primary hex" /></div>
+            </div>
+            <div class="color-slot" data-colortarget="color2">
+              <label for="c2Hex"><span data-i18n="lblColor2">漸層副色</span></label>
+              <div class="color-chip"><input type="color" id="color2" value="#4F8F75" aria-label="Secondary color" /><input type="text" id="c2Hex" class="hex-in" maxlength="7" spellcheck="false" autocomplete="off" value="#4f8f75" aria-label="Secondary hex" /></div>
+            </div>
+            <div class="color-slot" data-colortarget="eyeColor">
+              <div class="color-slot-head"><label for="eyeHex" data-i18n="lblEyeColor">定位眼色</label><button class="sync-pill" id="syncEyeBtn" type="button" aria-pressed="false"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span data-i18n="btnMatchEye">同主色</span></button></div>
+              <div class="color-chip"><input type="color" id="eyeColor" value="#1D4234" aria-label="Finder eye color" /><input type="text" id="eyeHex" class="hex-in" maxlength="7" spellcheck="false" autocomplete="off" value="#1d4234" aria-label="Finder eye hex" /></div>
+            </div>
+          </div>
+          <div class="color-hint hidden" id="colorModeHint"></div>
+
+          <div class="swatch-wrap">
+            <div class="swatch-head">
+              <span data-i18n="lblSwatches">快速選色</span>
+              <div class="swatch-targets" id="fgSwatchTargets">
+                <button class="swatch-target-btn active" type="button" data-colortarget="color1" data-i18n="lblColor1">主色調</button>
+                <button class="swatch-target-btn" type="button" data-colortarget="color2" data-i18n="lblColor2">漸層副色</button>
+                <button class="swatch-target-btn" type="button" data-colortarget="eyeColor" data-i18n="lblEyeColor">定位眼色</button>
+              </div>
+            </div>
+            <div class="swatch-bar" id="fgSwatchBar"></div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:10px;">
             <div class="field" style="margin:0;"><label for="frameStyle" data-i18n="lblFrame">藝術外框 (5 款)</label>
               <select id="frameStyle"><option value="gallery" selected data-i18n="frGallery">畫廊白框</option><option value="polaroid" data-i18n="frPolaroid">拍立得相紙</option><option value="pill" data-i18n="frPill">圓角膠囊</option><option value="medallion" data-i18n="frMedallion">圓形徽章 (Medallion)</option><option value="none" data-i18n="frNone">無外框（純 QR）</option></select>
             </div>
-          </div>
-          <div class="grid-2">
-            <div class="field" style="margin:0;"><label for="frameText" data-i18n="lblCaption">底部標語</label><input type="text" id="frameText" value="SCAN TO EXPLORE" placeholder="SCAN ME" /></div>
             <div class="field" style="margin:0;"><label for="captionFont" data-i18n="lblCaptionFont">標語字體</label>
               <select id="captionFont"><option value="serif" selected>Serif</option><option value="sans">Sans-serif</option><option value="mono">Monospace</option></select>
             </div>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="frameText" data-i18n="lblCaption">底部標語</label><input type="text" id="frameText" value="SCAN TO EXPLORE" placeholder="SCAN ME" />
           </div>
         </div>
       </div>
@@ -759,8 +912,12 @@ const I18N = {
     secPattern:'QR 模組紋理 (14 款)', patLiquid:'真流體', patHalftone:'微網點', patRibbon:'水平絲帶', patPillars:'垂直音浪', patWeave:'斜向編織', patCircuit:'賽博電路', patSquircle:'超橢圓', patBubble:'氣泡圓點', patSparkle:'星芒花瓣', patHexagon:'蜂巢六角', patHeart:'浪漫愛心', patCross:'十字繡', patMosaic:'彩繪馬賽克', patClassic:'經典方格',
     secFinder:'定位眼 (7 款) 與無縫融合', eyeLeaf:'葉片', eyeCushion:'圓潤', eyeCircle:'圓環', eyeDots:'點陣眼', eyeStar:'星芒核', eyeHeart:'愛心核', eyeSquare:'經典',
     lblFinderBlend:'角落背景融合模式（消除生硬白框）', blendHalo:'柔霧光暈融合 (推薦)', blendPure:'純透相片 (零白框)', blendFitted:'圓弧貼合', blendClassic:'經典白底',
-    secColors:'色彩與畫框', btnSwapColors:'互換漸層色', lblColor1:'主色調', lblColor2:'漸層副色', lblEyeColor:'定位眼色', lblColorMode:'著色方式 (5 款)',
+    secColors:'色彩與畫框', btnSwapColors:'互換漸層色', btnFromPhoto:'取自相片', lblColor1:'主色調', lblColor2:'漸層副色', lblEyeColor:'定位眼色', lblColorMode:'著色方式 (5 款)',
+    btnMatchEye:'同主色', lblPalettes:'精選配色', lblSwatches:'快速選色', btnFixContrast:'自動加深', lblContrastOk:'對比充足', lblContrastLow:'對比偏低',
+    hintPhotoTint:'模組自動取自相片；定位眼使用獨立色', hintSolidUnused:'單色模式（修改副色會自動切換為線性漸層）',
+    palInk:'經典墨黑', palSage:'森系鼠尾草', palCobalt:'鈷藍海洋', palWarm:'日落暖陶', palBerry:'漿果酒紅', palMidnight:'午夜鎏金', palPlum:'暮色紫羅蘭', palTeal:'深邃松石',
     cmLinear:'斜向線性漸層', cmRadial:'中心放射漸層', cmAurora:'極光三色漸層', cmPhotoTint:'相片取色融合', cmSolid:'純淨單色',
+    cmSolidShort:'單色', cmLinearShort:'線性', cmRadialShort:'放射', cmAuroraShort:'極光', cmPhotoTintShort:'相片',
     lblFrame:'藝術外框 (5 款)', frGallery:'畫廊白框', frPolaroid:'拍立得相紙', frPill:'圓角膠囊', frMedallion:'圓形徽章 (Medallion)', frNone:'無外框（純 QR）',
     lblCaption:'底部標語', lblCaptionFont:'標語字體', proBlending:'智慧相片融合與對比', lblSmartLum:'智慧明暗融合', descSmartLum:'相片亮部免加白點、暗部柔化深點，提升通透感',
     lblSoftAlign:'柔化內部對齊點與時序線', descSoftAlign:'讓內部功能方塊與相片自然融為一體', lblDotScale:'點陣飽滿度 / 密度',
@@ -778,6 +935,7 @@ const I18N = {
     toastRandom:'已套用隨機風格（原相保持不變）', toastAutoFix:'已套用最佳掃描安全參數', toastReset:'已重置樣式設定',
     toastPalette:'已從相片提取協調配色', toastNoPhoto:'請先上傳相片或選擇範例', errOfflineNoPhoto:'請先上傳相片或選擇範例，再產生離線相片 QR Code', toastCopiedImg:'已複製圖片到剪貼簿',
     toastCopyImgFail:'瀏覽器不支援直接複製圖片，請使用下載 PNG', toastCopiedPayload:'已複製編碼字串', toastCopyPayloadFail:'無法複製，請檢查瀏覽器剪貼簿權限',
+    toastContrastFixed:'已調整為掃描安全高對比色彩', toastInvalidHex:'請輸入有效的 3 或 6 位 Hex 色碼',
     toastJsonExported:'已匯出風格設定檔 JSON', toastJsonImported:'已成功匯入風格設定', toastJsonInvalid:'JSON 檔案格式無效',
     toastPng:'已開始下載高畫質 PNG', toastSvg:'已開始下載向量 SVG', toastWebp:'已開始下載 WebP'
   },
@@ -802,8 +960,12 @@ const I18N = {
     secPattern:'QR Module Pattern (14 Styles)', patLiquid:'Liquid', patHalftone:'Halftone', patRibbon:'Ribbon', patPillars:'Pillars', patWeave:'Weave', patCircuit:'Circuit', patSquircle:'Squircle', patBubble:'Bubbles', patSparkle:'Sparkle', patHexagon:'Hexagon', patHeart:'Hearts', patCross:'Cross', patMosaic:'Mosaic', patClassic:'Classic',
     secFinder:'Finder Eyes (7) & Corner Blending', eyeLeaf:'Leaf', eyeCushion:'Cushion', eyeCircle:'Circle', eyeDots:'Dots', eyeStar:'Star Core', eyeHeart:'Heart Core', eyeSquare:'Square',
     lblFinderBlend:'Corner Blending (No Harsh White Box)', blendHalo:'Soft Halo (Recommended)', blendPure:'Pure Photo (Zero Cutout)', blendFitted:'Fitted Rounded', blendClassic:'Classic Clean',
-    secColors:'Colors & Frame', btnSwapColors:'Swap Colors', lblColor1:'Primary', lblColor2:'Secondary', lblEyeColor:'Accent Eye', lblColorMode:'Color Mode (5)',
+    secColors:'Colors & Frame', btnSwapColors:'Swap Colors', btnFromPhoto:'From Photo', lblColor1:'Primary', lblColor2:'Secondary', lblEyeColor:'Finder Eye', lblColorMode:'Color Mode (5)',
+    btnMatchEye:'Match', lblPalettes:'Quick Palettes', lblSwatches:'Quick Swatches', btnFixContrast:'Fix Contrast', lblContrastOk:'High contrast', lblContrastLow:'Low contrast',
+    hintPhotoTint:'Modules tint from photo; finder eyes use Eye Color', hintSolidUnused:'Solid mode — editing Secondary switches to Linear',
+    palInk:'Classic Ink', palSage:'Forest Sage', palCobalt:'Cobalt Ocean', palWarm:'Terracotta', palBerry:'Berry Wine', palMidnight:'Midnight Gold', palPlum:'Nordic Plum', palTeal:'Deep Teal',
     cmLinear:'Linear Gradient', cmRadial:'Radial Gradient', cmAurora:'Aurora 3-Color', cmPhotoTint:'Photo-Tinted', cmSolid:'Solid Color',
+    cmSolidShort:'Solid', cmLinearShort:'Linear', cmRadialShort:'Radial', cmAuroraShort:'Aurora', cmPhotoTintShort:'Photo',
     lblFrame:'Frame Style (5)', frGallery:'Gallery Border', frPolaroid:'Polaroid Card', frPill:'Pill Badge', frMedallion:'Circular Medallion', frNone:'None (Pure QR)',
     lblCaption:'Bottom Caption', lblCaptionFont:'Caption Font', proBlending:'Smart Photo Blending', lblSmartLum:'Smart Luminance', descSmartLum:'Skips redundant white dots on bright areas & softens dark dots.',
     lblSoftAlign:'Soften Alignment & Timing', descSoftAlign:'Blends internal functional blocks naturally.', lblDotScale:'Module Scale / Density',
@@ -821,6 +983,7 @@ const I18N = {
     toastRandom:'Applied random QR style (photo untouched)', toastAutoFix:'Applied scan-safe parameters', toastReset:'Reset style to defaults',
     toastPalette:'Extracted harmonious palette from photo', toastNoPhoto:'Please upload a photo or select a sample first', errOfflineNoPhoto:'Please upload or select a photo before generating an Offline Photo QR code', toastCopiedImg:'Copied QR image to clipboard',
     toastCopyImgFail:'Clipboard image copy unsupported — use Download PNG', toastCopiedPayload:'Copied encoded payload', toastCopyPayloadFail:'Copy failed — check browser clipboard permissions',
+    toastContrastFixed:'Adjusted colors for scan-safe contrast', toastInvalidHex:'Enter a valid 3- or 6-digit hex color',
     toastJsonExported:'Exported style JSON', toastJsonImported:'Imported style JSON', toastJsonInvalid:'Invalid JSON file',
     toastPng:'Downloading high-res PNG', toastSvg:'Downloading vector SVG', toastWebp:'Downloading WebP'
   },
@@ -845,8 +1008,12 @@ const I18N = {
     secPattern:'QR 模块纹理 (14 款)', patLiquid:'真流体', patHalftone:'微网点', patRibbon:'水平丝带', patPillars:'垂直音浪', patWeave:'斜向编织', patCircuit:'赛博电路', patSquircle:'超椭圆', patBubble:'气泡圆点', patSparkle:'星芒花瓣', patHexagon:'蜂巢六角', patHeart:'浪漫爱心', patCross:'十字绣', patMosaic:'彩绘马赛克', patClassic:'经典方格',
     secFinder:'定位眼 (7 款) 与无缝融合', eyeLeaf:'叶片', eyeCushion:'圆润', eyeCircle:'圆环', eyeDots:'点阵眼', eyeStar:'星芒核', eyeHeart:'爱心核', eyeSquare:'经典',
     lblFinderBlend:'角落背景融合模式（消除生硬白框）', blendHalo:'柔雾光晕融合 (推荐)', blendPure:'纯透相片 (零白框)', blendFitted:'圆弧贴合', blendClassic:'经典白底',
-    secColors:'色彩与画框', btnSwapColors:'互换渐变色', lblColor1:'主色调', lblColor2:'渐变副色', lblEyeColor:'定位眼色', lblColorMode:'着色方式 (5 款)',
+    secColors:'色彩与画框', btnSwapColors:'互换渐变色', btnFromPhoto:'取自相片', lblColor1:'主色调', lblColor2:'渐变副色', lblEyeColor:'定位眼色', lblColorMode:'着色方式 (5 款)',
+    btnMatchEye:'同主色', lblPalettes:'精选配色', lblSwatches:'快速选色', btnFixContrast:'自动加深', lblContrastOk:'对比充足', lblContrastLow:'对比偏低',
+    hintPhotoTint:'模块自动取自相片；定位眼使用独立色', hintSolidUnused:'单色模式（修改副色会自动切换为线性渐变）',
+    palInk:'经典墨黑', palSage:'森系鼠尾草', palCobalt:'钴蓝海洋', palWarm:'日落暖陶', palBerry:'浆果酒红', palMidnight:'午夜鎏金', palPlum:'暮色紫罗兰', palTeal:'深邃松石',
     cmLinear:'斜向线性渐变', cmRadial:'中心放射渐变', cmAurora:'极光三色渐变', cmPhotoTint:'相片取色融合', cmSolid:'纯净单色',
+    cmSolidShort:'单色', cmLinearShort:'线性', cmRadialShort:'放射', cmAuroraShort:'极光', cmPhotoTintShort:'相片',
     lblFrame:'艺术外框 (5 款)', frGallery:'画廊白框', frPolaroid:'拍立得相纸', frPill:'圆角胶囊', frMedallion:'圆形徽章 (Medallion)', frNone:'无外框（纯 QR）',
     lblCaption:'底部标语', lblCaptionFont:'标语字体', proBlending:'智能相片融合与对比', lblSmartLum:'智能明暗融合', descSmartLum:'相片亮部免加白点、暗部柔化深点，提升通透感',
     lblSoftAlign:'柔化内部对齐点与时序线', descSoftAlign:'让内部功能方块与相片自然融为一体', lblDotScale:'点阵饱满度 / 密度',
@@ -864,6 +1031,7 @@ const I18N = {
     toastRandom:'已应用随机风格（原图保持不变）', toastAutoFix:'已应用最佳扫描安全参数', toastReset:'已重置样式设置',
     toastPalette:'已从相片提取协调配色', toastNoPhoto:'请先上传相片或选择示例', errOfflineNoPhoto:'请先上传相片或选择示例，再生成离线相片二维码', toastCopiedImg:'已复制图片到剪贴板',
     toastCopyImgFail:'浏览器不支持直接复制图片，请使用下载 PNG', toastCopiedPayload:'已复制编码字符串', toastCopyPayloadFail:'无法复制，请检查浏览器剪贴板权限',
+    toastContrastFixed:'已调整为扫描安全高对比色彩', toastInvalidHex:'请输入有效的 3 或 6 位 Hex 色码',
     toastJsonExported:'已导出风格 JSON', toastJsonImported:'已成功导入风格设置', toastJsonInvalid:'JSON 文件格式无效',
     toastPng:'已开始下载高清 PNG', toastSvg:'已开始下载矢量 SVG', toastWebp:'已开始下载 WebP'
   },
@@ -888,8 +1056,12 @@ const I18N = {
     secPattern:'QR モジュールパターン (14 種)', patLiquid:'リキッド', patHalftone:'ハーフトーン', patRibbon:'リボン', patPillars:'ピラー', patWeave:'斜め織り', patCircuit:'回路基板', patSquircle:'スクワークル', patBubble:'バブル', patSparkle:'星芒', patHexagon:'ハニカム', patHeart:'ハート', patCross:'クロス', patMosaic:'モザイク', patClassic:'クラシック',
     secFinder:'ファインダー (7 種) と角の馴染ませ', eyeLeaf:'リーフ', eyeCushion:'クッション', eyeCircle:'サークル', eyeDots:'ドット', eyeStar:'星コア', eyeHeart:'ハートコア', eyeSquare:'スクエア',
     lblFinderBlend:'コーナー背景ブレンド（白枠を自然に消去）', blendHalo:'ソフトハロー融合（推奨）', blendPure:'ピュア写真（白枠なし）', blendFitted:'フィット角丸', blendClassic:'クラシック白枠',
-    secColors:'カラーとフレーム', btnSwapColors:'グラデ色入替', lblColor1:'メイン色', lblColor2:'サブ色', lblEyeColor:'角のアクセント', lblColorMode:'塗り方 (5 種)',
+    secColors:'カラーとフレーム', btnSwapColors:'グラデ色入替', btnFromPhoto:'写真から', lblColor1:'メイン色', lblColor2:'サブ色', lblEyeColor:'角のアクセント', lblColorMode:'塗り方 (5 種)',
+    btnMatchEye:'連動', lblPalettes:'配色プリセット', lblSwatches:'クイック色', btnFixContrast:'自動補正', lblContrastOk:'高コントラスト', lblContrastLow:'コントラスト低下',
+    hintPhotoTint:'モジュールは写真から自動着色し、角は独立色を使用します', hintSolidUnused:'単色モード（サブ色を変更すると線形へ切替）',
+    palInk:'クラシック黒', palSage:'セージ', palCobalt:'コバルト', palWarm:'テラコッタ', palBerry:'ベリー', palMidnight:'ミッドナイト', palPlum:'プラム', palTeal:'ディープティール',
     cmLinear:'線形グラデーション', cmRadial:'放射グラデーション', cmAurora:'オーロラ3色', cmPhotoTint:'写真カラー融合', cmSolid:'単色',
+    cmSolidShort:'単色', cmLinearShort:'線形', cmRadialShort:'放射', cmAuroraShort:'オーロラ', cmPhotoTintShort:'写真',
     lblFrame:'フレーム (5 種)', frGallery:'ギャラリー枠', frPolaroid:'ポラロイド', frPill:'ピルバッジ', frMedallion:'円形メダリオン', frNone:'枠なし',
     lblCaption:'下部キャプション', lblCaptionFont:'フォント', proBlending:'スマート輝度融合', lblSmartLum:'スマート輝度適応', descSmartLum:'明るい部分の白ドットを省き写真を美しく保ちます。',
     lblSoftAlign:'アライメント・タイミング線を柔らかく', descSoftAlign:'内部の固定パターンを自然に馴染ませます。', lblDotScale:'ドット密度 / サイズ',
@@ -907,6 +1079,7 @@ const I18N = {
     toastRandom:'ランダムスタイルを適用しました（写真はそのまま）', toastAutoFix:'読取安全パラメータを適用しました', toastReset:'スタイルをリセットしました',
     toastPalette:'写真から調和する配色を抽出しました', toastNoPhoto:'先に写真をアップロードしてください', errOfflineNoPhoto:'オフライン写真 QR コードを作成するには、先に写真を選択またはアップロードしてください', toastCopiedImg:'画像をクリップボードにコピーしました',
     toastCopyImgFail:'画像コピー非対応のため PNG ダウンロードをご利用ください', toastCopiedPayload:'エンコード文字列をコピーしました', toastCopyPayloadFail:'コピーできません。ブラウザのクリップボード権限を確認してください',
+    toastContrastFixed:'読み取りやすい高コントラスト色に調整しました', toastInvalidHex:'有効な3桁または6桁のHexカラーコードを入力してください',
     toastJsonExported:'スタイル JSON を書き出しました', toastJsonImported:'スタイル JSON を読み込みました', toastJsonInvalid:'無効な JSON ファイルです',
     toastPng:'高画質 PNG をダウンロード中', toastSvg:'ベクター SVG をダウンロード中', toastWebp:'WebP をダウンロード中'
   }
@@ -1053,6 +1226,7 @@ const QR = (() => {
     theme: getPref('artqr_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
     activeType: 'url', bgMode: 'photo', cleanCanvas: 'white', pattern: 'liquid', eyeStyle: 'leaf',
     activePreset: 'botanical', backdrop: 'light', scanSim: false, zoom1to1: false,
+    activeColorTarget: 'color1', activeBgTarget: 'cleanBg1', eyeSynced: true,
     sourceImage: null, workImage: null, logoImage: null, qr: null, payload: 'https://example.com', layout: null
   };
   if (!I18N[state.lang]) state.lang = 'zh-Hant';
@@ -1077,6 +1251,7 @@ const QR = (() => {
       });
       if (state.qr) updateDiagnostics();
       else if (state.activeType === 'offlinePhoto' && !state.sourceImage) render();
+      syncColorUI();
     } catch (e) { showToast('i18n error: ' + e.message); }
   }
 
@@ -1101,6 +1276,53 @@ const QR = (() => {
     let nr = r, ng = g, nb = b;
     for (let i = 0; i < 16; i++) { if (hexLum(rgbToHex(nr, ng, nb)) <= target) break; nr *= 0.82; ng *= 0.82; nb *= 0.82; }
     return rgbToHex(nr, ng, nb);
+  }
+  const COLOR_PALETTES = [
+    { id:'ink',      k:'palInk',      cm:'solid',  c1:'#111827', c2:'#374151', eye:'#111827' },
+    { id:'sage',     k:'palSage',     cm:'linear', c1:'#163b2b', c2:'#4f8f75', eye:'#163b2b' },
+    { id:'cobalt',   k:'palCobalt',   cm:'linear', c1:'#133a7c', c2:'#2563eb', eye:'#0f295c' },
+    { id:'warm',     k:'palWarm',     cm:'linear', c1:'#8e321e', c2:'#d97724', eye:'#6e2414' },
+    { id:'berry',    k:'palBerry',    cm:'linear', c1:'#7a1b47', c2:'#db2777', eye:'#5e1336' },
+    { id:'midnight', k:'palMidnight', cm:'aurora', c1:'#192338', c2:'#9e7728', eye:'#121b2d' },
+    { id:'plum',     k:'palPlum',     cm:'linear', c1:'#3b1f6e', c2:'#7c3aed', eye:'#2a1454' },
+    { id:'teal',     k:'palTeal',     cm:'radial', c1:'#0f4c5c', c2:'#0d9488', eye:'#0b3844' }
+  ];
+  const FG_SWATCHES = ['#111827','#163b2b','#0f766e','#133a7c','#1d4ed8','#3b1f6e','#7a1b47','#991b1b','#b45309','#2563eb','#0d9488','#db2777'];
+  const BG_SWATCHES = ['#ffffff','#f7f4ec','#eff5f1','#edf2fa','#fbf1ee','#f4effa','#e6eaee','#14181f'];
+  function normalizeHex(raw) {
+    const s = String(raw || '').trim().replace(/^#/, '');
+    if (/^[0-9a-f]{6}$/i.test(s)) return ('#' + s).toLowerCase();
+    if (/^[0-9a-f]{3}$/i.test(s)) return ('#' + s[0]+s[0]+s[1]+s[1]+s[2]+s[2]).toLowerCase();
+    return null;
+  }
+  function contrastRatio(h1, h2) {
+    const l1 = hexLum(h1), l2 = hexLum(h2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function getEffectiveBgHex() {
+    if (state.bgMode === 'photo' || state.cleanCanvas === 'white' || state.cleanCanvas === 'transparent') return '#ffffff';
+    if (state.cleanCanvas === 'paper') return '#f7f4ec';
+    if (state.cleanCanvas === 'gradient') return lerpColor($('cleanBg1').value, $('cleanBg2').value, 0.5);
+    return $('cleanBg1').value;
+  }
+  function adjustForBgContrast(hex, bgHex, minRatio = 4.6) {
+    if (contrastRatio(hex, bgHex) >= minRatio) return hex;
+    const bgL = hexLum(bgHex);
+    let [r, g, b] = hexToRgb(hex);
+    if (bgL >= 0.22) {
+      for (let i = 0; i < 24; i++) {
+        const cur = rgbToHex(r, g, b);
+        if (contrastRatio(cur, bgHex) >= minRatio) return cur;
+        r *= 0.82; g *= 0.82; b *= 0.82;
+      }
+      return '#111827';
+    }
+    for (let i = 0; i < 24; i++) {
+      const cur = rgbToHex(r, g, b);
+      if (contrastRatio(cur, bgHex) >= minRatio) return cur;
+      r = r + (255 - r) * 0.25; g = g + (255 - g) * 0.25; b = b + (255 - b) * 0.25;
+    }
+    return '#f8fafc';
   }
   function createWorkImg(img) {
     const max = 900, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
@@ -1178,6 +1400,7 @@ const QR = (() => {
     const c1 = makeDarkSafe(picked[0].r, picked[0].g, picked[0].b, 0.08);
     const c2 = picked[1] ? makeDarkSafe(picked[1].r, picked[1].g, picked[1].b, 0.14) : c1;
     $('colorMode').value = 'linear'; $('color1').value = c1; $('color2').value = c2; $('eyeColor').value = c1;
+    state.eyeSynced = true;
     document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
     render(); showToast(t('toastPalette'));
   }
@@ -1708,6 +1931,113 @@ const QR = (() => {
     else { badge.className = 'pill bad'; badge.textContent = `${t('healthBad')} · ${ratio.toFixed(1)}:1`; }
   }
 
+  function buildColorControls() {
+    const palRow = $('colorPaletteRow');
+    if (palRow && !palRow.children.length) {
+      palRow.innerHTML = COLOR_PALETTES.map(p =>
+        `<button class="pal-chip" type="button" data-pal="${p.id}"><span class="pal-dot" style="background:linear-gradient(135deg,${p.c1},${p.c2})"></span><span data-i18n="${p.k}">${p.k}</span></button>`
+      ).join('');
+    }
+    const fgBar = $('fgSwatchBar');
+    if (fgBar && !fgBar.children.length) {
+      fgBar.innerHTML = FG_SWATCHES.map(c =>
+        `<button class="sw-dot" type="button" data-sw="${c}" style="background:${c}" aria-label="${c}" title="${c}"></button>`
+      ).join('');
+    }
+    const bgBar = $('bgSwatchBar');
+    if (bgBar && !bgBar.children.length) {
+      bgBar.innerHTML = BG_SWATCHES.map(c =>
+        `<button class="sw-dot" type="button" data-bgsw="${c}" style="background:${c}" aria-label="${c}" title="${c}"></button>`
+      ).join('');
+    }
+  }
+
+  function applyFgColorChange(target) {
+    document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
+    state.activeColorTarget = target;
+    const cm = $('colorMode').value;
+    if (target === 'color1') {
+      if (cm === 'photoTint') $('colorMode').value = 'solid';
+      if (state.eyeSynced) $('eyeColor').value = $('color1').value;
+    } else if (target === 'color2') {
+      if (cm === 'solid' || cm === 'photoTint') $('colorMode').value = 'linear';
+    } else if (target === 'eyeColor') {
+      state.eyeSynced = false;
+    }
+  }
+
+  function syncColorUI() {
+    const c1 = $('color1').value.toLowerCase(), c2 = $('color2').value.toLowerCase(), eye = $('eyeColor').value.toLowerCase();
+    const bg1 = $('cleanBg1').value.toLowerCase(), bg2 = $('cleanBg2').value.toLowerCase(), cm = $('colorMode').value;
+    [['c1Hex', c1], ['c2Hex', c2], ['eyeHex', eye], ['bg1Hex', bg1], ['bg2Hex', bg2]].forEach(([id, val]) => {
+      const el = $(id);
+      if (el && document.activeElement !== el) { el.value = val; el.classList.remove('invalid'); }
+    });
+
+    document.querySelectorAll('#colorModePills .cm-pill').forEach(b => b.classList.toggle('active', b.dataset.cm === cm));
+    if ($('cmDotSolid')) $('cmDotSolid').style.background = c1;
+    if ($('cmDotLinear')) $('cmDotLinear').style.background = `linear-gradient(135deg,${c1},${c2})`;
+    if ($('cmDotRadial')) $('cmDotRadial').style.background = `radial-gradient(circle,${c1},${c2})`;
+    if ($('cmDotAurora')) $('cmDotAurora').style.background = `linear-gradient(135deg,${c1},${c2},${eye})`;
+
+    const bar = $('colorPreviewBar');
+    if (bar) {
+      bar.style.background = cm === 'solid' ? c1
+        : cm === 'radial' ? `radial-gradient(circle,${c1},${c2})`
+        : cm === 'aurora' ? `linear-gradient(135deg,${c1},${c2},${eye})`
+        : cm === 'photoTint' ? 'linear-gradient(90deg,#9e3f2c,#2e6f56,#153b66,#8f2d56)'
+        : `linear-gradient(135deg,${c1},${c2})`;
+    }
+    const bgHex = getEffectiveBgHex();
+    if ($('colorPreviewEye')) { $('colorPreviewEye').style.background = eye; $('colorPreviewEye').style.borderColor = bgHex; }
+    if ($('colorPreviewEye2')) { $('colorPreviewEye2').style.background = eye; $('colorPreviewEye2').style.borderColor = bgHex; }
+
+    const badge = $('colorContrastBadge'), fixBtn = $('fixContrastBtn');
+    if (badge && fixBtn) {
+      const checkedColors = cm === 'photoTint' ? [eye] : (cm === 'solid' ? [c1, eye] : [c1, c2, eye]);
+      const minR = Math.min(...checkedColors.map(col => contrastRatio(col, bgHex)));
+      badge.textContent = `${minR.toFixed(1)}:1`;
+      badge.className = 'color-contrast-pill' + (minR >= 4.5 ? '' : (minR >= 3.0 ? ' warn' : ' bad'));
+      fixBtn.classList.toggle('hidden', cm === 'photoTint' || minR >= 4.5);
+    }
+
+    if ($('syncEyeBtn')) {
+      $('syncEyeBtn').classList.toggle('active', state.eyeSynced);
+      $('syncEyeBtn').setAttribute('aria-pressed', state.eyeSynced ? 'true' : 'false');
+    }
+
+    document.querySelectorAll('#fgColorGrid .color-slot').forEach(slot => {
+      const tgt = slot.dataset.colortarget;
+      slot.classList.toggle('active', tgt === state.activeColorTarget);
+      slot.classList.toggle('is-muted', (cm === 'solid' && tgt === 'color2') || (cm === 'photoTint' && tgt !== 'eyeColor'));
+    });
+    document.querySelectorAll('#fgSwatchTargets .swatch-target-btn').forEach(b => b.classList.toggle('active', b.dataset.colortarget === state.activeColorTarget));
+
+    const activeVal = $(state.activeColorTarget)?.value.toLowerCase();
+    document.querySelectorAll('#fgSwatchBar .sw-dot').forEach(b => b.classList.toggle('active', b.dataset.sw === activeVal));
+
+    document.querySelectorAll('#colorPaletteRow .pal-chip').forEach(b => {
+      const p = COLOR_PALETTES.find(x => x.id === b.dataset.pal);
+      b.classList.toggle('active', !!p && p.cm === cm && p.c1 === c1 && p.c2 === c2 && p.eye === eye);
+    });
+
+    const hint = $('colorModeHint');
+    if (hint) {
+      if (cm === 'photoTint') { hint.textContent = t('hintPhotoTint'); hint.classList.remove('hidden'); }
+      else if (cm === 'solid') { hint.textContent = t('hintSolidUnused'); hint.classList.remove('hidden'); }
+      else { hint.classList.add('hidden'); }
+    }
+    if ($('colorFromPhotoBtn')) $('colorFromPhotoBtn').classList.toggle('hidden', state.bgMode !== 'photo' || !state.sourceImage);
+
+    if ($('bg1Slot')) $('bg1Slot').classList.toggle('active', state.activeBgTarget === 'cleanBg1');
+    if ($('cleanBg2Wrap')) $('cleanBg2Wrap').classList.toggle('active', state.activeBgTarget === 'cleanBg2');
+    if ($('bgTarget2Btn')) $('bgTarget2Btn').classList.toggle('hidden', state.cleanCanvas !== 'gradient');
+    if ($('swapBgBtn')) $('swapBgBtn').classList.toggle('hidden', state.cleanCanvas !== 'gradient');
+    document.querySelectorAll('#bgSwatchTargets .swatch-target-btn').forEach(b => b.classList.toggle('active', b.dataset.bgtarget === state.activeBgTarget));
+    const activeBgVal = $(state.activeBgTarget)?.value.toLowerCase();
+    document.querySelectorAll('#bgSwatchBar .sw-dot').forEach(b => b.classList.toggle('active', b.dataset.bgsw === activeBgVal));
+  }
+
   function render() {
     try {
       $('photoOpacityVal').textContent = $('photoOpacity').value + '%';
@@ -1718,11 +2048,7 @@ const QR = (() => {
       $('centerSizeVal').textContent = $('centerSize').value + '%';
       $('quietVal').textContent = $('quietZone').value;
       $('budgetVal').textContent = $('byteBudget').value + ' B';
-      $('c1Hex').textContent = $('color1').value;
-      $('c2Hex').textContent = $('color2').value;
-      $('eyeHex').textContent = $('eyeColor').value;
-      $('bg1Hex').textContent = $('cleanBg1').value;
-      $('bg2Hex').textContent = $('cleanBg2').value;
+      syncColorUI();
 
       const isPhoto = state.bgMode === 'photo' && !!state.sourceImage && state.activeType !== 'offlinePhoto';
       $('qrCanvas').classList.toggle('pannable', isPhoto);
@@ -1766,6 +2092,7 @@ const QR = (() => {
     state.eyeStyle = p.eye;
     document.querySelectorAll('#eyeGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.eye === p.eye));
     $('colorMode').value = p.cm; $('color1').value = p.c1; $('color2').value = p.c2; $('eyeColor').value = p.eyeC;
+    state.eyeSynced = p.eyeC.toLowerCase() === p.c1.toLowerCase();
     $('frameStyle').value = p.frame;
     render();
   }
@@ -1783,6 +2110,7 @@ const QR = (() => {
     document.querySelectorAll('#cleanCanvasGrid .canvas-sw-btn').forEach(b => b.classList.toggle('active', b.dataset.canvas === kind));
     $('cleanColorPickers').classList.toggle('hidden', !(kind === 'solid' || kind === 'gradient'));
     $('cleanBg2Wrap').classList.toggle('hidden', kind !== 'gradient');
+    if (kind !== 'gradient' && state.activeBgTarget === 'cleanBg2') state.activeBgTarget = 'cleanBg1';
     if (kind === 'transparent') setBackdrop('checker');
     render();
   }
@@ -1846,6 +2174,7 @@ const QR = (() => {
   on('backdropGroup', 'click', e => { const b = e.target.closest('button[data-backdrop]'); if (b) setBackdrop(b.dataset.backdrop); });
 
   on('extractPaletteBtn', 'click', extractPaletteFromPhoto);
+  on('colorFromPhotoBtn', 'click', extractPaletteFromPhoto);
   on('removePhotoBtn', 'click', () => {
     state.sourceImage = null; state.workImage = null;
     $('fileInput').value = '';
@@ -1854,7 +2183,121 @@ const QR = (() => {
     document.querySelectorAll('#sampleChips .sample-chip').forEach(b => b.classList.remove('active'));
     setBgMode('clean');
   });
-  on('swapColorsBtn', 'click', () => { const tmp = $('color1').value; $('color1').value = $('color2').value; $('color2').value = tmp; render(); });
+  on('swapColorsBtn', 'click', () => {
+    const tmp = $('color1').value; $('color1').value = $('color2').value; $('color2').value = tmp;
+    if ($('colorMode').value === 'solid' && $('color1').value !== $('color2').value) $('colorMode').value = 'linear';
+    if (state.eyeSynced) $('eyeColor').value = $('color1').value;
+    document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
+    render();
+  });
+
+  on('colorModePills', 'click', e => {
+    const b = e.target.closest('button[data-cm]'); if (!b) return;
+    $('colorMode').value = b.dataset.cm;
+    document.querySelectorAll('#presetGrid .preset-pill').forEach(x => x.classList.remove('active'));
+    render();
+  });
+  on('colorPaletteRow', 'click', e => {
+    const b = e.target.closest('button[data-pal]'); if (!b) return;
+    const p = COLOR_PALETTES.find(x => x.id === b.dataset.pal); if (!p) return;
+    $('colorMode').value = p.cm; $('color1').value = p.c1; $('color2').value = p.c2; $('eyeColor').value = p.eye;
+    state.eyeSynced = p.eye === p.c1;
+    document.querySelectorAll('#presetGrid .preset-pill').forEach(x => x.classList.remove('active'));
+    render();
+  });
+  on('syncEyeBtn', 'click', () => {
+    state.eyeSynced = !state.eyeSynced;
+    if (state.eyeSynced) $('eyeColor').value = $('color1').value;
+    render();
+  });
+  on('fgColorGrid', 'click', e => {
+    if (e.target.closest('#syncEyeBtn')) return;
+    const slot = e.target.closest('.color-slot[data-colortarget]'); if (!slot) return;
+    if (state.activeColorTarget !== slot.dataset.colortarget) {
+      state.activeColorTarget = slot.dataset.colortarget;
+      syncColorUI();
+    }
+  });
+  on('fgSwatchTargets', 'click', e => {
+    const b = e.target.closest('button[data-colortarget]'); if (!b) return;
+    state.activeColorTarget = b.dataset.colortarget;
+    syncColorUI();
+  });
+  on('fgSwatchBar', 'click', e => {
+    const b = e.target.closest('button[data-sw]'); if (!b) return;
+    $(state.activeColorTarget).value = b.dataset.sw;
+    applyFgColorChange(state.activeColorTarget);
+    render();
+  });
+  on('fixContrastBtn', 'click', () => {
+    const bgHex = getEffectiveBgHex();
+    $('color1').value = adjustForBgContrast($('color1').value, bgHex);
+    $('color2').value = adjustForBgContrast($('color2').value, bgHex);
+    $('eyeColor').value = state.eyeSynced ? $('color1').value : adjustForBgContrast($('eyeColor').value, bgHex);
+    document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
+    render(); showToast(t('toastContrastFixed'));
+  });
+  ['color1', 'color2', 'eyeColor'].forEach(id => {
+    const apply = () => { applyFgColorChange(id); render(); };
+    on(id, 'input', apply); on(id, 'change', apply);
+  });
+  ['cleanBg1', 'cleanBg2'].forEach(id => {
+    const apply = () => { state.activeBgTarget = id; render(); };
+    on(id, 'input', apply); on(id, 'change', apply);
+  });
+  on('bgSwatchTargets', 'click', e => {
+    const b = e.target.closest('button[data-bgtarget]'); if (!b) return;
+    state.activeBgTarget = b.dataset.bgtarget;
+    syncColorUI();
+  });
+  ['bg1Slot', 'cleanBg2Wrap'].forEach(id => on(id, 'click', () => {
+    const tgt = $(id)?.dataset.bgtarget;
+    if (tgt && state.activeBgTarget !== tgt) { state.activeBgTarget = tgt; syncColorUI(); }
+  }));
+  on('bgSwatchBar', 'click', e => {
+    const b = e.target.closest('button[data-bgsw]'); if (!b) return;
+    $(state.activeBgTarget).value = b.dataset.bgsw;
+    render();
+  });
+  on('swapBgBtn', 'click', () => {
+    const tmp = $('cleanBg1').value; $('cleanBg1').value = $('cleanBg2').value; $('cleanBg2').value = tmp;
+    render();
+  });
+  function bindHexInput(hexId, colorId, isFg) {
+    const el = $(hexId); if (!el) return;
+    el.addEventListener('focus', () => {
+      if (isFg) state.activeColorTarget = colorId;
+      else state.activeBgTarget = colorId;
+      syncColorUI();
+      el.select();
+    });
+    el.addEventListener('input', () => {
+      const norm = normalizeHex(el.value);
+      if (norm) {
+        el.classList.remove('invalid');
+        $(colorId).value = norm;
+        if (isFg) applyFgColorChange(colorId);
+        render();
+      } else {
+        el.classList.add('invalid');
+      }
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') el.blur(); });
+    el.addEventListener('blur', () => {
+      const norm = normalizeHex(el.value);
+      if (norm) { el.value = norm; el.classList.remove('invalid'); }
+      else {
+        if (el.value.trim()) showToast(t('toastInvalidHex'));
+        el.value = $(colorId).value.toLowerCase();
+        el.classList.remove('invalid');
+      }
+    });
+  }
+  bindHexInput('c1Hex', 'color1', true);
+  bindHexInput('c2Hex', 'color2', true);
+  bindHexInput('eyeHex', 'eyeColor', true);
+  bindHexInput('bg1Hex', 'cleanBg1', false);
+  bindHexInput('bg2Hex', 'cleanBg2', false);
 
   on('dropzone', 'click', () => $('fileInput').click());
   on('fileInput', 'change', e => { loadImageFile(e.target.files[0]); e.target.value = ''; });
@@ -1888,7 +2331,7 @@ const QR = (() => {
     showToast(t('toastRandom'));
   });
   function applyScanSafeStyle() {
-    state.pattern = 'classic'; state.eyeStyle = 'square'; state.activePreset = null;
+    state.pattern = 'classic'; state.eyeStyle = 'square'; state.activePreset = null; state.eyeSynced = true;
     document.querySelectorAll('#patternGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.pattern === state.pattern));
     document.querySelectorAll('#eyeGrid .visual-card').forEach(b => b.classList.toggle('active', b.dataset.eye === state.eyeStyle));
     document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
@@ -1924,6 +2367,7 @@ const QR = (() => {
           const map = { ec:'ecSelect', minVer:'minVerSelect' }; const id = map[k] || k;
           if (cfg[k] !== undefined && $(id)) $(id).value = cfg[k];
         });
+        state.eyeSynced = $('eyeColor').value.toLowerCase() === $('color1').value.toLowerCase();
         if (typeof cfg.smartFusion === 'boolean') $('smartFusion').checked = cfg.smartFusion;
         if (typeof cfg.softAlign === 'boolean') $('softAlign').checked = cfg.softAlign;
         document.querySelectorAll('#presetGrid .preset-pill').forEach(b => b.classList.remove('active'));
@@ -1973,7 +2417,7 @@ const QR = (() => {
 
   // Bind all live inputs
   document.querySelectorAll('input, textarea, select').forEach(el => {
-    if (!['fileInput','logoFileInput','importJsonInput','pngRes','langSelect'].includes(el.id)) {
+    if (!['fileInput','logoFileInput','importJsonInput','pngRes','langSelect','color1','color2','eyeColor','cleanBg1','cleanBg2','c1Hex','c2Hex','eyeHex','bg1Hex','bg2Hex'].includes(el.id)) {
       el.addEventListener('input', render); el.addEventListener('change', render);
     }
   });
@@ -2001,6 +2445,7 @@ const QR = (() => {
   });
 
   // Boot
+  buildColorControls();
   applyTheme(state.theme);
   applyI18n(state.lang);
   applyScanSafeStyle();

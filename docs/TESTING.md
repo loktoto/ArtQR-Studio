@@ -1,5 +1,17 @@
 # Testing and limitations
 
+## 2026-12-05 color studio UI/UX upgrade
+
+### Verified after changes
+Ran `node --test tests/qr-encoder.test.cjs` (16/16 pass) and `tests/browser-regression.py` in Chromium (16 assertion groups pass, zero uncaught page errors, zero external HTTP(S) requests).
+
+| Verification | Result |
+|---|---|
+| Editable hex inputs & Finder Eye `Match` sync | Typing `1d4ed8` updates `#color1` and synced `#eyeColor`; typing `#eyeHex` unlinks; clicking `#syncEyeBtn` snaps eyes back |
+| Smart mode switch & Color Palettes | Editing Secondary in Solid switches to Linear; clicking Cobalt palette updates colors without altering pattern/eyes |
+| Quick swatches & contrast fixer | Foreground & clean-background swatches apply immediately; low-contrast `#fef08a` surfaces `#fixContrastBtn` and restores scannable preview (verified by ZBar & OpenCV) |
+| Desktop (`1440×960`) & mobile (`390×844`) layout | Zero horizontal overflow (`scrollWidth === innerWidth`) across light/dark themes and clean-gradient controls |
+
 ## 2026-12-05 offline-photo & mobile UAT fixes
 
 ### Verified after changes
