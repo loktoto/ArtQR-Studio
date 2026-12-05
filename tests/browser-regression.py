@@ -184,6 +184,43 @@ with sync_playwright() as pw:
         print('PASS: logo re-pick works cleanly')
 
     page.locator('[data-tab=style]').click()
+    page.locator('#resetBtn').click()
+    assert page.locator('#syncEyeBtn').get_attribute('aria-pressed') == 'true'
+    page.locator('#c1Hex').fill('1d4ed8')
+    page.locator('#c1Hex').press('Enter')
+    assert page.locator('#color1').input_value() == '#1d4ed8'
+    assert page.locator('#eyeColor').input_value() == '#1d4ed8'
+    page.locator('#c2Hex').fill('0d9488')
+    page.locator('#c2Hex').press('Enter')
+    assert page.locator('#colorMode').input_value() == 'linear'
+    page.locator('#eyeHex').fill('#7a1b47')
+    page.locator('#eyeHex').press('Enter')
+    assert page.locator('#eyeColor').input_value() == '#7a1b47'
+    assert page.locator('#syncEyeBtn').get_attribute('aria-pressed') == 'false'
+    page.locator('#syncEyeBtn').click()
+    assert page.locator('#eyeColor').input_value() == '#1d4ed8'
+    page.locator('[data-pal=cobalt]').click()
+    assert page.locator('#color1').input_value() == '#133a7c'
+    assert page.locator('#color2').input_value() == '#2563eb'
+    assert 'active' in page.locator('[data-pattern=classic]').get_attribute('class')
+    page.locator('#fgSwatchTargets [data-colortarget=color1]').click()
+    page.locator('#fgSwatchBar [data-sw="#991b1b"]').click()
+    assert page.locator('#color1').input_value() == '#991b1b'
+    page.locator('#c1Hex').fill('#fef08a')
+    page.locator('#c1Hex').press('Enter')
+    assert page.locator('#fixContrastBtn').is_visible()
+    page.locator('#fixContrastBtn').click()
+    assert not page.locator('#fixContrastBtn').is_visible()
+    verify_preview()
+    page.locator('[data-bgmode=clean]').click()
+    page.locator('[data-canvas=gradient]').click()
+    page.locator('#bgSwatchBar [data-bgsw="#edf2fa"]').click()
+    assert page.locator('#cleanBg1').input_value() == '#edf2fa'
+    page.locator('#swapBgBtn').click()
+    assert page.locator('#cleanBg2').input_value() == '#edf2fa'
+    page.locator('#resetBtn').click()
+    print('PASS: color studio hex, eye sync, palettes, swatches, contrast fixer, clean bg')
+
     page.locator('[data-pattern=classic]').click()
     page.locator('[data-tab=pro]').click()
     page.locator('summary[data-i18n=proPortability]').click()
