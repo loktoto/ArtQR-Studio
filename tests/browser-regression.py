@@ -3,6 +3,7 @@ import base64
 import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import cairosvg
@@ -28,7 +29,9 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(**options)
     page = browser.new_page(viewport={'width': 1440, 'height': 960}, locale='en-US', accept_downloads=True)
     errors = []
+    external_requests = []
     page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('request', lambda req: external_requests.append(req.url) if req.url.startswith(('http://', 'https://')) else None)
     # Opaque origin intentionally exercises storage-denied boot without a stub.
     page.set_content(html)
     page.set_default_timeout(10000)
@@ -111,12 +114,76 @@ with sync_playwright() as pw:
 
     image = np.full((64, 96, 3), (190, 220, 210), dtype=np.uint8)
     data = cv2.imencode('.png', image)[1].tobytes()
-    page.locator('#fileInput').set_input_files({'name': 'synthetic.png', 'mimeType': 'image/png', 'buffer': data})
-    page.wait_for_function("document.querySelector('#fileNameLabel').textContent === 'synthetic.png'")
-    page.locator('#removePhotoBtn').click()
-    assert 'active' in page.locator('[data-bgmode=clean]').get_attribute('class')
-    print('PASS: image upload and removal')
+    with tempfile.TemporaryDirectory() as tmpdir:
+        photo_path = Path(tmpdir) / 'artqr-test-photo.png'
+        photo_path.write_bytes(data)
+        page.locator('[data-bgmode=photo]').click()
+        with page.expect_file_chooser() as fc:
+            page.locator('#dropzone').click()
+        fc.value.set_files(str(photo_path))
+        page.wait_for_function("document.querySelector('#fileNameLabel').textContent === 'artqr-test-photo.png'")
+        assert page.locator('#fileInput').evaluate('el => el.value') == ''
+        page.evaluate("document.querySelector('#fileNameLabel').textContent = 'pending'")
+        with page.expect_file_chooser() as fc:
+            page.locator('#dropzone').click()
+        fc.value.set_files(str(photo_path))
+        page.wait_for_function("document.querySelector('#fileNameLabel').textContent === 'artqr-test-photo.png'")
+        assert page.locator('#fileInput').evaluate('el => el.value') == ''
+        print('PASS: same photo re-pick reloads')
 
+        page.locator('#removePhotoBtn').click()
+        assert 'active' in page.locator('[data-bgmode=clean]').get_attribute('class')
+        page.locator('[data-tab=content]').click()
+        page.locator('[data-type=offlinePhoto]').click()
+        assert page.locator('#errorBanner').is_visible()
+        assert page.locator('#statVer').inner_text() == '—'
+        assert page.locator('#decodedThumb').get_attribute('src') is None
+        assert not page.locator('#decodedThumb').is_visible()
+        assert page.locator('img[src^="http"]').count() == 0
+        assert not external_requests, external_requests
+        seen_msgs = set()
+        for lang in ('en', 'zh-Hant', 'zh-Hans', 'ja'):
+            page.locator('#langSelect').select_option(lang)
+            msg = page.locator('#errorBanner').inner_text().strip()
+            assert msg and msg not in seen_msgs, (lang, msg)
+            seen_msgs.add(msg)
+        page.locator('#langSelect').select_option('en')
+        page.locator('[data-tab=style]').click()
+        page.locator('[data-bgmode=photo]').click()
+        with page.expect_file_chooser() as fc:
+            page.locator('#dropzone').click()
+        fc.value.set_files(str(photo_path))
+        page.wait_for_function("document.querySelector('#fileNameLabel').textContent === 'artqr-test-photo.png'")
+        page.locator('[data-tab=content]').click()
+        assert not page.locator('#errorBanner').is_visible()
+        assert page.locator('#decodedThumb').is_visible()
+        assert page.locator('#decodedThumb').get_attribute('src').startswith('data:image/')
+        assert page.locator('#payloadPreviewText').inner_text().startswith('data:image/')
+        page.locator('[data-tab=style]').click()
+        page.locator('#removePhotoBtn').click()
+        assert page.locator('#decodedThumb').get_attribute('src') is None
+        page.locator('[data-tab=content]').click()
+        assert page.locator('#errorBanner').is_visible()
+        page.locator('[data-type=url]').click()
+        assert not external_requests, external_requests
+        print('PASS: offlinePhoto missing-photo validation and zero external requests')
+
+        page.locator('[data-tab=pro]').click()
+        page.locator('#centerMode').select_option('logo')
+        with page.expect_file_chooser() as fc:
+            page.locator('#uploadLogoBtn').click()
+        fc.value.set_files(str(photo_path))
+        page.wait_for_function("document.querySelector('#logoFileName').textContent === 'artqr-test-photo.png'")
+        assert page.locator('#logoFileInput').evaluate('el => el.value') == ''
+        page.evaluate("document.querySelector('#logoFileName').textContent = 'pending'")
+        with page.expect_file_chooser() as fc:
+            page.locator('#uploadLogoBtn').click()
+        fc.value.set_files(str(photo_path))
+        page.wait_for_function("document.querySelector('#logoFileName').textContent === 'artqr-test-photo.png'")
+        page.locator('#centerMode').select_option('none')
+        print('PASS: logo re-pick works cleanly')
+
+    page.locator('[data-tab=style]').click()
     page.locator('[data-pattern=classic]').click()
     page.locator('[data-tab=pro]').click()
     page.locator('summary[data-i18n=proPortability]').click()
@@ -133,6 +200,17 @@ with sync_playwright() as pw:
     assert page.locator('html').get_attribute('data-theme') != old_theme
     page.set_viewport_size({'width': 390, 'height': 844})
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+    page.locator('#zoomToggleBtn').click()
+    assert 'zoom-1to1' in (page.locator('#qrCanvas').get_attribute('class') or '')
+    assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+    for btn_id in ('zoomToggleBtn', 'downloadPngBtn', 'downloadSvgBtn', 'downloadWebpBtn', 'copyImgBtn'):
+        box = page.locator('#' + btn_id).bounding_box()
+        assert box is not None and box['x'] >= 0 and box['x'] + box['width'] <= 390, (btn_id, box)
+    page.locator('#zoomToggleBtn').click()
+    assert 'zoom-1to1' not in (page.locator('#qrCanvas').get_attribute('class') or '')
+    png_data = download('downloadPngBtn')
+    assert png_data.startswith(b'\x89PNG\r\n\x1a\n')
+    assert not external_requests, external_requests
     assert not errors, errors
-    print('PASS: theme, 390px mobile layout, zero uncaught page errors')
+    print('PASS: theme, 390px mobile layout + 1:1 zoom toggle + export, zero external requests/errors')
     browser.close()

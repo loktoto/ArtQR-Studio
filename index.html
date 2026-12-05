@@ -92,12 +92,13 @@
     display: grid; grid-template-columns: 452px minmax(0, 1fr); gap: 22px; align-items: start;
   }
   @media (max-width: 1024px) {
-    main.workspace { grid-template-columns: 1fr; padding: 12px; gap: 14px; }
+    main.workspace { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 14px; }
     aside.stage-col { order: -1; position: static !important; }
   }
 
   /* Left Panel */
   section.studio-panel {
+    min-width: 0;
     background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--r-lg); box-shadow: var(--sh-sm); overflow: hidden;
   }
@@ -244,8 +245,8 @@
   .acc-body { padding: 12px; }
 
   /* Right Stage */
-  aside.stage-col { position: sticky; top: calc(var(--nav-h) + 18px); }
-  .stage-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 15px; box-shadow: var(--sh-sm); }
+  aside.stage-col { position: sticky; top: calc(var(--nav-h) + 18px); min-width: 0; }
+  .stage-card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 15px; box-shadow: var(--sh-sm); }
   .stage-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .stage-group { display: inline-flex; align-items: center; gap: 3px; background: var(--subtle); padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
   .stage-btn {
@@ -256,7 +257,7 @@
 
   .viewport {
     border-radius: var(--r-md); border: 1px solid var(--border); min-height: 430px; padding: 22px;
-    display: grid; place-items: center; position: relative; overflow: auto;
+    display: grid; position: relative; overflow: auto; min-width: 0; max-width: 100%;
   }
   .viewport.bg-light { background: #F4F3EE; }
   .viewport.bg-gray { background: #D6D8DC; }
@@ -266,7 +267,7 @@
     background-image: linear-gradient(45deg,#D5D5CE 25%,transparent 25%),linear-gradient(-45deg,#D5D5CE 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#D5D5CE 75%),linear-gradient(-45deg,transparent 75%,#D5D5CE 75%);
     background-size: 20px 20px; background-position: 0 0,0 10px,10px -10px,-10px 0;
   }
-  #qrCanvas { max-width: 100%; max-height: 490px; width: auto; height: auto; border-radius: 8px; box-shadow: var(--sh-lg); touch-action: none; }
+  #qrCanvas { margin: auto; max-width: 100%; max-height: 490px; width: auto; height: auto; border-radius: 8px; box-shadow: var(--sh-lg); touch-action: none; }
   #qrCanvas.zoom-1to1 { max-width: none; max-height: none; }
   #qrCanvas.scan-sim { filter: grayscale(100%) contrast(82%) brightness(104%); }
   #qrCanvas.pannable { cursor: grab; }
@@ -443,7 +444,7 @@
           <div class="type-panel hidden" id="panel-offlinePhoto">
             <div class="field"><label><span data-i18n="lblBudget">相片位元組預算 (v40 上限 2,953 B)</span> <span class="val" id="budgetVal">2400 B</span></label><input type="range" id="byteBudget" min="900" max="2850" step="50" value="2400" /></div>
             <p style="font-size:11.5px;color:var(--muted);margin:4px 0;" data-i18n="descOfflinePhoto">將目前相片壓縮為 data:image/webp;base64 直接寫入 QR Code，無需任何雲端伺服器。</p>
-            <div class="decoded-box"><img id="decodedThumb" alt="Decoded" /><div style="font-size:11.5px;"><strong data-i18n="lblDecodedTitle">即時解碼預覽</strong><div id="decodedMeta" style="color:var(--muted);margin-top:2px;">—</div></div></div>
+            <div class="decoded-box"><img id="decodedThumb" class="hidden" alt="Decoded" /><div style="font-size:11.5px;"><strong data-i18n="lblDecodedTitle">即時解碼預覽</strong><div id="decodedMeta" style="color:var(--muted);margin-top:2px;">—</div></div></div>
           </div>
         </div>
 
@@ -775,7 +776,7 @@ const I18N = {
     kbPaste:'直接貼上剪貼簿相片', kbExport:'快速匯出高畫質 PNG', kbEsc:'關閉彈窗',
     healthOk:'對比優良（估算）', healthWarn:'對比一般（估算）', healthBad:'對比偏低',
     toastRandom:'已套用隨機風格（原相保持不變）', toastAutoFix:'已套用最佳掃描安全參數', toastReset:'已重置樣式設定',
-    toastPalette:'已從相片提取協調配色', toastNoPhoto:'請先上傳相片或選擇範例', toastCopiedImg:'已複製圖片到剪貼簿',
+    toastPalette:'已從相片提取協調配色', toastNoPhoto:'請先上傳相片或選擇範例', errOfflineNoPhoto:'請先上傳相片或選擇範例，再產生離線相片 QR Code', toastCopiedImg:'已複製圖片到剪貼簿',
     toastCopyImgFail:'瀏覽器不支援直接複製圖片，請使用下載 PNG', toastCopiedPayload:'已複製編碼字串', toastCopyPayloadFail:'無法複製，請檢查瀏覽器剪貼簿權限',
     toastJsonExported:'已匯出風格設定檔 JSON', toastJsonImported:'已成功匯入風格設定', toastJsonInvalid:'JSON 檔案格式無效',
     toastPng:'已開始下載高畫質 PNG', toastSvg:'已開始下載向量 SVG', toastWebp:'已開始下載 WebP'
@@ -818,7 +819,7 @@ const I18N = {
     kbPaste:'Paste image from clipboard', kbExport:'Quick export high-res PNG', kbEsc:'Close modal',
     healthOk:'High contrast (estimate)', healthWarn:'Moderate contrast (estimate)', healthBad:'Risk',
     toastRandom:'Applied random QR style (photo untouched)', toastAutoFix:'Applied scan-safe parameters', toastReset:'Reset style to defaults',
-    toastPalette:'Extracted harmonious palette from photo', toastNoPhoto:'Please upload a photo or select a sample first', toastCopiedImg:'Copied QR image to clipboard',
+    toastPalette:'Extracted harmonious palette from photo', toastNoPhoto:'Please upload a photo or select a sample first', errOfflineNoPhoto:'Please upload or select a photo before generating an Offline Photo QR code', toastCopiedImg:'Copied QR image to clipboard',
     toastCopyImgFail:'Clipboard image copy unsupported — use Download PNG', toastCopiedPayload:'Copied encoded payload', toastCopyPayloadFail:'Copy failed — check browser clipboard permissions',
     toastJsonExported:'Exported style JSON', toastJsonImported:'Imported style JSON', toastJsonInvalid:'Invalid JSON file',
     toastPng:'Downloading high-res PNG', toastSvg:'Downloading vector SVG', toastWebp:'Downloading WebP'
@@ -861,7 +862,7 @@ const I18N = {
     kbPaste:'直接粘贴剪贴板相片', kbExport:'快速导出高清 PNG', kbEsc:'关闭弹窗',
     healthOk:'对比优良（估算）', healthWarn:'对比一般（估算）', healthBad:'对比偏低',
     toastRandom:'已应用随机风格（原图保持不变）', toastAutoFix:'已应用最佳扫描安全参数', toastReset:'已重置样式设置',
-    toastPalette:'已从相片提取协调配色', toastNoPhoto:'请先上传相片或选择示例', toastCopiedImg:'已复制图片到剪贴板',
+    toastPalette:'已从相片提取协调配色', toastNoPhoto:'请先上传相片或选择示例', errOfflineNoPhoto:'请先上传相片或选择示例，再生成离线相片二维码', toastCopiedImg:'已复制图片到剪贴板',
     toastCopyImgFail:'浏览器不支持直接复制图片，请使用下载 PNG', toastCopiedPayload:'已复制编码字符串', toastCopyPayloadFail:'无法复制，请检查浏览器剪贴板权限',
     toastJsonExported:'已导出风格 JSON', toastJsonImported:'已成功导入风格设置', toastJsonInvalid:'JSON 文件格式无效',
     toastPng:'已开始下载高清 PNG', toastSvg:'已开始下载矢量 SVG', toastWebp:'已开始下载 WebP'
@@ -904,7 +905,7 @@ const I18N = {
     kbPaste:'クリップボードから写真を貼り付け', kbExport:'高画質 PNG を即時書き出し', kbEsc:'モーダルを閉じる',
     healthOk:'高コントラスト（推定）', healthWarn:'中コントラスト（推定）', healthBad:'コントラスト低下',
     toastRandom:'ランダムスタイルを適用しました（写真はそのまま）', toastAutoFix:'読取安全パラメータを適用しました', toastReset:'スタイルをリセットしました',
-    toastPalette:'写真から調和する配色を抽出しました', toastNoPhoto:'先に写真をアップロードしてください', toastCopiedImg:'画像をクリップボードにコピーしました',
+    toastPalette:'写真から調和する配色を抽出しました', toastNoPhoto:'先に写真をアップロードしてください', errOfflineNoPhoto:'オフライン写真 QR コードを作成するには、先に写真を選択またはアップロードしてください', toastCopiedImg:'画像をクリップボードにコピーしました',
     toastCopyImgFail:'画像コピー非対応のため PNG ダウンロードをご利用ください', toastCopiedPayload:'エンコード文字列をコピーしました', toastCopyPayloadFail:'コピーできません。ブラウザのクリップボード権限を確認してください',
     toastJsonExported:'スタイル JSON を書き出しました', toastJsonImported:'スタイル JSON を読み込みました', toastJsonInvalid:'無効な JSON ファイルです',
     toastPng:'高画質 PNG をダウンロード中', toastSvg:'ベクター SVG をダウンロード中', toastWebp:'WebP をダウンロード中'
@@ -1075,6 +1076,7 @@ const QR = (() => {
         if (I18N[state.lang][k]) el.textContent = I18N[state.lang][k];
       });
       if (state.qr) updateDiagnostics();
+      else if (state.activeType === 'offlinePhoto' && !state.sourceImage) render();
     } catch (e) { showToast('i18n error: ' + e.message); }
   }
 
@@ -1181,7 +1183,7 @@ const QR = (() => {
   }
 
   function compressPhotoToBudget(maxBytes) {
-    if (!state.sourceImage) return { uri: 'https://example.com', w: 0, h: 0, mime: 'text', len: 19 };
+    if (!state.sourceImage) return null;
     const tc = document.createElement('canvas'); tc.width = 4; tc.height = 4;
     const mime = tc.toDataURL('image/webp', 0.5).startsWith('data:image/webp') ? 'image/webp' : 'image/jpeg';
     const iw = state.sourceImage.naturalWidth || state.sourceImage.width, ih = state.sourceImage.naturalHeight || state.sourceImage.height, asp = iw / ih;
@@ -1215,6 +1217,13 @@ const QR = (() => {
       case 'text': return $('plainText').value.trim() || 'ArtQR Studio';
       case 'offlinePhoto': {
         const comp = compressPhotoToBudget(parseInt($('byteBudget').value, 10));
+        if (!comp) {
+          $('decodedThumb').removeAttribute('src');
+          $('decodedThumb').classList.add('hidden');
+          $('decodedMeta').textContent = t('errOfflineNoPhoto');
+          throw new Error(t('errOfflineNoPhoto'));
+        }
+        $('decodedThumb').classList.remove('hidden');
         $('decodedThumb').src = comp.uri;
         $('decodedMeta').textContent = `${comp.w}×${comp.h} px · ${comp.mime.replace('image/','').toUpperCase()} · ${comp.len.toLocaleString()} B`;
         return comp.uri;
@@ -1728,6 +1737,7 @@ const QR = (() => {
       $('payloadPreviewText').textContent = state.payload.length > 160 ? state.payload.slice(0,160)+'…' : state.payload;
     } catch (e) {
       state.qr = null;
+      state.payload = '';
       const cv = $('qrCanvas'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
       for (const id of ['statVer','statMatrix','statBytes','statMask','statHealth','payloadBytesMini','payloadPreviewText']) $(id).textContent = '—';
       $('errorBanner').textContent = e.message;
@@ -1838,14 +1848,16 @@ const QR = (() => {
   on('extractPaletteBtn', 'click', extractPaletteFromPhoto);
   on('removePhotoBtn', 'click', () => {
     state.sourceImage = null; state.workImage = null;
+    $('fileInput').value = '';
     $('uploadThumb').removeAttribute('src'); $('fileNameLabel').textContent = t('uploadPrompt'); $('fileMetaLabel').textContent = '—';
+    $('decodedThumb').removeAttribute('src'); $('decodedThumb').classList.add('hidden'); $('decodedMeta').textContent = '—';
     document.querySelectorAll('#sampleChips .sample-chip').forEach(b => b.classList.remove('active'));
     setBgMode('clean');
   });
   on('swapColorsBtn', 'click', () => { const tmp = $('color1').value; $('color1').value = $('color2').value; $('color2').value = tmp; render(); });
 
   on('dropzone', 'click', () => $('fileInput').click());
-  on('fileInput', 'change', e => loadImageFile(e.target.files[0]));
+  on('fileInput', 'change', e => { loadImageFile(e.target.files[0]); e.target.value = ''; });
   on('dropzone', 'dragover', e => { e.preventDefault(); $('dropzone').classList.add('dragover'); });
   on('dropzone', 'dragleave', () => $('dropzone').classList.remove('dragover'));
   on('dropzone', 'drop', e => { e.preventDefault(); $('dropzone').classList.remove('dragover'); loadImageFile(e.dataTransfer.files[0]); });
@@ -1860,10 +1872,11 @@ const QR = (() => {
   on('uploadLogoBtn', 'click', () => $('logoFileInput').click());
   on('clearLogoBtn', 'click', () => { state.logoImage = null; $('logoFileName').textContent = '—'; $('logoFileInput').value = ''; render(); });
   on('logoFileInput', 'change', e => {
-    const f = e.target.files[0]; if (!f) return;
+    const f = e.target.files[0]; if (!f) { e.target.value = ''; return; }
     const reader = new FileReader();
     reader.onload = ev => { const img = new Image(); img.onload = () => { state.logoImage = img; $('logoFileName').textContent = f.name; render(); }; img.src = ev.target.result; };
     reader.readAsDataURL(f);
+    e.target.value = '';
   });
 
   on('scanSimBtn', 'click', () => { state.scanSim = !state.scanSim; $('scanSimBtn').classList.toggle('active', state.scanSim); $('qrCanvas').classList.toggle('scan-sim', state.scanSim); });

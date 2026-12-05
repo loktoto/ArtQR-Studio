@@ -1,5 +1,19 @@
 # Testing and limitations
 
+## 2026-12-05 offline-photo & mobile UAT fixes
+
+### Verified after changes
+Ran `node --test tests/qr-encoder.test.cjs` (16/16 pass) and `tests/browser-regression.py` in Chromium (15 assertion groups pass, zero uncaught page errors, zero external HTTP(S) requests).
+
+| Verification | Result |
+|---|---|
+| Offline Photo without a photo (`Remove → Offline Photo`) | Clears `#decodedThumb` and canvas, displays localized error across all 4 locales (`en`, `zh-Hant`, `zh-Hans`, `ja`), makes zero HTTP(S) requests |
+| Offline Photo after uploading local PNG | Generates `data:image/...` URI in preview and payload with zero HTTP(S) requests |
+| Same-file re-pick (`#fileInput` and `#logoFileInput`) via Playwright file chooser | Input `value` resets to `""`; consecutive picks of the identical file path fire `change` and reload cleanly |
+| 390×844 mobile `1:1` zoom toggle | `documentElement.scrollWidth === innerWidth` (390px); `1:1` toggle, PNG/SVG/WebP download, and copy buttons stay within viewport bounds; toggles back off and exports valid PNG |
+
+Note: Mobile viewport checks ran in Chromium desktop emulation (`390×844`). Real iOS Safari picker-sheet animation behavior still requires physical-device verification, and live Vercel / Cloudflare Workers endpoints still need explicit snapshot redeployment.
+
 ## 2026-12-02 release hardening (index.html blob 8721dccd00113c244e3080a81b954cbde63bc2ac)
 
 ### Reproduced before changes
