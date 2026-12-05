@@ -2,9 +2,9 @@
 
 # ArtQR Studio · 光影碼
 
-**Turn a QR code into a piece of art.**
+**Make a QR code that looks like it belongs in your design.**
 
-A privacy-first, browser-based artistic QR code studio. No account, no uploads, no external runtime dependencies.
+Create artistic QR codes for posters, menus, invitations and packaging. Everything runs in your browser: no account, no server-side photo upload and no build step.
 
 [![Open studio](https://img.shields.io/badge/OPEN-STUDIO-2E6F56?style=for-the-badge)](https://artqr-studio.vercel.app/)
 [![Cloudflare mirror](https://img.shields.io/badge/CLOUDFLARE-MIRROR-F38020?style=for-the-badge)](https://artqr-studio.bballinbrowser-loktoto.workers.dev/)
@@ -14,13 +14,23 @@ A privacy-first, browser-based artistic QR code studio. No account, no uploads, 
 
 </div>
 
-## What can you create?
+## Design → scan → export
+
+| ① Pick a payload | ② Make it yours | ③ Verify the export |
+| --- | --- | --- |
+| Start with a URL, Wi-Fi login, contact card or plain text. | Try a preset, change the pattern and colors, or blend in a local photo. | Export SVG for print or PNG/WebP for digital use, then scan the exported file with a real camera. |
+
+[Open the studio](https://artqr-studio.vercel.app/) · [Get the single-file offline editor](index.html)
+
+## Pick a design mode
 
 | Mode | Best for |
 | --- | --- |
 | **Photo Fusion QR** | Blend a photograph into the QR artwork for posters, invitations and packaging. |
 | **Clean Artistic QR** | Create standalone stylized QR codes with solid, gradient or transparent backgrounds. |
 | **Offline Photo payload** | Compress a small image into the QR data itself; requires compatible readers and has severe capacity limits. |
+
+### Editor capabilities
 
 | Feature | Details |
 | --- | --- |
