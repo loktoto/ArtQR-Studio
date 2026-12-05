@@ -1,0 +1,35 @@
+name: Browser regression
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'tests/**'
+      - '.github/workflows/browser-tests.yml'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'tests/**'
+      - '.github/workflows/browser-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-regression-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install isolated test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libzbar0 libcairo2
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r tests/requirements.txt
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Run independent browser and decoder regression
+        run: .venv/bin/python tests/browser-regression.py
