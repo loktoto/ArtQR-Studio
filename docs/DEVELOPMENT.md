@@ -40,4 +40,4 @@ python tests/browser-regression.py
 
 For a preinstalled Chromium, set `CHROMIUM_PATH` to its executable. To run the suite in Firefox, install it with `python -m playwright install firefox` and run `PLAYWRIGHT_BROWSER=firefox python tests/browser-regression.py`.
 
-The suite prints the browser version and SHA-256 of the HTML it tested. It exercises restricted storage and saves and checks real PNG, SVG, WebP and JSON downloads at desktop and mobile viewport sizes. ZBar and OpenCV independently decode the QR images. Hosted access and physical device scanning require separate checks. Only the test environment needs these dependencies.
+The suite prints the browser version and SHA-256 of the HTML it tested. It exercises restricted storage and saves and checks real PNG, SVG and JSON downloads at desktop and mobile viewport sizes. It also checks WebP downloads on browsers with a WebP canvas encoder and verifies that other browsers direct users to PNG or SVG. ZBar and OpenCV independently decode the QR images. Hosted access and physical device scanning require separate checks. Only the test environment needs these dependencies.

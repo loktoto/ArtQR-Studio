@@ -938,7 +938,8 @@ const I18N = {
     toastContrastFixed:'已調整為掃描安全高對比色彩', toastInvalidHex:'請輸入有效的 3 或 6 位 Hex 色碼',
     toastJsonExported:'已匯出風格設定檔 JSON', toastJsonImported:'已成功匯入風格設定', toastJsonInvalid:'JSON 檔案格式無效',
     toastPng:'已開始下載高畫質 PNG', toastSvg:'已開始下載向量 SVG', toastWebp:'已開始下載 WebP',
-    toastImageExportFail:'無法建立圖片，請試用較低解析度或其他格式。'
+    toastImageExportFail:'無法建立圖片，請試用較低解析度或其他格式。',
+    toastWebpUnsupported:'此瀏覽器無法匯出 WebP，請下載 PNG 或 SVG。'
   },
   'en': {
     docTitle:'ArtQR Studio — Artistic Photo & Clean QR Code Generator', appTitle:'ArtQR Studio', privacyBadge:'100% Local & Private',
@@ -987,7 +988,8 @@ const I18N = {
     toastContrastFixed:'Adjusted colors for scan-safe contrast', toastInvalidHex:'Enter a valid 3- or 6-digit hex color',
     toastJsonExported:'Exported style JSON', toastJsonImported:'Imported style JSON', toastJsonInvalid:'Invalid JSON file',
     toastPng:'Downloading high-res PNG', toastSvg:'Downloading vector SVG', toastWebp:'Downloading WebP',
-    toastImageExportFail:'Could not create the image. Try a lower resolution or another format.'
+    toastImageExportFail:'Could not create the image. Try a lower resolution or another format.',
+    toastWebpUnsupported:'WebP export is unavailable in this browser. Download PNG or SVG.'
   },
   'zh-Hans': {
     docTitle:'光影码 ArtQR Studio — 艺术相片与纯净 QR Code 创作工坊', appTitle:'光影码 ArtQR Studio', privacyBadge:'100% 本地离线 · 隐私优先',
@@ -1036,7 +1038,8 @@ const I18N = {
     toastContrastFixed:'已调整为扫描安全高对比色彩', toastInvalidHex:'请输入有效的 3 或 6 位 Hex 色码',
     toastJsonExported:'已导出风格 JSON', toastJsonImported:'已成功导入风格设置', toastJsonInvalid:'JSON 文件格式无效',
     toastPng:'已开始下载高清 PNG', toastSvg:'已开始下载矢量 SVG', toastWebp:'已开始下载 WebP',
-    toastImageExportFail:'无法创建图片，请尝试较低分辨率或其他格式。'
+    toastImageExportFail:'无法创建图片，请尝试较低分辨率或其他格式。',
+    toastWebpUnsupported:'此浏览器无法导出 WebP，请下载 PNG 或 SVG。'
   },
   'ja': {
     docTitle:'ArtQR Studio — アート写真＆クリーン QRコード作成スタジオ', appTitle:'ArtQR Studio', privacyBadge:'100% ローカル処理 · プライバシー保護',
@@ -1085,7 +1088,8 @@ const I18N = {
     toastContrastFixed:'読み取りやすい高コントラスト色に調整しました', toastInvalidHex:'有効な3桁または6桁のHexカラーコードを入力してください',
     toastJsonExported:'スタイル JSON を書き出しました', toastJsonImported:'スタイル JSON を読み込みました', toastJsonInvalid:'無効な JSON ファイルです',
     toastPng:'高画質 PNG をダウンロード中', toastSvg:'ベクター SVG をダウンロード中', toastWebp:'WebP をダウンロード中',
-    toastImageExportFail:'画像を作成できませんでした。解像度を下げるか、別の形式をお試しください。'
+    toastImageExportFail:'画像を作成できませんでした。解像度を下げるか、別の形式をお試しください。',
+    toastWebpUnsupported:'このブラウザでは WebP を書き出せません。PNG または SVG をダウンロードしてください。'
   }
 };
 
@@ -2152,13 +2156,17 @@ const QR = (() => {
       const out = document.createElement('canvas');
       renderQRToCanvas(out, res, false, true);
       const blob = await new Promise(resolve => out.toBlob(resolve, mime, quality));
+      if (format === 'webp' && blob?.type === 'image/png') {
+        showToast(t('toastWebpUnsupported'));
+        return;
+      }
       if (blob?.type !== mime) {
         showToast(t('toastImageExportFail'));
         return;
       }
       downloadBlob(blob, filename);
       showToast(t(toast));
-    } catch (e) { showToast(e.message); }
+    } catch { showToast(t('toastImageExportFail')); }
   }
 
   function downloadPng() { return downloadRaster('png', 'toastPng'); }

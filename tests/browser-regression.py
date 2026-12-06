@@ -10,7 +10,7 @@ from pathlib import Path
 import cairosvg
 import cv2
 import numpy as np
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from pyzbar.pyzbar import decode as zbar_decode
 
 source = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'index.html'
@@ -64,11 +64,27 @@ def verify_image_exports(page):
     verify_exported_qr(svg_image)
 
     page.locator('#pngRes').select_option('2048')
+    can_encode_webp = page.evaluate("""() => new Promise(resolve => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        canvas.toBlob(blob => resolve(blob?.type === 'image/webp'), 'image/webp');
+    })""")
+    if not can_encode_webp:
+        unexpected_downloads = []
+        page.on('download', unexpected_downloads.append)
+        page.locator('#downloadWebpBtn').click()
+        expect(page.locator('#toast.show')).to_have_text('WebP export is unavailable in this browser. Download PNG or SVG.')
+        page.remove_listener('download', unexpected_downloads.append)
+        assert not unexpected_downloads
+        print('PASS: browser without a WebP encoder directs users to PNG or SVG')
+        return
+
     data = download(page, page.locator('#downloadWebpBtn').click, 'artqr-url-2048px.webp')
     assert data[:4] == b'RIFF' and data[8:12] == b'WEBP'
     webp_image = read_image(data)
     assert webp_image is not None and webp_image.shape[1] == 2048
     verify_exported_qr(webp_image)
+    print('PASS: WebP download decoded')
 
 
 def verify_color_controls(page):
@@ -84,8 +100,14 @@ def verify_color_controls(page):
         assert page.locator('#colorMode').input_value() == mode
         assert page.locator('#colorModePills .cm-pill.active').get_attribute('data-cm') == mode
 
+    page.locator('#c1Hex').fill('123abc')
+    page.locator('#c1Hex').press('Enter')
+    assert page.locator('#color1').input_value() == '#123abc'
     assert page.locator('#colorPaletteRow .pal-chip:visible').count() == 8
     assert page.locator('#fgSwatchBar .sw-dot:visible').count() == 12
+    page.locator('[data-bgmode=clean]').click()
+    page.locator('[data-canvas=gradient]').click()
+    assert page.locator('#bgSwatchBar .sw-dot:visible').count() == 8
     page.locator('#resetBtn').click()
 
 
@@ -122,7 +144,7 @@ with sync_playwright() as pw:
         print('PASS:', action, 'independent preview decode')
 
     verify_image_exports(page)
-    print('PASS: desktop PNG (1024/2048/4096), keyboard shortcut, SVG and WebP downloads decoded')
+    print('PASS: desktop PNG (1024/2048/4096), keyboard shortcut and SVG downloads decoded')
 
     page.locator('[data-tab=content]').click()
     page.locator('#urlInput').fill('x' * 4000)
