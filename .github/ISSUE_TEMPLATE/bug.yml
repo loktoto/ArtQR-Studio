@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible editor, export, or scan problem.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Use a sample URL, generated photo, or other non-sensitive fixture. See the [security policy](https://github.com/loktoto/ArtQR-Studio/security/policy) for private reports.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include browser and version, OS, device, and where you opened the app.
+      placeholder: Chrome 158 on macOS 15, offline index.html
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the payload type, relevant style settings, and export format or resolution.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Revision and evidence
+      description: Share the Git commit, HTML SHA-256, logs, or redacted screenshots if available.

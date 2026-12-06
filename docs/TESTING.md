@@ -1,5 +1,13 @@
 # Testing and limitations
 
+## 2026-12-06 — download and Color Studio regression
+
+All 16 encoder tests passed. The browser suite passed on macOS in Chromium 143, Firefox 144 and WebKit 26. It tested desktop and touch viewports, saved PNG, SVG and style JSON, and checked the Color Studio's editable hex values, mode pills and swatches. Chromium and Firefox also saved WebP. The tested WebKit build showed the PNG or SVG guidance when asked to export WebP. ZBar and OpenCV independently decoded the QR image exports.
+
+The verified `index.html` SHA-256 is `d84e8baba41dc7df1dd324a74e92dcec1944463a166727683af8864cb2f0b444`. Headed Chrome also saved exports from this HTML with the production headers applied. On the public URLs, the smoke checks ran against the HTML then served by each host. Release verification requires matching the deployed response hash to the release asset.
+
+Reproduce with the [browser setup](DEVELOPMENT.md#browser-regression-tests). Pass `--run-meta test-results/run-meta.json` to retain the browser version, HTML hash and matching Git revision.
+
 ## 2026-12-05 color studio UI/UX upgrade
 
 ### Verified after changes
@@ -24,7 +32,7 @@ Ran `node --test tests/qr-encoder.test.cjs` (16/16 pass) and `tests/browser-regr
 | Same-file re-pick (`#fileInput` and `#logoFileInput`) via Playwright file chooser | Input `value` resets to `""`; consecutive picks of the identical file path fire `change` and reload cleanly |
 | 390×844 mobile `1:1` zoom toggle | `documentElement.scrollWidth === innerWidth` (390px); `1:1` toggle, PNG/SVG/WebP download, and copy buttons stay within viewport bounds; toggles back off and exports valid PNG |
 
-Note: Mobile viewport checks ran in Chromium desktop emulation (`390×844`). Real iOS Safari picker-sheet animation behavior still requires physical-device verification, and live Vercel / Cloudflare Workers endpoints still need explicit snapshot redeployment.
+The mobile viewport checks ran in Chromium emulation (`390×844`). The native iOS Safari picker sheet still requires physical-device verification. Vercel and Cloudflare Pages are updated through separate snapshot deployments.
 
 ## 2026-12-02 release hardening (index.html blob 8721dccd00113c244e3080a81b954cbde63bc2ac)
 
@@ -72,4 +80,6 @@ Use a synthetic payload such as `https://example.com`; do not use actual Wi-Fi o
 Record the source/deployment revision, browser, preset, format and scanner. The historical 16/16 result above covers matrix decoding only. The historical download checks do not prove that every exported format decoded. Label an unsupported format or untested scanner separately.
 
 ## Remaining checks
-The contrast score is a heuristic, not ISO certification or an actual scan. DENSO WAVE recommends a quiet zone four modules wide: https://www.qrcode.com/en/howto/code.html. No guarantee that all artistic combinations decode. Actual device cameras, Safari/Firefox, native clipboard success, persistent storage across sessions, drag/drop/paste, full accessibility audit, actual scanner handling of Wi-Fi/vCard/phone/SMS and offline-photo data URLs, independent anonymous hosted access, all possible settings and SEO indexing require further validation. Style JSON contains selected styling fields, not the whole project or photo. Public website usage does not grant source-code redistribution rights.
+The contrast score estimates readability. Check final artwork with real scanners at the intended size and keep a four-module quiet zone. [DENSO WAVE's QR Code guidance](https://www.qrcode.com/en/howto/code.html)
+
+Physical-device cameras and native mobile file pickers still need testing. Native clipboard success, cross-session storage, drag and drop, paste, accessibility compliance, and scanner handling of app-specific payloads still require validation. Style JSON stores selected design settings. See the [source licensing note](../README.md#license) for redistribution terms.

@@ -1,6 +1,7 @@
 name: Browser regression
 on:
   push:
+    branches: [main]
     paths:
       - 'index.html'
       - 'tests/**'
@@ -14,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: browser-regression-${{ github.head_ref || github.ref_name }}
+  group: browser-regression-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   chromium:
@@ -32,4 +33,12 @@ jobs:
           .venv/bin/python -m pip install -r tests/requirements.txt
           .venv/bin/python -m playwright install --with-deps chromium
       - name: Run independent browser and decoder regression
-        run: .venv/bin/python tests/browser-regression.py
+        run: .venv/bin/python -u tests/browser-regression.py --run-meta test-results/run-meta.json
+      - name: Upload tested revision and browser metadata
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: browser-regression-metadata
+          path: test-results/run-meta.json
+          if-no-files-found: ignore
+          retention-days: 14

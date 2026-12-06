@@ -1,9 +1,10 @@
 """Browser regression and independent decoding. Run from repository root."""
+import argparse
 import base64
 import hashlib
 import json
 import os
-import sys
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -13,11 +14,26 @@ import numpy as np
 from playwright.sync_api import expect, sync_playwright
 from pyzbar.pyzbar import decode as zbar_decode
 
-source = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'index.html'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('source', nargs='?', type=Path, default=Path(__file__).resolve().parents[1] / 'index.html')
+parser.add_argument('--run-meta', type=Path, help='Write browser and tested HTML provenance to this JSON file')
+args = parser.parse_args()
+source = args.source.resolve()
 source_bytes = source.read_bytes()
 html = source_bytes.decode('utf-8')
+html_sha256 = hashlib.sha256(source_bytes).hexdigest()
 expected = b'https://example.com'
-print(f'Testing {source.resolve()} (SHA-256 {hashlib.sha256(source_bytes).hexdigest()})')
+
+
+def tested_commit():
+    git = ['git', '-C', str(source.parent)]
+    try:
+        commit = subprocess.check_output([*git, 'rev-parse', 'HEAD'], stderr=subprocess.DEVNULL).decode().strip()
+        committed_html = subprocess.check_output([*git, 'show', f'{commit}:./{source.name}'], stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return commit if committed_html == source_bytes else None
+
 
 def read_image(data):
     return cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
@@ -118,7 +134,18 @@ def verify_color_controls(page):
 with sync_playwright() as pw:
     options = {'executable_path': os.environ['CHROMIUM_PATH']} if os.environ.get('CHROMIUM_PATH') else {}
     browser = getattr(pw, os.environ.get('PLAYWRIGHT_BROWSER', 'chromium')).launch(**options)
-    print(f'Browser {browser.browser_type.name} {browser.version}')
+    metadata = {
+        'commit': tested_commit(),
+        'html_sha256': html_sha256,
+        'browser': browser.browser_type.name,
+        'browser_version': browser.version,
+    }
+    if args.run_meta:
+        args.run_meta.parent.mkdir(parents=True, exist_ok=True)
+        args.run_meta.write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
+    print(f'Testing {source.name} (SHA-256 {html_sha256})')
+    print(f'Git revision {metadata["commit"] or "unavailable for these HTML bytes"}')
+    print(f'Browser {metadata["browser"]} {metadata["browser_version"]}')
     page = browser.new_page(viewport={'width': 1440, 'height': 960}, locale='en-US', accept_downloads=True)
     errors = []
     external_requests = []

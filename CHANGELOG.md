@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Use a shared Blob download path for PNG, SVG, WebP and style JSON. Retain the generated URL while the browser starts the download.
+- Explain when a browser cannot encode WebP. PNG and SVG remain available in that browser.
+- Expand desktop and touch regression coverage for saved exports and the Color Studio. Record the tested HTML hash and Git revision in the test evidence.
+- Add GitHub issue and pull request templates, refresh the screenshots, and document release verification.
+
 ## 2026-12-05 — color studio UI/UX upgrade
 
 - Replace static hex labels with editable hex inputs (`#c1Hex`, `#c2Hex`, `#eyeHex`, `#bg1Hex`, `#bg2Hex`) supporting 3- and 6-digit hex entry, live validation, and Enter/blur normalization.
