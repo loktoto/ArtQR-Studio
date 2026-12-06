@@ -38,4 +38,6 @@ python -m playwright install --with-deps chromium
 python tests/browser-regression.py
 ```
 
-For a preinstalled Chromium, set CHROMIUM_PATH to its executable. The suite uses an isolated document to exercise restricted storage; it does not represent anonymous hosted access, device cameras or Safari/Firefox. ZBar and OpenCV are independent of the application QR encoder. Only the test environment needs these dependencies; the product remains a single HTML file.
+For a preinstalled Chromium, set `CHROMIUM_PATH` to its executable. To run the suite in Firefox, install it with `python -m playwright install firefox` and run `PLAYWRIGHT_BROWSER=firefox python tests/browser-regression.py`.
+
+The suite prints the browser version and SHA-256 of the HTML it tested. It exercises restricted storage and saves and checks real PNG, SVG, WebP and JSON downloads at desktop and mobile viewport sizes. ZBar and OpenCV independently decode the QR images. Hosted access and physical device scanning require separate checks. Only the test environment needs these dependencies.
