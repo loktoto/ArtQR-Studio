@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest an improvement to the editor, export, or documentation.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe the workflow and why it is difficult today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+      description: Include examples, workarounds, or design references if relevant.
+    validations:
+      required: true

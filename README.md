@@ -8,7 +8,7 @@ Create artistic QR codes for posters, menus, invitations and packaging. Everythi
 
 [![Open studio](https://img.shields.io/badge/OPEN-STUDIO-2E6F56?style=for-the-badge)](https://artqr-studio.vercel.app/)
 [![Cloudflare mirror](https://img.shields.io/badge/CLOUDFLARE-MIRROR-F38020?style=for-the-badge)](https://artqr-studio.pages.dev/)
-[![Offline](https://img.shields.io/badge/OFFLINE-SINGLE%20HTML-34495E?style=for-the-badge)](index.html)
+[![Offline editor](https://img.shields.io/badge/OFFLINE-SINGLE%20HTML-34495E?style=for-the-badge)](#quick-start)
 
 [English](#quick-start) · [繁體中文](docs/GUIDE.md#繁體中文) · [简体中文](docs/GUIDE.md#简体中文) · [日本語](docs/GUIDE.md#日本語) · [Support](#support-the-project)
 
@@ -24,7 +24,7 @@ Create artistic QR codes for posters, menus, invitations and packaging. Everythi
 
 ## See it in action
 
-![ArtQR Studio desktop — live photo-fusion editor with the default sample QR](docs/images/desktop.jpg)
+![ArtQR Studio desktop with the Color Studio controls and live Photo Fusion QR preview](docs/images/desktop.jpg)
 
 [View mobile dark-mode preview](docs/images/mobile.jpg) · [Read the complete verification log](docs/TESTING.md)
 
@@ -47,8 +47,8 @@ Create artistic QR codes for posters, menus, invitations and packaging. Everythi
 | Photo tools | Upload, drag/drop, paste, crop/pan, zoom, opacity, filters and palette extraction |
 | Customization | Color modes, backgrounds, center text/logo, frames, technical QR settings |
 | Preview | Live canvas, scan simulation, contrast/quiet-zone health estimate |
-| Export | PNG (1024/2048/4096 px width), SVG, WebP, clipboard and style JSON import/export |
-| Accessibility | Responsive workspace, light/dark themes, four UI languages (accessibility compliance not yet audited) |
+| Export | PNG (1024/2048/4096 px width), SVG, WebP on supported browsers, clipboard and style JSON import/export |
+| Interface | Responsive workspace, light/dark themes and four UI languages |
 
 ## Quick start
 
@@ -58,7 +58,7 @@ Create artistic QR codes for posters, menus, invitations and packaging. Everythi
 4. Tune patterns, eyes and colors; use **Scan Optimization** if needed.
 5. Export PNG, SVG or WebP. **Scan the exported file with a real camera before sharing or printing.**
 
-For offline use, download [index.html](index.html) and open it in a modern browser. Some clipboard features require HTTPS or localhost.
+For offline use, open [index.html](index.html) on GitHub, choose **Download raw file**, and open the saved HTML in your browser. Some clipboard features require HTTPS or localhost.
 
 ## How it works
 
@@ -78,8 +78,8 @@ The self-contained HTML includes CSS, a JavaScript QR encoder, procedural sample
 
 No build step or runtime dependencies. Run `node --test tests/qr-encoder.test.cjs` for the encoder smoke tests. The [browser regression suite](tests/browser-regression.py) checks real exports using ZBar and OpenCV, storage-denied boot, clipboard failure, mobile layout and key workflows. See [developer setup](docs/DEVELOPMENT.md#browser-regression-tests).
 
-[![Browser regression](https://github.com/loktoto/ArtQR-Studio/actions/workflows/browser-tests.yml/badge.svg)](https://github.com/loktoto/ArtQR-Studio/actions/workflows/browser-tests.yml)
-[![QR encoder tests](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml/badge.svg)](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml)
+[![Browser regression](https://github.com/loktoto/ArtQR-Studio/actions/workflows/browser-tests.yml/badge.svg?branch=main)](https://github.com/loktoto/ArtQR-Studio/actions/workflows/browser-tests.yml)
+[![QR encoder tests](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml/badge.svg?branch=main)](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml)
 
 ## Documentation
 
@@ -88,6 +88,8 @@ No build step or runtime dependencies. Run `node --test tests/qr-encoder.test.cj
 | [Multilingual guide](docs/GUIDE.md) | English, 繁體中文, 简体中文, 日本語 |
 | [Developer & deployment guide](docs/DEVELOPMENT.md) | Local server, static hosting and architecture |
 | [Testing & limitations](docs/TESTING.md) | Actual verification and remaining checks |
+| [Release guide](docs/RELEASING.md) | Package an exact Git revision and verify deployments |
+| [Changelog](CHANGELOG.md) | Changes by date |
 | [Contributing](CONTRIBUTING.md) | Issues, changes, translations |
 | [Security](SECURITY.md) | Report vulnerabilities privately |
 | [Support](docs/support/README.md) | Voluntary donations |
