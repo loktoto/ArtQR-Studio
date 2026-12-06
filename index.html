@@ -937,7 +937,9 @@ const I18N = {
     toastCopyImgFail:'瀏覽器不支援直接複製圖片，請使用下載 PNG', toastCopiedPayload:'已複製編碼字串', toastCopyPayloadFail:'無法複製，請檢查瀏覽器剪貼簿權限',
     toastContrastFixed:'已調整為掃描安全高對比色彩', toastInvalidHex:'請輸入有效的 3 或 6 位 Hex 色碼',
     toastJsonExported:'已匯出風格設定檔 JSON', toastJsonImported:'已成功匯入風格設定', toastJsonInvalid:'JSON 檔案格式無效',
-    toastPng:'已開始下載高畫質 PNG', toastSvg:'已開始下載向量 SVG', toastWebp:'已開始下載 WebP'
+    toastPng:'已開始下載高畫質 PNG', toastSvg:'已開始下載向量 SVG', toastWebp:'已開始下載 WebP',
+    toastImageExportFail:'無法建立圖片，請試用較低解析度或其他格式。',
+    toastWebpUnsupported:'此瀏覽器無法匯出 WebP，請下載 PNG 或 SVG。'
   },
   'en': {
     docTitle:'ArtQR Studio — Artistic Photo & Clean QR Code Generator', appTitle:'ArtQR Studio', privacyBadge:'100% Local & Private',
@@ -985,7 +987,9 @@ const I18N = {
     toastCopyImgFail:'Clipboard image copy unsupported — use Download PNG', toastCopiedPayload:'Copied encoded payload', toastCopyPayloadFail:'Copy failed — check browser clipboard permissions',
     toastContrastFixed:'Adjusted colors for scan-safe contrast', toastInvalidHex:'Enter a valid 3- or 6-digit hex color',
     toastJsonExported:'Exported style JSON', toastJsonImported:'Imported style JSON', toastJsonInvalid:'Invalid JSON file',
-    toastPng:'Downloading high-res PNG', toastSvg:'Downloading vector SVG', toastWebp:'Downloading WebP'
+    toastPng:'Downloading high-res PNG', toastSvg:'Downloading vector SVG', toastWebp:'Downloading WebP',
+    toastImageExportFail:'Could not create the image. Try a lower resolution or another format.',
+    toastWebpUnsupported:'WebP export is unavailable in this browser. Download PNG or SVG.'
   },
   'zh-Hans': {
     docTitle:'光影码 ArtQR Studio — 艺术相片与纯净 QR Code 创作工坊', appTitle:'光影码 ArtQR Studio', privacyBadge:'100% 本地离线 · 隐私优先',
@@ -1033,7 +1037,9 @@ const I18N = {
     toastCopyImgFail:'浏览器不支持直接复制图片，请使用下载 PNG', toastCopiedPayload:'已复制编码字符串', toastCopyPayloadFail:'无法复制，请检查浏览器剪贴板权限',
     toastContrastFixed:'已调整为扫描安全高对比色彩', toastInvalidHex:'请输入有效的 3 或 6 位 Hex 色码',
     toastJsonExported:'已导出风格 JSON', toastJsonImported:'已成功导入风格设置', toastJsonInvalid:'JSON 文件格式无效',
-    toastPng:'已开始下载高清 PNG', toastSvg:'已开始下载矢量 SVG', toastWebp:'已开始下载 WebP'
+    toastPng:'已开始下载高清 PNG', toastSvg:'已开始下载矢量 SVG', toastWebp:'已开始下载 WebP',
+    toastImageExportFail:'无法创建图片，请尝试较低分辨率或其他格式。',
+    toastWebpUnsupported:'此浏览器无法导出 WebP，请下载 PNG 或 SVG。'
   },
   'ja': {
     docTitle:'ArtQR Studio — アート写真＆クリーン QRコード作成スタジオ', appTitle:'ArtQR Studio', privacyBadge:'100% ローカル処理 · プライバシー保護',
@@ -1081,7 +1087,9 @@ const I18N = {
     toastCopyImgFail:'画像コピー非対応のため PNG ダウンロードをご利用ください', toastCopiedPayload:'エンコード文字列をコピーしました', toastCopyPayloadFail:'コピーできません。ブラウザのクリップボード権限を確認してください',
     toastContrastFixed:'読み取りやすい高コントラスト色に調整しました', toastInvalidHex:'有効な3桁または6桁のHexカラーコードを入力してください',
     toastJsonExported:'スタイル JSON を書き出しました', toastJsonImported:'スタイル JSON を読み込みました', toastJsonInvalid:'無効な JSON ファイルです',
-    toastPng:'高画質 PNG をダウンロード中', toastSvg:'ベクター SVG をダウンロード中', toastWebp:'WebP をダウンロード中'
+    toastPng:'高画質 PNG をダウンロード中', toastSvg:'ベクター SVG をダウンロード中', toastWebp:'WebP をダウンロード中',
+    toastImageExportFail:'画像を作成できませんでした。解像度を下げるか、別の形式をお試しください。',
+    toastWebpUnsupported:'このブラウザでは WebP を書き出せません。PNG または SVG をダウンロードしてください。'
   }
 };
 
@@ -2121,15 +2129,47 @@ const QR = (() => {
     $('canvasViewport').className = 'viewport bg-' + bg;
   }
 
-  function downloadPng() {
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.hidden = true;
+    document.body.appendChild(link);
+    try {
+      link.click();
+    } finally {
+      // The browser starts the download asynchronously, and exposes no completion event here.
+      setTimeout(() => {
+        link.remove();
+        URL.revokeObjectURL(url);
+      }, 60000);
+    }
+  }
+
+  async function downloadRaster(format, toast, quality) {
     try {
       if (!state.qr) return;
-      const res = parseInt($('pngRes').value, 10) || 2048, out = document.createElement('canvas');
+      const res = parseInt($('pngRes').value, 10) || 2048;
+      const filename = `artqr-${state.activeType}-${res}px.${format}`;
+      const mime = `image/${format}`;
+      const out = document.createElement('canvas');
       renderQRToCanvas(out, res, false, true);
-      const a = document.createElement('a'); a.href = out.toDataURL('image/png'); a.download = `artqr-${state.activeType}-${res}px.png`; a.click();
-      showToast(t('toastPng'));
-    } catch (e) { showToast(e.message); }
+      const blob = await new Promise(resolve => out.toBlob(resolve, mime, quality));
+      if (format === 'webp' && blob?.type === 'image/png') {
+        showToast(t('toastWebpUnsupported'));
+        return;
+      }
+      if (blob?.type !== mime) {
+        showToast(t('toastImageExportFail'));
+        return;
+      }
+      downloadBlob(blob, filename);
+      showToast(t(toast));
+    } catch { showToast(t('toastImageExportFail')); }
   }
+
+  function downloadPng() { return downloadRaster('png', 'toastPng'); }
 
   // ============================================================================
   // 7. BIND ALL EVENT LISTENERS FIRST (DELEGATED & SAFE)
@@ -2349,9 +2389,8 @@ const QR = (() => {
   on('exportJsonBtn', 'click', () => {
     try {
       const cfg = { pattern:state.pattern, eyeStyle:state.eyeStyle, finderBlend:$('finderBlend').value, colorMode:$('colorMode').value, color1:$('color1').value, color2:$('color2').value, eyeColor:$('eyeColor').value, frameStyle:$('frameStyle').value, frameText:$('frameText').value, captionFont:$('captionFont').value, dotScale:$('dotScale').value, smartFusion:$('smartFusion').checked, softAlign:$('softAlign').checked, ec:$('ecSelect').value, minVer:$('minVerSelect').value, quietZone:$('quietZone').value };
-      const url = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type:'application/json' }));
-      const a = document.createElement('a'); a.href = url; a.download = 'artqr-style.json'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(t('toastJsonExported'));
+      downloadBlob(new Blob([JSON.stringify(cfg, null, 2)], { type:'application/json' }), 'artqr-style.json');
+      showToast(t('toastJsonExported'));
     } catch (e) { showToast(e.message); }
   });
   on('importJsonBtn', 'click', () => $('importJsonInput').click());
@@ -2382,20 +2421,11 @@ const QR = (() => {
   on('downloadSvgBtn', 'click', () => {
     try {
       if (!state.qr) return;
-      const url = URL.createObjectURL(new Blob([buildScalableSVG()], { type:'image/svg+xml;charset=utf-8' }));
-      const a = document.createElement('a'); a.href = url; a.download = `artqr-${state.activeType}-v${state.qr.version}.svg`; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000); showToast(t('toastSvg'));
+      downloadBlob(new Blob([buildScalableSVG()], { type:'image/svg+xml;charset=utf-8' }), `artqr-${state.activeType}-v${state.qr.version}.svg`);
+      showToast(t('toastSvg'));
     } catch (e) { showToast(e.message); }
   });
-  on('downloadWebpBtn', 'click', () => {
-    try {
-      if (!state.qr) return;
-      const res = parseInt($('pngRes').value, 10) || 2048, out = document.createElement('canvas');
-      renderQRToCanvas(out, res, false, true);
-      const a = document.createElement('a'); a.href = out.toDataURL('image/webp', 0.94); a.download = `artqr-${state.activeType}-${res}px.webp`; a.click();
-      showToast(t('toastWebp'));
-    } catch (e) { showToast(e.message); }
-  });
+  on('downloadWebpBtn', 'click', () => downloadRaster('webp', 'toastWebp', 0.94));
   on('copyImgBtn', 'click', async () => {
     try {
       if (!state.qr) return;

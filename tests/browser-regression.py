@@ -1,5 +1,6 @@
 """Browser regression and independent decoding. Run from repository root."""
 import base64
+import hashlib
 import json
 import os
 import sys
@@ -9,12 +10,14 @@ from pathlib import Path
 import cairosvg
 import cv2
 import numpy as np
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from pyzbar.pyzbar import decode as zbar_decode
 
 source = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / 'index.html'
-html = source.read_text(encoding='utf-8')
+source_bytes = source.read_bytes()
+html = source_bytes.decode('utf-8')
 expected = b'https://example.com'
+print(f'Testing {source.resolve()} (SHA-256 {hashlib.sha256(source_bytes).hexdigest()})')
 
 def read_image(data):
     return cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
@@ -24,9 +27,98 @@ def read_zbar(image):
     return [symbol.data for symbol in zbar_decode(image)]
 
 
+def download(page, action, filename):
+    with page.expect_download() as item:
+        action()
+    assert item.value.suggested_filename == filename
+    with tempfile.TemporaryDirectory() as tmpdir:
+        path = Path(tmpdir) / filename
+        item.value.save_as(path)
+        return path.read_bytes()
+
+
+def verify_exported_qr(image):
+    assert expected in read_zbar(image)
+    resized = cv2.resize(image, (960, 960), interpolation=cv2.INTER_AREA)
+    assert cv2.QRCodeDetector().detectAndDecode(resized)[0] == expected.decode()
+
+
+def verify_image_exports(page):
+    for res in (1024, 2048, 4096):
+        page.locator('#pngRes').select_option(str(res))
+        data = download(page, page.locator('#downloadPngBtn').click, f'artqr-url-{res}px.png')
+        assert data.startswith(b'\x89PNG\r\n\x1a\n')
+        image = read_image(data)
+        assert image is not None and image.shape[1] == res, res
+        verify_exported_qr(image)
+
+    page.locator('#pngRes').select_option('1024')
+    data = download(page, lambda: page.keyboard.press('Control+Shift+E'), 'artqr-url-1024px.png')
+    assert data.startswith(b'\x89PNG\r\n\x1a\n')
+    assert expected in read_zbar(read_image(data))
+
+    version = page.locator('#statVer').inner_text().split()[0]
+    data = download(page, page.locator('#downloadSvgBtn').click, f'artqr-url-{version}.svg')
+    assert b'<svg' in data
+    svg_image = read_image(cairosvg.svg2png(bytestring=data, output_width=960))
+    verify_exported_qr(svg_image)
+
+    page.locator('#pngRes').select_option('2048')
+    can_encode_webp = page.evaluate("""() => new Promise(resolve => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        canvas.toBlob(blob => resolve(blob?.type === 'image/webp'), 'image/webp');
+    })""")
+    if not can_encode_webp:
+        unexpected_downloads = []
+
+        def record_download(item):
+            unexpected_downloads.append(item)
+
+        page.on('download', record_download)
+        page.locator('#downloadWebpBtn').click()
+        expect(page.locator('#toast.show')).to_have_text('WebP export is unavailable in this browser. Download PNG or SVG.')
+        page.remove_listener('download', record_download)
+        assert not unexpected_downloads
+        print('PASS: browser without a WebP encoder directs users to PNG or SVG')
+        return
+
+    data = download(page, page.locator('#downloadWebpBtn').click, 'artqr-url-2048px.webp')
+    assert data[:4] == b'RIFF' and data[8:12] == b'WEBP'
+    webp_image = read_image(data)
+    assert webp_image is not None and webp_image.shape[1] == 2048
+    verify_exported_qr(webp_image)
+    print('PASS: WebP download decoded')
+
+
+def verify_color_controls(page):
+    page.locator('[data-tab=style]').click()
+    for picker, hex_id, color in (('color1', 'c1Hex', '#1d4ed8'),
+                                  ('color2', 'c2Hex', '#0d9488'),
+                                  ('eyeColor', 'eyeHex', '#7a1b47')):
+        page.locator('#' + picker).fill(color)
+        assert page.locator('#' + hex_id).input_value() == color
+
+    for mode in ('solid', 'linear', 'radial', 'aurora', 'photoTint'):
+        page.locator(f'#colorModePills .cm-pill[data-cm="{mode}"]').click()
+        assert page.locator('#colorMode').input_value() == mode
+        assert page.locator('#colorModePills .cm-pill.active').get_attribute('data-cm') == mode
+
+    page.locator('#c1Hex').fill('123abc')
+    page.locator('#c1Hex').press('Enter')
+    assert page.locator('#color1').input_value() == '#123abc'
+    assert page.locator('#colorPaletteRow .pal-chip:visible').count() == 8
+    assert page.locator('#fgSwatchBar .sw-dot:visible').count() == 12
+    page.locator('[data-bgmode=clean]').click()
+    page.locator('[data-canvas=gradient]').click()
+    assert page.locator('#bgSwatchBar .sw-dot:visible').count() == 8
+    page.locator('#resetBtn').click()
+
+
 with sync_playwright() as pw:
     options = {'executable_path': os.environ['CHROMIUM_PATH']} if os.environ.get('CHROMIUM_PATH') else {}
-    browser = pw.chromium.launch(**options)
+    browser = getattr(pw, os.environ.get('PLAYWRIGHT_BROWSER', 'chromium')).launch(**options)
+    print(f'Browser {browser.browser_type.name} {browser.version}')
     page = browser.new_page(viewport={'width': 1440, 'height': 960}, locale='en-US', accept_downloads=True)
     errors = []
     external_requests = []
@@ -46,11 +138,6 @@ with sync_playwright() as pw:
         assert expected in read_zbar(image)
         assert cv2.QRCodeDetector().detectAndDecode(image)[0] == expected.decode()
 
-    def download(button):
-        with page.expect_download() as item:
-            page.locator('#' + button).click()
-        return Path(item.value.path()).read_bytes()
-
     verify_preview()
     print('PASS: opaque-origin storage-denied boot and default preview')
     page.locator('[data-tab=style]').click()
@@ -60,22 +147,8 @@ with sync_playwright() as pw:
         verify_preview()
         print('PASS:', action, 'independent preview decode')
 
-    for fmt in ('Png', 'Svg', 'Webp'):
-        data = download('download' + fmt + 'Btn')
-        if fmt == 'Svg':
-            assert b'<svg' in data
-            data = cairosvg.svg2png(bytestring=data, output_width=960)
-        elif fmt == 'Png':
-            assert data.startswith(b'\x89PNG\r\n\x1a\n')
-        else:
-            assert data[:4] == b'RIFF' and data[8:12] == b'WEBP'
-        image = read_image(data)
-        assert image is not None
-        # ZBar independently decodes the original raster, OpenCV the 960px raster.
-        assert expected in read_zbar(image), fmt
-        resized = cv2.resize(image, (960, 960), interpolation=cv2.INTER_AREA)
-        assert cv2.QRCodeDetector().detectAndDecode(resized)[0] == expected.decode(), fmt
-        print('PASS: actual', fmt, 'export decoded')
+    verify_image_exports(page)
+    print('PASS: desktop PNG (1024/2048/4096), keyboard shortcut and SVG downloads decoded')
 
     page.locator('[data-tab=content]').click()
     page.locator('#urlInput').fill('x' * 4000)
@@ -183,8 +256,7 @@ with sync_playwright() as pw:
         page.locator('#centerMode').select_option('none')
         print('PASS: logo re-pick works cleanly')
 
-    page.locator('[data-tab=style]').click()
-    page.locator('#resetBtn').click()
+    verify_color_controls(page)
     assert page.locator('#syncEyeBtn').get_attribute('aria-pressed') == 'true'
     page.locator('#c1Hex').fill('1d4ed8')
     page.locator('#c1Hex').press('Enter')
@@ -224,7 +296,7 @@ with sync_playwright() as pw:
     page.locator('[data-pattern=classic]').click()
     page.locator('[data-tab=pro]').click()
     page.locator('summary[data-i18n=proPortability]').click()
-    cfg = json.loads(download('exportJsonBtn'))
+    cfg = json.loads(download(page, page.locator('#exportJsonBtn').click, 'artqr-style.json'))
     assert cfg['pattern'] == 'classic'
     page.locator('[data-tab=style]').click()
     page.locator('[data-pattern=liquid]').click()
@@ -235,18 +307,32 @@ with sync_playwright() as pw:
     old_theme = page.locator('html').get_attribute('data-theme')
     page.locator('#themeBtn').click()
     assert page.locator('html').get_attribute('data-theme') != old_theme
-    page.set_viewport_size({'width': 390, 'height': 844})
-    assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+    assert not external_requests, external_requests
+    assert not errors, errors
+    page.close()
+
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, locale='en-US', accept_downloads=True)
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.on('request', lambda req: external_requests.append(req.url) if req.url.startswith(('http://', 'https://')) else None)
+    page.set_content(html)
+    page.wait_for_function("document.querySelector('#statVer').innerText !== '—'")
+    verify_color_controls(page)
+    print('PASS: 390px touch Color Studio pickers, color modes, palettes and swatches')
+    page.locator('#themeBtn').click()
+    assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth')
     page.locator('#zoomToggleBtn').click()
     assert 'zoom-1to1' in (page.locator('#qrCanvas').get_attribute('class') or '')
-    assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+    assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth')
     for btn_id in ('zoomToggleBtn', 'downloadPngBtn', 'downloadSvgBtn', 'downloadWebpBtn', 'copyImgBtn'):
         box = page.locator('#' + btn_id).bounding_box()
         assert box is not None and box['x'] >= 0 and box['x'] + box['width'] <= 390, (btn_id, box)
     page.locator('#zoomToggleBtn').click()
     assert 'zoom-1to1' not in (page.locator('#qrCanvas').get_attribute('class') or '')
-    png_data = download('downloadPngBtn')
-    assert png_data.startswith(b'\x89PNG\r\n\x1a\n')
+    verify_image_exports(page)
+    page.locator('[data-tab=pro]').click()
+    page.locator('summary[data-i18n=proPortability]').click()
+    cfg = json.loads(download(page, page.locator('#exportJsonBtn').click, 'artqr-style.json'))
+    assert cfg['pattern'] == 'classic' and cfg['colorMode'] == 'solid'
     assert not external_requests, external_requests
     assert not errors, errors
     print('PASS: theme, 390px mobile layout + 1:1 zoom toggle + export, zero external requests/errors')
