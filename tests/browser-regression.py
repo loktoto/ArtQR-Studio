@@ -71,10 +71,14 @@ def verify_image_exports(page):
     })""")
     if not can_encode_webp:
         unexpected_downloads = []
-        page.on('download', unexpected_downloads.append)
+
+        def record_download(item):
+            unexpected_downloads.append(item)
+
+        page.on('download', record_download)
         page.locator('#downloadWebpBtn').click()
         expect(page.locator('#toast.show')).to_have_text('WebP export is unavailable in this browser. Download PNG or SVG.')
-        page.remove_listener('download', unexpected_downloads.append)
+        page.remove_listener('download', record_download)
         assert not unexpected_downloads
         print('PASS: browser without a WebP encoder directs users to PNG or SVG')
         return
