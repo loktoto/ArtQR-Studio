@@ -1,4 +1,4 @@
-# Documentation
+# ArtQR Studio documentation
 
 [Studio](https://artqr-studio.vercel.app/) · [Repository home](../README.md)
 
@@ -6,7 +6,7 @@
 
 | Resource | Start here |
 | --- | --- |
-| [User guide](GUIDE.md) | Create, customize and export a QR; English, 繁體中文, 简体中文, 日本語 |
+| [User guide](GUIDE.md) | Create, customize and export a QR in English, 繁體中文, 简体中文 or 日本語 |
 | [Photo Fusion example](../README.md#photo-fusion-in-action) | Original artwork and independently decoded output |
 | [Desktop screenshot](images/screenshots/desktop.jpg) · [Mobile screenshot](images/screenshots/mobile.jpg) | See the actual interface |
 | [Example assets](images/examples/) | Original photo and saved QR |
@@ -23,4 +23,4 @@
 
 ## Support
 
-[Voluntary support](support/README.md) — all features remain free.
+[Voluntary support](support/README.md). All features remain free.

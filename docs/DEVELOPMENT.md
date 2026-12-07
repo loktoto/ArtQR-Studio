@@ -29,7 +29,7 @@ flowchart LR
     B --> I[Style JSON]
 ```
 
-No application upload endpoint, database or runtime dependency is required. The two static hosts supply the same application format; release verification checks their exact content and headers. The editor's local-only design does not prevent a hosting provider from recording access logs.
+The app processes images and encodes payloads entirely in the browser. Hosting providers may retain ordinary access logs. Release verification compares the HTML and security headers from each host with the reviewed candidate.
 
 ## Structure
 
@@ -62,7 +62,7 @@ Search for these landmarks in [index.html](../index.html).
 node --test tests/qr-encoder.test.cjs
 ```
 
-The encoder and documentation-link suites are dependency-free. The same command also checks local Markdown links and image paths, preventing broken repository navigation after file moves. Run the browser suite when changing the editor, rendering, exports or language layout.
+The dependency-free test command checks the QR encoder, local documentation links, section anchors and image paths. Run the browser suite when changing the editor, rendering, exports or language layout.
 
 ### Browser regression tests
 

@@ -12,7 +12,7 @@ ZBar and ZXing-C++ decoded the [Eiffel Tower sample](images/examples/eiffel-towe
 
 | Check | Scope |
 | --- | --- |
-| Documentation | Node checks relative Markdown links and embedded image paths across the root and documentation pages |
+| Documentation | Node checks relative links, section anchors and image paths in the README, guides and contribution templates |
 | QR encoder | 16 cases across four payload samples and four error-correction levels |
 | Full style matrix | ZBar decodes `https://example.com` from the Photo Fusion preview for 8 presets × 14 module patterns × 7 finder styles, starting with the bundled photo and default tuning |
 | Downloads | ZBar and OpenCV decode saved 1024, 2048 and 4096 px PNGs, representative vector SVGs and WebP when its encoder is available. Transparent PNG and SVG checks cover the Dots and Heart finder styles over white. |
