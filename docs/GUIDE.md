@@ -9,7 +9,7 @@
 4. Open Pro Tuning for error correction, quiet zone, mask, logo, frame and style JSON. Use Scan-Safe Fix if your export is difficult to scan.
 5. Export PNG, WebP or SVG. Verify the exported QR on a real scanner before sharing/printing. SVG photo artwork may include raster imagery.
 6. Save the HTML locally for offline use; export style JSON for style reuse (not a full photo/project backup).
-7. Offline Photo embeds a highly compressed image data URI in the QR payload. Many camera apps cannot display it; use compatible software. Never publish sensitive QR content.
+7. Offline Photo embeds a highly compressed image data URI in the QR payload. Use a compatible reader and keep sensitive content out of codes you plan to share.
 
 ## 繁體中文
 1. 選擇「內容」，輸入網址、Wi-Fi、名片、WhatsApp、電郵、電話／短訊或文字。
@@ -34,5 +34,13 @@
 4. 詳細設定で誤り訂正、余白、マスク、ロゴ、フレームを調整し、スタイル JSON を保存できます。
 5. PNG、SVG、WebP を出力し、印刷や共有前に実際のカメラで読み取りを確認してください。読み取り品質表示は目安です。
 6. HTML を保存すればオフラインで利用できます。写真埋め込み形式は容量が小さく、すべてのスキャナーに対応しているわけではありません。
+
+## Use the editor offline
+
+1. Open [index.html](../index.html) on GitHub and choose **Download raw file**.
+2. Open the saved `index.html` from your computer in a browser. You can edit, import local photos and save PNG or SVG while offline. Some clipboard features need HTTPS or localhost.
+3. Scan the saved QR. Opening a web destination still requires the network access that destination normally needs.
+
+[See real exports from the studio](product/GALLERY.md)
 
 [Back to README](../README.md)

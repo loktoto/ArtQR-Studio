@@ -65,6 +65,43 @@ def verify_exported_qr(image):
     assert cv2.QRCodeDetector().detectAndDecode(resized)[0] == expected.decode()
 
 
+def verify_offline_editor(browser):
+    with tempfile.TemporaryDirectory(prefix='artqr-offline-') as tmpdir:
+        standalone = Path(tmpdir) / 'index.html'
+        standalone.write_bytes(source_bytes)
+        context = browser.new_context(
+            offline=True, locale='en-US', viewport={'width': 1440, 'height': 960}, accept_downloads=True
+        )
+        try:
+            page = context.new_page()
+            page.set_default_timeout(10000)
+            requests = []
+            errors = []
+            page.on('request', lambda req: requests.append(req.url) if req.url.startswith(('http://', 'https://')) else None)
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.goto(standalone.as_uri())
+            page.locator('[data-tab=style]').click()
+            image = np.full((64, 96, 3), (190, 220, 210), dtype=np.uint8)
+            photo = cv2.imencode('.png', image)[1].tobytes()
+            page.locator('#fileInput').set_input_files({
+                'name': 'artqr-offline.png', 'mimeType': 'image/png', 'buffer': photo,
+            })
+            expect(page.locator('#fileNameLabel')).to_have_text('artqr-offline.png')
+            page.locator('#previewFixBtn').click()
+            page.locator('#pngRes').select_option('1024')
+            png = download(page, page.locator('#downloadPngBtn').click, 'artqr-url-1024px.png')
+            verify_exported_qr(read_image(png))
+            version = page.locator('#statVer').inner_text().split()[0]
+            svg = download(page, page.locator('#downloadSvgBtn').click, f'artqr-url-{version}.svg')
+            assert b'data:image/jpeg;base64,' in svg
+            verify_exported_qr(rasterize_svg(svg))
+            assert not requests, requests
+            assert not errors, errors
+        finally:
+            context.close()
+    print('PASS: standalone HTML opened offline, imported a photo and exported decodable PNG and SVG with zero HTTP(S) requests')
+
+
 def verify_image_exports(page):
     for res in (1024, 2048, 4096):
         page.locator('#pngRes').select_option(str(res))
@@ -188,6 +225,7 @@ with sync_playwright() as pw:
     browser = getattr(pw, os.environ.get('PLAYWRIGHT_BROWSER', 'chromium')).launch(**options)
     metadata = {
         'commit': tested_commit(),
+        'html_bytes': len(source_bytes),
         'html_sha256': html_sha256,
         'browser': browser.browser_type.name,
         'browser_version': browser.version,
@@ -198,6 +236,7 @@ with sync_playwright() as pw:
     print(f'Testing {source.name} (SHA-256 {html_sha256})')
     print(f'Git revision {metadata["commit"] or "unavailable for these HTML bytes"}')
     print(f'Browser {metadata["browser"]} {metadata["browser_version"]}')
+    verify_offline_editor(browser)
     page = browser.new_page(viewport={'width': 1440, 'height': 960}, locale='en-US', accept_downloads=True)
     errors = []
     external_requests = []

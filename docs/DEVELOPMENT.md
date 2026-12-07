@@ -14,7 +14,7 @@ Open `http://localhost:8080`. The app has no install step, runtime dependencies 
 
 ## Architecture
 
-The production artifact is one HTML file. Development tools are separate from the runtime.
+The production artifact is one HTML file. It bundles the HTML and CSS interface, local photo processing, a UTF-8 QR encoder, Canvas and SVG rendering, and four locale dictionaries.
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
     B --> I[Style JSON]
 ```
 
-The app processes images and encodes payloads entirely in the browser. Hosting providers may retain ordinary access logs. Release verification compares the HTML and security headers from each host with the reviewed candidate.
+The renderer shares finder geometry between Canvas and SVG. Canvas supplies the preview and raster output. The SVG renderer writes vector modules and embeds the photo for fused exports. Hosting providers may retain ordinary access logs. Release verification compares the HTML and security headers from each host with the reviewed candidate.
 
 ## Structure
 
@@ -37,11 +37,21 @@ The app processes images and encodes payloads entirely in the browser. Hosting p
 index.html                 Standalone editor and application code
 _headers                   Cloudflare Pages response headers
 vercel.json                Vercel response headers
-docs/                      User guide and engineering docs
-  images/examples/         Original artwork and verified QR exports
-  images/screenshots/      Desktop and mobile UI captures
-  support/                 Optional support
-tests/                     QR encoder and browser regression suites
+docs/
+  README.md                 Documentation index
+  GUIDE.md                  User guide and offline instructions
+  product/                  Competitor comparison and example gallery
+  images/examples/          Original photos and exported PNG and SVG files
+  images/screenshots/       Desktop and mobile UI captures
+  DEVELOPMENT.md            Architecture, source map and local setup
+  TESTING.md                Decoder evidence and limits
+  RELEASING.md              Packaging and deployment
+  support/                  Optional support
+tests/
+  qr-encoder.test.cjs        QR structure and payload smoke tests
+  docs-links.test.cjs        Repository links, anchors and image paths
+  browser-regression.py     Offline, browser and decoder checks
+  requirements.txt          Browser-test dependencies
 .github/                   Test workflows and issue and PR templates
 ```
 
@@ -59,7 +69,7 @@ Search for these landmarks in [index.html](../index.html).
 ## Testing
 
 ```sh
-node --test tests/qr-encoder.test.cjs
+node --test tests/qr-encoder.test.cjs tests/docs-links.test.cjs
 ```
 
 The dependency-free test command checks the QR encoder, local documentation links, section anchors and image paths. Run the browser suite when changing the editor, rendering, exports or language layout.
@@ -88,7 +98,7 @@ python -m venv .venv
 
 Set `CHROMIUM_PATH` to use an existing Chromium executable. Install Firefox or WebKit with Playwright and set `PLAYWRIGHT_BROWSER` to `firefox` or `webkit` to run the same suite there. In a scheduled runner, invoke this suite directly from a current checkout so its assertions and recorded revision stay in sync.
 
-The suite accepts an HTML path as its first argument. With `--run-meta`, it writes the browser version and SHA-256 of the tested file. It includes the Git commit when the HTML matches the checkout's `HEAD`. GitHub Actions saves this as `browser-regression-metadata`. See [coverage and release checks](TESTING.md).
+The suite accepts an HTML path as its first argument. With `--run-meta`, it writes the browser version, file size and SHA-256 of the tested file. It includes the Git commit when the HTML matches the checkout's `HEAD`. GitHub Actions saves this as `browser-regression-metadata`. See [coverage and release checks](TESTING.md).
 
 ## Hosting
 
