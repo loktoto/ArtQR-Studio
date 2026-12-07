@@ -8,11 +8,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-import cairosvg
 import cv2
 import numpy as np
+import resvg_py
 from playwright.sync_api import expect, sync_playwright
-from pyzbar.pyzbar import decode as zbar_decode
+from pyzbar.pyzbar import ZBarSymbol, decode as zbar_decode
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source', nargs='?', type=Path, default=Path(__file__).resolve().parents[1] / 'index.html')
@@ -39,8 +39,14 @@ def read_image(data):
     return cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
 
 
+def rasterize_svg(data):
+    png = resvg_py.svg_to_bytes(svg_string=data.decode('utf-8'), width=960, background='white')
+    return read_image(png)
+
+
 def read_zbar(image):
-    return [symbol.data for symbol in zbar_decode(image)]
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    return [symbol.data for symbol in zbar_decode(gray, symbols=[ZBarSymbol.QRCODE])]
 
 
 def download(page, action, filename):
@@ -76,8 +82,7 @@ def verify_image_exports(page):
     version = page.locator('#statVer').inner_text().split()[0]
     data = download(page, page.locator('#downloadSvgBtn').click, f'artqr-url-{version}.svg')
     assert b'<svg' in data
-    svg_image = read_image(cairosvg.svg2png(bytestring=data, output_width=960))
-    verify_exported_qr(svg_image)
+    verify_exported_qr(rasterize_svg(data))
 
     page.locator('#pngRes').select_option('2048')
     can_encode_webp = page.evaluate("""() => new Promise(resolve => {
@@ -131,6 +136,53 @@ def verify_color_controls(page):
     page.locator('#resetBtn').click()
 
 
+def verify_finder_styles(page):
+    presets = page.locator('[data-preset]').evaluate_all('(buttons) => buttons.map(b => b.dataset.preset)')
+    patterns = page.locator('[data-pattern]').evaluate_all('(buttons) => buttons.map(b => b.dataset.pattern)')
+    failures = []
+    for preset in presets:
+        page.locator(f'[data-preset={preset}]').evaluate('(button) => button.click()')
+        for pattern in patterns:
+            samples = page.evaluate("""pattern => {
+                document.querySelector(`[data-pattern=${pattern}]`).click();
+                return Array.from(document.querySelectorAll('[data-eye]'), button => {
+                    button.click();
+                    return [button.dataset.eye, document.querySelector('#qrCanvas').toDataURL().split(',')[1]];
+                });
+            }""", pattern)
+            for eye, png in samples:
+                image = read_image(base64.b64decode(png))
+                if expected not in read_zbar(image):
+                    failures.append((preset, pattern, eye))
+    assert not failures, failures
+    print(f'PASS: ZBar decoded all {len(presets) * len(patterns) * len(samples)} preset/pattern/finder combinations')
+
+
+def verify_language_selector(page):
+    for width in (320, 390, 430, 900):
+        page.set_viewport_size({'width': width, 'height': 844})
+        for lang in ('en', 'zh-Hant', 'zh-Hans', 'ja'):
+            page.locator('#langSelect').select_option(lang)
+            assert page.locator('html').get_attribute('lang') == lang
+            fits = page.locator('#langSelect').evaluate("""select => {
+                const nativeSelect = select.cloneNode(true);
+                nativeSelect.removeAttribute('id');
+                nativeSelect.value = select.value;
+                Object.assign(nativeSelect.style, {position: 'fixed', visibility: 'hidden', width: 'auto', minWidth: '0'});
+                select.after(nativeSelect);
+                const fits = select.getBoundingClientRect().width >= nativeSelect.getBoundingClientRect().width;
+                nativeSelect.remove();
+                return fits;
+            }""")
+            assert fits, (width, lang)
+            assert page.evaluate('document.documentElement.scrollWidth === document.documentElement.clientWidth'), width
+            reset = page.locator('#resetBtn').bounding_box()
+            assert reset and reset['x'] + reset['width'] <= width, (width, lang, reset)
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.locator('#langSelect').select_option('en')
+    print('PASS: native language labels fit and Reset stays visible at 320/390/430/900px')
+
+
 with sync_playwright() as pw:
     options = {'executable_path': os.environ['CHROMIUM_PATH']} if os.environ.get('CHROMIUM_PATH') else {}
     browser = getattr(pw, os.environ.get('PLAYWRIGHT_BROWSER', 'chromium')).launch(**options)
@@ -167,8 +219,10 @@ with sync_playwright() as pw:
 
     verify_preview()
     print('PASS: opaque-origin storage-denied boot and default preview')
+    verify_finder_styles(page)
+
     page.locator('[data-tab=style]').click()
-    for action in ('autoFixBtn', 'resetBtn'):
+    for action in ('autoFixBtn', 'previewFixBtn', 'resetBtn'):
         page.locator('[data-preset=botanical]').click()
         page.locator('#' + action).click()
         verify_preview()
@@ -195,12 +249,20 @@ with sync_playwright() as pw:
     page.locator('[data-bgmode=clean]').click()
     verify_preview()
     page.locator('[data-canvas=transparent]').click()
-    version = page.locator('#statVer').inner_text().split()[0]
-    trans_svg = download(page, page.locator('#downloadSvgBtn').click, f'artqr-url-{version}.svg')
-    assert b'fill-rule="evenodd"' in trans_svg
-    trans_svg_img = read_image(cairosvg.svg2png(bytestring=trans_svg, output_width=960, background_color='white'))
-    verify_exported_qr(trans_svg_img)
+    page.locator('#pngRes').select_option('2048')
+    for eye in ('square', 'dots', 'heart'):
+        page.locator(f'[data-eye={eye}]').click()
+        version = page.locator('#statVer').inner_text().split()[0]
+        trans_svg = download(page, page.locator('#downloadSvgBtn').click, f'artqr-url-{version}.svg')
+        assert b'fill-rule="evenodd"' in trans_svg
+        verify_exported_qr(rasterize_svg(trans_svg))
+        if eye != 'square':
+            png = download(page, page.locator('#downloadPngBtn').click, 'artqr-url-2048px.png')
+            opaque = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_UNCHANGED)
+            color, alpha = opaque[:, :, :3], opaque[:, :, 3:] / 255
+            verify_exported_qr(np.round(color * alpha + 255 * (1 - alpha)).astype(np.uint8))
     page.locator('[data-canvas=white]').click()
+    page.locator('#resetBtn').click()
     print('PASS: clean mode and transparent SVG export decode cleanly')
     for lang in ('en', 'zh-Hant', 'zh-Hans', 'ja'):
         page.locator('#langSelect').select_option(lang)
@@ -350,6 +412,7 @@ with sync_playwright() as pw:
     page.on('request', lambda req: external_requests.append(req.url) if req.url.startswith(('http://', 'https://')) else None)
     page.set_content(html)
     page.wait_for_function("document.querySelector('#statVer').innerText !== '—'")
+    verify_language_selector(page)
     verify_color_controls(page)
     print('PASS: 390px touch Color Studio pickers, color modes, palettes and swatches')
     page.locator('#themeBtn').click()

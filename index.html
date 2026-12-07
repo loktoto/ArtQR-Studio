@@ -4,10 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>光影碼 ArtQR Studio — 藝術相片與純淨 QR Code 創作工坊</title>
-<meta name="description" content="100% 離線、隱私優先的專業藝術相片與純淨向量 QR Code 創作工坊。支援 14 款藝術紋理、7 款定位眼、無縫柔霧融合與高解析 PNG/SVG/WebP 匯出。" />
+<meta name="description" content="用自己的相片製作藝術 QR Code，或為品牌設計純淨 QR Code。免費、免登入，可離線使用，支援 PNG、SVG 與 WebP 匯出。" />
 <meta name="theme-color" content="#2E6F56" />
 <meta property="og:title" content="ArtQR Studio — Artistic Photo & Clean QR Code Generator" />
-<meta property="og:description" content="Create studio-grade artistic photo QR codes and clean vector QR codes 100% client-side with zero uploads." />
+<meta property="og:description" content="Blend photos into artistic QR codes or make clean designs for print. Free, offline-capable and no uploads." />
 <meta property="og:type" content="website" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232E6F56'/%3E%3Crect x='14' y='14' width='14' height='14' rx='4' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Crect x='36' y='14' width='14' height='14' rx='4' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Crect x='14' y='36' width='14' height='14' rx='4' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='43' cy='43' r='6' fill='%23fff'/%3E%3C/svg%3E" />
 <style>
@@ -368,6 +368,8 @@
   }
 
   .diag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .scan-note { margin: 8px 0 0; color: var(--ink2); font-size: 11.5px; }
+  .scan-note button { color: var(--ink); min-height: 24px; margin-inline-start: 4px; }
   .pill {
     display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
     font-size: 11.5px; font-weight: 600; background: var(--subtle); border: 1px solid var(--border); color: var(--ink2);
@@ -406,7 +408,17 @@
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   .hidden { display: none !important; }
-  @media (max-width: 520px) { .topbar-in { padding: 0 8px; gap: 4px; } .brand { gap: 5px; } .brand-title { font-size: 12px; white-space: normal; line-height: 1.2; } .brand-logo { width: 27px; height: 27px; } .topbar-utils { gap: 3px; } .topbar-utils .btn { padding: 5px; } .topbar-utils .btn-icon { width: 28px; } .lang-sel { width: 64px; padding: 0 2px; } .privacy-pill { padding: 4px; } }
+  @media (max-width: 520px) {
+    .topbar-in { padding: 0 8px; gap: 4px; }
+    .brand { gap: 5px; }
+    .brand-title { font-size: 12px; white-space: normal; line-height: 1.2; }
+    .brand-logo { width: 27px; height: 27px; }
+    .topbar-utils { gap: 3px; }
+    .topbar-utils .btn { padding: 5px; }
+    .topbar-utils .btn-icon { width: 28px; }
+    .lang-sel { width: auto; min-width: 76px; padding: 0 4px; }
+    .privacy-pill { padding: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -654,8 +666,8 @@
           <div class="visual-grid-4" id="eyeGrid" style="margin-bottom:10px;">
             <button class="visual-card active" data-eye="leaf" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 5h14v14a8 8 0 0 1-8 8H5V13a8 8 0 0 1 8-8Z"/><path d="M14 12h6v6a2 2 0 0 1-2 2h-6v-6a2 2 0 0 1 2-2Z" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeLeaf">葉片</span></button>
             <button class="visual-card" data-eye="cushion" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22" rx="6"/><rect x="12" y="12" width="8" height="8" rx="2.5" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeCushion">圓潤</span></button>
-            <button class="visual-card" data-eye="circle" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="4.5" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeCircle">圓環</span></button>
-            <button class="visual-card" data-eye="dots" type="button"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="7" cy="7" r="2.2"/><circle cx="16" cy="7" r="2.2"/><circle cx="25" cy="7" r="2.2"/><circle cx="7" cy="16" r="2.2"/><circle cx="25" cy="16" r="2.2"/><circle cx="7" cy="25" r="2.2"/><circle cx="16" cy="25" r="2.2"/><circle cx="25" cy="25" r="2.2"/><circle cx="16" cy="16" r="4"/></svg><span data-i18n="eyeDots">點陣眼</span></button>
+            <button class="visual-card" data-eye="circle" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22" rx="7"/><rect x="12" y="12" width="8" height="8" rx="3" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeCircle">圓環</span></button>
+            <button class="visual-card" data-eye="dots" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22" rx="2"/><rect x="11" y="11" width="10" height="10" rx="1" fill="currentColor" stroke="none"/><path d="M13.5 13.5h.01m5 0h.01m-2.51 2.5h.01m-2.51 2.5h.01m5 0h.01" stroke="var(--surface)" stroke-width="1.5" stroke-linecap="round"/></svg><span data-i18n="eyeDots">點陣眼</span></button>
             <button class="visual-card" data-eye="star" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22" rx="6"/><path d="M16 10 Q17.2 14.8 22 16 Q17.2 17.2 16 22 Q14.8 17.2 10 16 Q14.8 14.8 16 10Z" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeStar">星芒核</span></button>
             <button class="visual-card" data-eye="heart" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22" rx="6"/><path d="M16 21.5C16 21.5 10.8 18 10.8 14.8 10.8 13.1 12.1 11.8 13.7 11.8 14.7 11.8 15.6 12.4 16 13.2 16.4 12.4 17.3 11.8 18.3 11.8 19.9 11.8 21.2 13.1 21.2 14.8 21.2 18 16 21.5 16 21.5Z" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeHeart">愛心核</span></button>
             <button class="visual-card" data-eye="square" type="button"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="5" width="22" height="22"/><rect x="12" y="12" width="8" height="8" fill="currentColor" stroke="none"/></svg><span data-i18n="eyeSquare">經典</span></button>
@@ -845,6 +857,10 @@
         <span class="pill" id="statBytes"><strong>—</strong></span>
         <span class="pill" id="statMask"><strong>—</strong></span>
       </div>
+      <p class="scan-note">
+        <span data-i18n="scanNote">分享或印刷前請掃描已儲存的檔案。</span>
+        <button class="btn btn-sec btn-xs" id="previewFixBtn" type="button" data-i18n="btnAutoFix">掃描優化</button>
+      </p>
 
       <div class="export-dock">
         <div class="png-split">
@@ -931,7 +947,8 @@ const I18N = {
     modalPrivacyP1:'ArtQR Studio 採用 100% 純前端離線架構。你的相片、Wi-Fi 密碼、名片資料與所有 QR Code 均只在瀏覽器記憶體中運算，絕不傳送至任何外部伺服器。',
     modalPrivacyP2:'即使完全斷開網路，所有功能（包含 PNG / 向量 SVG / WebP 匯出）依然可以正常運作。',
     kbPaste:'直接貼上剪貼簿相片', kbExport:'快速匯出高畫質 PNG', kbEsc:'關閉彈窗',
-    healthOk:'對比優良（估算）', healthWarn:'對比一般（估算）', healthBad:'對比偏低',
+    healthOk:'對比優良（估算）', healthWarn:'對比一般（估算）', healthBad:'有掃描風險',
+    scanNote:'分享或印刷前請掃描已儲存的檔案。',
     toastRandom:'已套用隨機風格（原相保持不變）', toastAutoFix:'已套用最佳掃描安全參數', toastReset:'已重置樣式設定',
     toastPalette:'已從相片提取協調配色', toastNoPhoto:'請先上傳相片或選擇範例', errOfflineNoPhoto:'請先上傳相片或選擇範例，再產生離線相片 QR Code', toastCopiedImg:'已複製圖片到剪貼簿',
     toastCopyImgFail:'瀏覽器不支援直接複製圖片，請使用下載 PNG', toastCopiedPayload:'已複製編碼字串', toastCopyPayloadFail:'無法複製，請檢查瀏覽器剪貼簿權限',
@@ -981,7 +998,8 @@ const I18N = {
     modalPrivacyP1:'ArtQR Studio runs 100% client-side inside your browser. Your photos, Wi-Fi passwords, vCards, and QR codes never leave your device.',
     modalPrivacyP2:'Works completely offline with zero external runtime dependencies.',
     kbPaste:'Paste image from clipboard', kbExport:'Quick export high-res PNG', kbEsc:'Close modal',
-    healthOk:'High contrast (estimate)', healthWarn:'Moderate contrast (estimate)', healthBad:'Risk',
+    healthOk:'High contrast (estimate)', healthWarn:'Moderate contrast (estimate)', healthBad:'Scan risk',
+    scanNote:'Scan the saved file before sharing or printing.',
     toastRandom:'Applied random QR style (photo untouched)', toastAutoFix:'Applied scan-safe parameters', toastReset:'Reset style to defaults',
     toastPalette:'Extracted harmonious palette from photo', toastNoPhoto:'Please upload a photo or select a sample first', errOfflineNoPhoto:'Please upload or select a photo before generating an Offline Photo QR code', toastCopiedImg:'Copied QR image to clipboard',
     toastCopyImgFail:'Clipboard image copy unsupported — use Download PNG', toastCopiedPayload:'Copied encoded payload', toastCopyPayloadFail:'Copy failed — check browser clipboard permissions',
@@ -1031,7 +1049,8 @@ const I18N = {
     modalPrivacyP1:'ArtQR Studio 采用 100% 纯前端离线架构。你的相片、Wi-Fi 密码、名片数据与所有二维码仅在浏览器内存中运算，绝不上传至任何外部服务器。',
     modalPrivacyP2:'即使完全断开网络，所有功能（包含 PNG / 矢量 SVG / WebP 导出）依然可以正常工作。',
     kbPaste:'直接粘贴剪贴板相片', kbExport:'快速导出高清 PNG', kbEsc:'关闭弹窗',
-    healthOk:'对比优良（估算）', healthWarn:'对比一般（估算）', healthBad:'对比偏低',
+    healthOk:'对比优良（估算）', healthWarn:'对比一般（估算）', healthBad:'有扫描风险',
+    scanNote:'分享或印刷前请扫描已保存的文件。',
     toastRandom:'已应用随机风格（原图保持不变）', toastAutoFix:'已应用最佳扫描安全参数', toastReset:'已重置样式设置',
     toastPalette:'已从相片提取协调配色', toastNoPhoto:'请先上传相片或选择示例', errOfflineNoPhoto:'请先上传相片或选择示例，再生成离线相片二维码', toastCopiedImg:'已复制图片到剪贴板',
     toastCopyImgFail:'浏览器不支持直接复制图片，请使用下载 PNG', toastCopiedPayload:'已复制编码字符串', toastCopyPayloadFail:'无法复制，请检查浏览器剪贴板权限',
@@ -1081,7 +1100,8 @@ const I18N = {
     modalPrivacyP1:'ArtQR Studio は 100% ブラウザ内で完結します。写真、Wi-Fi パスワード、名刺情報などが外部サーバーへ送信されることはありません。',
     modalPrivacyP2:'オフライン環境でも PNG / ベクター SVG / WebP の書き出しを含め全機能が動作します。',
     kbPaste:'クリップボードから写真を貼り付け', kbExport:'高画質 PNG を即時書き出し', kbEsc:'モーダルを閉じる',
-    healthOk:'高コントラスト（推定）', healthWarn:'中コントラスト（推定）', healthBad:'コントラスト低下',
+    healthOk:'高コントラスト（推定）', healthWarn:'中コントラスト（推定）', healthBad:'読み取りにくい可能性あり',
+    scanNote:'共有や印刷の前に、保存したファイルをスキャンしてください。',
     toastRandom:'ランダムスタイルを適用しました（写真はそのまま）', toastAutoFix:'読取安全パラメータを適用しました', toastReset:'スタイルをリセットしました',
     toastPalette:'写真から調和する配色を抽出しました', toastNoPhoto:'先に写真をアップロードしてください', errOfflineNoPhoto:'オフライン写真 QR コードを作成するには、先に写真を選択またはアップロードしてください', toastCopiedImg:'画像をクリップボードにコピーしました',
     toastCopyImgFail:'画像コピー非対応のため PNG ダウンロードをご利用ください', toastCopiedPayload:'エンコード文字列をコピーしました', toastCopyPayloadFail:'コピーできません。ブラウザのクリップボード権限を確認してください',
@@ -1537,13 +1557,34 @@ const QR = (() => {
     const g = ctx.createLinearGradient(x0,y0,x0+size,y0+size); g.addColorStop(0,c1); g.addColorStop(1,c2); return g;
   }
 
+  // Keep a continuous 7/5/3 finder in every style. Rounded corners and
+  // low-opacity accents leave the dark core and light ring intact.
+  const FINDER_RADII = new Map([
+    ['square', [0, 0, 0]],
+    ['cushion', [.85, .40, .65]],
+    ['circle', [1.35, .65, .90]],
+    ['leaf', [[1.35, .18, 1.35, .18], [.65, .12, .65, .12], [.90, .12, .90, .12]]],
+    ['dots', [.60, .24, .40]],
+    ['heart', [.95, .50, .75]],
+    ['star', [.75, .35, .55]],
+  ]);
+  const FINDER_ACCENT_OPACITY = .18;
+  function finderAccentPaths(style, cx, cy, mod) {
+    if (style === 'heart') return [svgHeart(cx, cy, mod*2)];
+    if (style === 'star') return [svgSparkle(cx, cy, mod*1.14)];
+    if (style === 'dots') {
+      return [[-.65,-.65], [.65,-.65], [0,0], [-.65,.65], [.65,.65]].map(([dx,dy]) => {
+        const x = f3(cx+dx*mod), y = f3(cy+dy*mod), r = f3(mod*.23);
+        return `M${x-r},${y}a${r},${r} 0 1 0 ${2*r},0a${r},${r} 0 1 0 ${-2*r},0z`;
+      });
+    }
+    return [];
+  }
+
   function drawFinderEye(ctx, x, y, modPx, style, eyeFill, blend, isPhoto, isTransClean) {
     const s7 = modPx*7, s5 = modPx*5, s3 = modPx*3, cx = x + s7/2, cy = y + s7/2;
-    let rO = 0, rM = 0, rI = 0;
-    if (style === 'cushion' || style === 'star' || style === 'heart') { rO = modPx*1.85; rM = modPx*1.25; rI = modPx*0.85; }
-    else if (style === 'circle') { rO = s7/2; rM = s5/2; rI = s3/2; }
-    else if (style === 'leaf') { rO = [modPx*2.3,modPx*.45,modPx*2.3,modPx*.45]; rM = [modPx*1.6,modPx*.35,modPx*1.6,modPx*.35]; rI = [modPx*1.05,modPx*.25,modPx*1.05,modPx*.25]; }
-    else if (style === 'dots') { rO = modPx*1.5; rM = modPx; rI = s3/2; }
+    const scale = radius => Array.isArray(radius) ? radius.map(r => r*modPx) : radius*modPx;
+    const [rO, rM, rI] = (FINDER_RADII.get(style) ?? FINDER_RADII.get('square')).map(scale);
 
     ctx.save();
     if (isPhoto) {
@@ -1558,25 +1599,14 @@ const QR = (() => {
         ctx.fillStyle = '#fff'; ctx.fillRect(x-modPx*.5, y-modPx*.5, s7+modPx, s7+modPx);
       }
     }
-    const drawCore = () => {
-      ctx.fillStyle = eyeFill;
-      if (style === 'star') { sparklePath(ctx, cx, cy, s3*0.58); ctx.fill(); }
-      else if (style === 'heart') { heartPath(ctx, cx, cy, s3*1.08); ctx.fill(); }
-      else { rrPath(ctx, x+modPx*2, y+modPx*2, s3, s3, rI); ctx.fill(); }
-    };
-    if (style === 'dots') {
-      if (isPhoto && blend === 'pure') { ctx.fillStyle = 'rgba(255,255,255,.68)'; rrPath(ctx,x+modPx,y+modPx,s5,s5,rM); ctx.fill(); }
-      ctx.fillStyle = eyeFill;
-      for (let dr=0; dr<7; dr++) for (let dc=0; dc<7; dc++) if (dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4)) { ctx.beginPath(); ctx.arc(x+(dc+.5)*modPx, y+(dr+.5)*modPx, modPx*.43, 0, Math.PI*2); ctx.fill(); }
-    } else if (isTransClean) {
-      ctx.fillStyle = eyeFill; rrPath(ctx,x,y,s7,s7,rO); ctx.fill();
-      ctx.globalCompositeOperation = 'destination-out'; rrPath(ctx,x+modPx,y+modPx,s5,s5,rM); ctx.fill();
-      ctx.globalCompositeOperation = 'source-over'; drawCore();
-    } else {
-      ctx.fillStyle = eyeFill; rrPath(ctx,x,y,s7,s7,rO); ctx.fill();
-      ctx.fillStyle = isPhoto ? (blend==='pure'?'rgba(255,255,255,.72)':(blend==='halo'?'rgba(255,255,255,.88)':'#fff')) : getCleanMid();
-      rrPath(ctx,x+modPx,y+modPx,s5,s5,rM); ctx.fill(); drawCore();
-    }
+    ctx.fillStyle = eyeFill; rrPath(ctx,x,y,s7,s7,rO); ctx.fill();
+    if (isTransClean) ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = isPhoto ? (blend==='pure'?'rgba(255,255,255,.72)':(blend==='halo'?'rgba(255,255,255,.88)':'#fff')) : getCleanMid();
+    rrPath(ctx,x+modPx,y+modPx,s5,s5,rM); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = eyeFill; rrPath(ctx,x+2*modPx,y+2*modPx,s3,s3,rI); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.globalAlpha = FINDER_ACCENT_OPACITY;
+    for (const path of finderAccentPaths(style, cx, cy, modPx)) ctx.fill(new Path2D(path));
     ctx.restore();
   }
 
@@ -1878,9 +1908,7 @@ const QR = (() => {
     out.push(`<g fill="${fillRef}" stroke="${fillRef}">${darkS.join('')}</g>`);
 
     const blend = $('finderBlend').value, midF = isPhoto?'#fff':getCleanMid(), midOp = isPhoto?(blend==='pure'?.72:(blend==='halo'?.88:1)):1;
-    const rO = state.eyeStyle==='circle'?3.5:(state.eyeStyle==='square'?0:(state.eyeStyle==='leaf'?[2.3,.45,2.3,.45]:1.85));
-    const rM = state.eyeStyle==='circle'?2.5:(state.eyeStyle==='square'?0:(state.eyeStyle==='leaf'?[1.6,.35,1.6,.35]:1.25));
-    const rI = state.eyeStyle==='circle'?1.5:(state.eyeStyle==='square'?0:(state.eyeStyle==='leaf'?[1.05,.25,1.05,.25]:.85));
+    const [rO, rM, rI] = FINDER_RADII.get(state.eyeStyle) ?? FINDER_RADII.get('square');
     [[ox,oy],[ox+qr.size-7,oy],[ox,oy+qr.size-7]].forEach(([fx,fy]) => {
       if (isPhoto) {
         if (blend==='halo') out.push(`<circle cx="${f3(fx+3.5)}" cy="${f3(fy+3.5)}" r="4.85" fill="url(#haloG)"/>`);
@@ -1890,17 +1918,14 @@ const QR = (() => {
         }
         else if (blend==='classic') out.push(`<rect x="${f3(fx-.5)}" y="${f3(fy-.5)}" width="8" height="8" fill="#fff"/>`);
       }
-      if (state.eyeStyle==='dots') {
-        for (let dr=0;dr<7;dr++) for (let dc=0;dc<7;dc++) if (dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4)) out.push(`<circle cx="${f3(fx+dc+.5)}" cy="${f3(fy+dr+.5)}" r=".43" fill="${eyeC}"/>`);
-      } else {
-        if (isTrans) out.push(`<path d="${svgRR(fx,fy,7,7,rO)} ${svgRR(fx+1,fy+1,5,5,rM)}" fill="${eyeC}" fill-rule="evenodd"/>`);
-        else {
-          out.push(`<path d="${svgRR(fx,fy,7,7,rO)}" fill="${eyeC}"/>`);
-          out.push(`<path d="${svgRR(fx+1,fy+1,5,5,rM)}" fill="${midF}" fill-opacity="${midOp}"/>`);
-        }
-        if (state.eyeStyle==='star') out.push(`<path d="${svgSparkle(fx+3.5,fy+3.5,1.74)}" fill="${eyeC}"/>`);
-        else if (state.eyeStyle==='heart') out.push(`<path d="${svgHeart(fx+3.5,fy+3.5,3.24)}" fill="${eyeC}"/>`);
-        else out.push(`<path d="${svgRR(fx+2,fy+2,3,3,rI)}" fill="${eyeC}"/>`);
+      if (isTrans) out.push(`<path d="${svgRR(fx,fy,7,7,rO)} ${svgRR(fx+1,fy+1,5,5,rM)}" fill="${eyeC}" fill-rule="evenodd"/>`);
+      else {
+        out.push(`<path d="${svgRR(fx,fy,7,7,rO)}" fill="${eyeC}"/>`);
+        out.push(`<path d="${svgRR(fx+1,fy+1,5,5,rM)}" fill="${midF}" fill-opacity="${midOp}"/>`);
+      }
+      out.push(`<path d="${svgRR(fx+2,fy+2,3,3,rI)}" fill="${eyeC}"/>`);
+      for (const path of finderAccentPaths(state.eyeStyle, fx+3.5, fy+3.5, 1)) {
+        out.push(`<path d="${path}" fill="#fff" fill-opacity="${FINDER_ACCENT_OPACITY}"/>`);
       }
     });
 
@@ -2392,6 +2417,7 @@ const QR = (() => {
   }
 
   on('autoFixBtn', 'click', () => { applyScanSafeStyle(); render(); showToast(t('toastAutoFix')); });
+  on('previewFixBtn', 'click', () => $('autoFixBtn').click());
   on('resetBtn', 'click', () => { applyScanSafeStyle(); render(); showToast(t('toastReset')); });
 
   on('exportJsonBtn', 'click', () => {
