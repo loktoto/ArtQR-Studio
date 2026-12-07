@@ -6,12 +6,13 @@
 
 The browser suite passed in Windows Chromium 158 and WebKit 27.2. ZBar decoded all 784 default-tuning combinations in each browser, plus all 784 at a 390 px Chromium touch viewport. The candidate HTML SHA-256 is `ffde95eca586cfc2815c1f4320a7059950e04a7d867f64300380dc583609ccbd`. [GitHub browser checks](https://github.com/loktoto/ArtQR-Studio/actions/runs/47775829819)
 
-ZBar and ZXing-C++ decoded the [Eiffel Tower sample](images/eiffel-tower-qr.png) at 1024, 512, 320 and 256 px wide. OpenCV did not decode this particular artistic sample at those widths.
+ZBar and ZXing-C++ decoded the [Eiffel Tower sample](images/examples/eiffel-tower-qr.png) at 1024, 512, 320 and 256 px wide. OpenCV did not decode this particular artistic sample at those widths.
 
 ## What the suite checks
 
 | Check | Scope |
 | --- | --- |
+| Documentation | Node checks relative links, section anchors and image paths in the README, guides and contribution templates |
 | QR encoder | 16 cases across four payload samples and four error-correction levels |
 | Full style matrix | ZBar decodes `https://example.com` from the Photo Fusion preview for 8 presets × 14 module patterns × 7 finder styles, starting with the bundled photo and default tuning |
 | Downloads | ZBar and OpenCV decode saved 1024, 2048 and 4096 px PNGs, representative vector SVGs and WebP when its encoder is available. Transparent PNG and SVG checks cover the Dots and Heart finder styles over white. |

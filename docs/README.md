@@ -1,13 +1,26 @@
 # ArtQR Studio documentation
 
-| I want to… | Go to |
-| --- | --- |
-| Create and export a QR code | [User guide](GUIDE.md) · [Eiffel Tower example](../README.md#photo-fusion-in-action) · [Desktop preview](images/desktop.jpg) · [Mobile preview](images/mobile.jpg) |
-| Run the editor or find a part of the code | [Development and source map](DEVELOPMENT.md) |
-| Reproduce a test or see what passed | [Testing and evidence](TESTING.md) |
-| Package, deploy or roll back a release | [Release guide](RELEASING.md) |
-| Report a problem or propose a change | [Contributing](../CONTRIBUTING.md) · [Private security reporting](../SECURITY.md) |
-| See what changed | [Changelog](../CHANGELOG.md) |
-| Support the project | [Voluntary support](support/README.md) |
+[Studio](https://artqr-studio.vercel.app/) · [Repository home](../README.md)
 
-[Repository home](../README.md)
+## Use the studio
+
+| Resource | Start here |
+| --- | --- |
+| [User guide](GUIDE.md) | Create, customize and export a QR in English, 繁體中文, 简体中文 or 日本語 |
+| [Photo Fusion example](../README.md#photo-fusion-in-action) | Original artwork and independently decoded output |
+| [Desktop screenshot](images/screenshots/desktop.jpg) · [Mobile screenshot](images/screenshots/mobile.jpg) | See the actual interface |
+| [Example assets](images/examples/) | Original photo and saved QR |
+
+## Build and maintain
+
+| Resource | Start here |
+| --- | --- |
+| [Development](DEVELOPMENT.md) | Local setup, architecture, source landmarks |
+| [Testing](TESTING.md) | Coverage, decoder evidence and reproducibility |
+| [Releasing](RELEASING.md) | Package, deploy, verify and roll back |
+| [Changelog](../CHANGELOG.md) | Release history |
+| [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md) | Report problems and submit changes |
+
+## Support
+
+[Voluntary support](support/README.md). All features remain free.

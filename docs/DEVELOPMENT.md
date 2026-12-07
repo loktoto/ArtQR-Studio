@@ -12,13 +12,35 @@ python -m http.server 8080
 
 Open `http://localhost:8080`. The app has no install step, runtime dependencies or backend.
 
+## Architecture
+
+The production artifact is one HTML file. Development tools are separate from the runtime.
+
+```mermaid
+flowchart LR
+    A[Content and photo] --> B[Browser-local editor state]
+    B --> C[UTF-8 QR encoder]
+    C --> D[QR matrix]
+    B --> E[Style and photo controls]
+    D --> F[Canvas and SVG renderers]
+    E --> F
+    F --> G[Preview and scan diagnostics]
+    F --> H[PNG / SVG / WebP]
+    B --> I[Style JSON]
+```
+
+The app processes images and encodes payloads entirely in the browser. Hosting providers may retain ordinary access logs. Release verification compares the HTML and security headers from each host with the reviewed candidate.
+
 ## Structure
 
 ```text
 index.html                 Standalone editor and application code
 _headers                   Cloudflare Pages response headers
 vercel.json                Vercel response headers
-docs/                      User guide, engineering docs and screenshots
+docs/                      User guide and engineering docs
+  images/examples/         Original artwork and verified QR exports
+  images/screenshots/      Desktop and mobile UI captures
+  support/                 Optional support
 tests/                     QR encoder and browser regression suites
 .github/                   Test workflows and issue and PR templates
 ```
@@ -40,7 +62,7 @@ Search for these landmarks in [index.html](../index.html).
 node --test tests/qr-encoder.test.cjs
 ```
 
-The encoder suite is dependency-free. Run the browser suite when changing the editor, rendering, exports or language layout.
+The dependency-free test command checks the QR encoder, local documentation links, section anchors and image paths. Run the browser suite when changing the editor, rendering, exports or language layout.
 
 ### Browser regression tests
 
