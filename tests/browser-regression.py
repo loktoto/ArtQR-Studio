@@ -194,7 +194,14 @@ with sync_playwright() as pw:
     page.locator('[data-tab=style]').click()
     page.locator('[data-bgmode=clean]').click()
     verify_preview()
-    print('PASS: clean mode independent preview decode')
+    page.locator('[data-canvas=transparent]').click()
+    version = page.locator('#statVer').inner_text().split()[0]
+    trans_svg = download(page, page.locator('#downloadSvgBtn').click, f'artqr-url-{version}.svg')
+    assert b'fill-rule="evenodd"' in trans_svg
+    trans_svg_img = read_image(cairosvg.svg2png(bytestring=trans_svg, output_width=960, background_color='white'))
+    verify_exported_qr(trans_svg_img)
+    page.locator('[data-canvas=white]').click()
+    print('PASS: clean mode and transparent SVG export decode cleanly')
     for lang in ('en', 'zh-Hant', 'zh-Hans', 'ja'):
         page.locator('#langSelect').select_option(lang)
         assert page.locator('html').get_attribute('lang') == lang

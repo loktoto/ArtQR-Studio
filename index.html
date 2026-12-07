@@ -1763,7 +1763,7 @@ const QR = (() => {
   // 5. VECTOR SVG EXPORTER
   // ============================================================================
   const f3 = n => +n.toFixed(3);
-  const svgRR = (x,y,w,h,r) => { const [tl,tr,br,bl]=Array.isArray(r)?r:[r,r,r,r]; return `M${f3(x+tl)},${f3(y)}H${f3(x+w-tr)}Q${f3(x+w)},${f3(y)} ${f3(x+w)},${f3(y+tr)}V${f3(y+h-br)}Q${f3(x+w)},${f3(y+h)} ${f3(x+w-br)},${f3(y+h)}H${f3(x+bl)}Q${f3(x)},${f3(y+h)} ${f3(x)},${f3(y+h-bl)}V${f3(y+tl)}Q${f3(x)},${f3(y)} ${f3(x+tl)},${f3(y)}Z`; };
+  const svgRR = (x,y,w,h,r) => { const [tl,tr,br,bl]=Array.isArray(r)?r:[r,r,r,r]; if(!tl&&!tr&&!br&&!bl) return `M${f3(x)},${f3(y)}H${f3(x+w)}V${f3(y+h)}H${f3(x)}Z`; return `M${f3(x+tl)},${f3(y)}H${f3(x+w-tr)}Q${f3(x+w)},${f3(y)} ${f3(x+w)},${f3(y+tr)}V${f3(y+h-br)}Q${f3(x+w)},${f3(y+h)} ${f3(x+w-br)},${f3(y+h)}H${f3(x+bl)}Q${f3(x)},${f3(y+h)} ${f3(x)},${f3(y+h-bl)}V${f3(y+tl)}Q${f3(x)},${f3(y)} ${f3(x+tl)},${f3(y)}Z`; };
   const svgSparkle = (cx,cy,r) => { const k=r*.3; return `M${f3(cx)},${f3(cy-r)}Q${f3(cx+k)},${f3(cy-k)} ${f3(cx+r)},${f3(cy)}Q${f3(cx+k)},${f3(cy+k)} ${f3(cx)},${f3(cy+r)}Q${f3(cx-k)},${f3(cy+k)} ${f3(cx-r)},${f3(cy)}Q${f3(cx-k)},${f3(cy-k)} ${f3(cx)},${f3(cy-r)}Z`; };
   const svgHeart = (cx,cy,s) => { const w=s*.54, h=s*.50, y0=cy-h*.28; return `M${f3(cx)},${f3(cy+h*.96)}C${f3(cx-w*1.15)},${f3(cy+h*.25)} ${f3(cx-w*1.15)},${f3(y0-h*.72)} ${f3(cx)},${f3(y0-h*.12)}C${f3(cx+w*1.15)},${f3(y0-h*.72)} ${f3(cx+w*1.15)},${f3(cy+h*.25)} ${f3(cx)},${f3(cy+h*.96)}Z`; };
 
@@ -1878,21 +1878,29 @@ const QR = (() => {
     out.push(`<g fill="${fillRef}" stroke="${fillRef}">${darkS.join('')}</g>`);
 
     const blend = $('finderBlend').value, midF = isPhoto?'#fff':getCleanMid(), midOp = isPhoto?(blend==='pure'?.72:(blend==='halo'?.88:1)):1;
-    const rO = state.eyeStyle==='circle'?3.5:(state.eyeStyle==='square'?0:1.85), rM = state.eyeStyle==='circle'?2.5:(state.eyeStyle==='square'?0:1.25), rI = state.eyeStyle==='circle'?1.5:(state.eyeStyle==='square'?0:.85);
+    const rO = state.eyeStyle==='circle'?3.5:(state.eyeStyle==='square'?0:(state.eyeStyle==='leaf'?[2.3,.45,2.3,.45]:1.85));
+    const rM = state.eyeStyle==='circle'?2.5:(state.eyeStyle==='square'?0:(state.eyeStyle==='leaf'?[1.6,.35,1.6,.35]:1.25));
+    const rI = state.eyeStyle==='circle'?1.5:(state.eyeStyle==='square'?0:(state.eyeStyle==='leaf'?[1.05,.25,1.05,.25]:.85));
     [[ox,oy],[ox+qr.size-7,oy],[ox,oy+qr.size-7]].forEach(([fx,fy]) => {
       if (isPhoto) {
         if (blend==='halo') out.push(`<circle cx="${f3(fx+3.5)}" cy="${f3(fy+3.5)}" r="4.85" fill="url(#haloG)"/>`);
-        else if (blend==='fitted') out.push(`<rect x="${f3(fx-.44)}" y="${f3(fy-.44)}" width="7.88" height="7.88" rx="${f3(rO+.3)}" fill="#fff" fill-opacity=".86"/>`);
+        else if (blend==='fitted') {
+          const rB = Array.isArray(rO) ? rO.map(v => v+.3) : (rO>0 ? rO+.3 : .4);
+          out.push(`<path d="${svgRR(fx-.44,fy-.44,7.88,7.88,rB)}" fill="#fff" fill-opacity=".86"/>`);
+        }
         else if (blend==='classic') out.push(`<rect x="${f3(fx-.5)}" y="${f3(fy-.5)}" width="8" height="8" fill="#fff"/>`);
       }
       if (state.eyeStyle==='dots') {
         for (let dr=0;dr<7;dr++) for (let dc=0;dc<7;dc++) if (dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4)) out.push(`<circle cx="${f3(fx+dc+.5)}" cy="${f3(fy+dr+.5)}" r=".43" fill="${eyeC}"/>`);
       } else {
-        out.push(`<rect x="${f3(fx)}" y="${f3(fy)}" width="7" height="7" rx="${rO}" fill="${eyeC}"/>`);
-        if (!isTrans) out.push(`<rect x="${f3(fx+1)}" y="${f3(fy+1)}" width="5" height="5" rx="${rM}" fill="${midF}" fill-opacity="${midOp}"/>`);
+        if (isTrans) out.push(`<path d="${svgRR(fx,fy,7,7,rO)} ${svgRR(fx+1,fy+1,5,5,rM)}" fill="${eyeC}" fill-rule="evenodd"/>`);
+        else {
+          out.push(`<path d="${svgRR(fx,fy,7,7,rO)}" fill="${eyeC}"/>`);
+          out.push(`<path d="${svgRR(fx+1,fy+1,5,5,rM)}" fill="${midF}" fill-opacity="${midOp}"/>`);
+        }
         if (state.eyeStyle==='star') out.push(`<path d="${svgSparkle(fx+3.5,fy+3.5,1.74)}" fill="${eyeC}"/>`);
         else if (state.eyeStyle==='heart') out.push(`<path d="${svgHeart(fx+3.5,fy+3.5,3.24)}" fill="${eyeC}"/>`);
-        else out.push(`<rect x="${f3(fx+2)}" y="${f3(fy+2)}" width="3" height="3" rx="${rI}" fill="${eyeC}"/>`);
+        else out.push(`<path d="${svgRR(fx+2,fy+2,3,3,rI)}" fill="${eyeC}"/>`);
       }
     });
 

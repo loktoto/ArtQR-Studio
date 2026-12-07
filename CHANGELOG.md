@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2026-12-07 — v2.5.0 production release
 
+- Fix transparent SVG exports (`cleanCanvas === 'transparent'`) so finder eyes emit hollow `fill-rule="evenodd"` cutouts instead of solid 7×7 blocks, and match asymmetric `leaf` finder-eye radii (and `fitted` blend arrays) in vector SVG output.
+- Extend `tests/browser-regression.py` to decode exported transparent SVG files via ZBar and OpenCV.
 - Use a shared Blob download path for PNG, SVG, WebP and style JSON. Retain the generated URL while the browser starts the download.
 - Explain when a browser cannot encode WebP. PNG and SVG remain available in that browser.
 - Expand desktop and touch regression coverage for saved exports and the Color Studio. Record the tested HTML hash and Git revision in the test evidence.

@@ -1,5 +1,11 @@
 # Testing and limitations
 
+## 2026-12-07 — transparent SVG fix and pre-release verification
+
+All 16 encoder tests passed (`node --test tests/qr-encoder.test.cjs`). The [browser regression suite](../tests/browser-regression.py) passed in Windows Chromium `158.0.8127.18` (with `resvg_py` rasterizing SVG exports in place of `cairosvg`, as `libcairo-2.dll` is not installed on the test host), covering all 17 assertion groups including transparent SVG export decoding (`fill-rule="evenodd"`). Extended local HTTP server checks with the `vercel.json` CSP/security headers also passed across UTF-8 CJK/emoji payloads, clipboard copy, all 5 frame styles, Offline Photo URI round-trip decoding, transparent PNG alpha + SVG, and Center Window `EC=H`.
+
+The verified LF `index.html` SHA-256 is `62968af48181dc52b1ce72030bd9ecd8ca28f86a7f8f406a6e3d80f9ae78982b`.
+
 ## 2026-12-06 — download and Color Studio regression
 
 All 16 encoder tests passed. The browser suite passed on macOS in Chromium 143, Firefox 144 and WebKit 26. It tested desktop and touch viewports, saved PNG, SVG and style JSON, and checked the Color Studio's editable hex values, mode pills and swatches. Chromium and Firefox also saved WebP. The tested WebKit build showed the PNG or SVG guidance when asked to export WebP. ZBar and OpenCV independently decoded the QR image exports.
