@@ -49,6 +49,8 @@ jobs:
           .venv/bin/python -m pip install -r tests/requirements.txt
           .venv/bin/python -m playwright install --with-deps chromium
       - name: Run core browser UAT
+        env:
+          SCHEDULED_SUITE: core
         run: |
           mkdir -p scheduled-results
           set -o pipefail
@@ -89,9 +91,12 @@ jobs:
           .venv/bin/python -m pip install -r tests/requirements.txt
           .venv/bin/python -m playwright install --with-deps chromium
       - name: Run full regression
+        env:
+          SCHEDULED_SUITE: full
         run: |
           mkdir -p scheduled-results
           set -o pipefail
+          .venv/bin/python -u tests/browser-scheduled-uat.py 2>&1 | tee scheduled-results/rotated-journey.log
           node --test tests/qr-encoder.test.cjs tests/docs-links.test.cjs 2>&1 | tee scheduled-results/node-tests.log
           .venv/bin/python -u tests/browser-regression.py --run-meta scheduled-results/run-meta.json 2>&1 | tee scheduled-results/browser-regression.log
       - name: Upload scheduled UAT results
