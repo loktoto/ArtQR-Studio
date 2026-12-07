@@ -102,7 +102,7 @@ Scan health is a **heuristic**, not a decoder or certification. Strong contrast,
 
 If ArtQR Studio is useful, star the repository, report bugs, suggest translations or voluntarily support development.
 
-☕ **[Buy me a coffee — voluntary support](docs/support/README.md)** via PayMe, FPS, Binance Pay or network-specific crypto. Donations never unlock features.
+☕ **[Buy me a coffee — voluntary support](docs/support/README.md)** via Binance Pay or network-specific crypto. Donations never unlock features.
 
 ## License
 
