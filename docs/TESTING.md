@@ -23,6 +23,12 @@ The [example gallery](product/GALLERY.md) documents how each saved Eiffel Tower 
 
 CI records the size and SHA-256 of the tested HTML, the browser and its version, and the Git revision when the HTML matches the checkout. [Browser workflow](https://github.com/loktoto/ArtQR-Studio/actions/workflows/browser-tests.yml)
 
+## Scheduled UAT
+
+The [Scheduled UAT workflow](../.github/workflows/scheduled-uat.yml) is configured for the lightweight core browser check at minutes 5, 10, 15, 20, 25, 30, 35, 40, 45, 50 and 55 of every hour. The full regression is configured for the top of each hour, and either suite can also be selected through `workflow_dispatch`. GitHub schedules run only from the default branch and may be delayed or dropped during high load, so this schedule starts only after merge; see [GitHub's schedule-event documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Core logs, screenshots on failure, and full-suite logs are uploaded from `scheduled-results/`; the existing `test-results/` evidence is not overwritten.
+
+The core check opens `index.html` in Chromium with a URL containing the GitHub run ID and attempt, then independently decodes the preview and downloaded PNG with ZBar and OpenCV at 1440×960 desktop, 390×844 touch and 320×720 compact viewports. These are Playwright emulated CSS viewports, not physical phones; native camera scanning, device pixel ratios, keyboards and real touch hardware still require testing on actual devices.
+
 ## Release history
 
 - **2026-12-07.** The original UAT counted 240 failed style combinations. A same-revision Windows Chromium retest reproduced all 224 Dots and Heart failures. The fix keeps a continuous locator ring and core in all seven styles and shares the geometry between Canvas and SVG. [Original QR readability report](https://github.com/loktoto/ArtQR-Studio/issues/13)
