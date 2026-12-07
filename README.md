@@ -6,9 +6,15 @@
 
 [繁體中文](docs/GUIDE.md#繁體中文) · [简体中文](docs/GUIDE.md#简体中文) · [日本語](docs/GUIDE.md#日本語)
 
-![ArtQR Studio desktop editor showing the Color Studio alongside a live Photo Fusion QR preview](docs/images/desktop.jpg)
+## Photo Fusion in action
 
-[Mobile preview](docs/images/mobile.jpg)
+| Original photo | QR exported from ArtQR Studio |
+| --- | --- |
+| <img src="docs/images/eiffel-tower-photo.jpg" width="250" alt="Daytime photograph of the Eiffel Tower from the Champ de Mars"> | <img src="docs/images/eiffel-tower-qr.png" width="312" alt="Blue artistic QR code that blends the Eiffel Tower photo into its dot pattern and reads Explore the Eiffel Tower"> |
+
+The saved code opens the official Eiffel Tower website. ZBar and ZXing recovered the URL from the PNG and from a 256 px copy. [Full-size QR](docs/images/eiffel-tower-qr.png) · [Destination](https://www.toureiffel.paris/en) · [Desktop editor](docs/images/desktop.jpg) · [Mobile editor](docs/images/mobile.jpg)
+
+Photo by NYC-Man2026, cropped and blended for the QR. [Original photo](https://commons.wikimedia.org/wiki/File:Eiffel_Tower_from_the_Champ_de_Mars_under_a_clear_blue_sky,_Paris.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ## Why use ArtQR Studio?
 

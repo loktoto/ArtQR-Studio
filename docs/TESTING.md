@@ -4,7 +4,9 @@
 
 ## v2.5.0 candidate
 
-Windows Chromium 158 and WebKit 27.2 each decoded all 784 default-tuning combinations with ZBar. The candidate HTML SHA-256 is `ffde95eca586cfc2815c1f4320a7059950e04a7d867f64300380dc583609ccbd`.
+The browser suite passed in Windows Chromium 158 and WebKit 27.2. ZBar decoded all 784 default-tuning combinations in each browser, plus all 784 at a 390 px Chromium touch viewport. The candidate HTML SHA-256 is `ffde95eca586cfc2815c1f4320a7059950e04a7d867f64300380dc583609ccbd`. [GitHub browser checks](https://github.com/loktoto/ArtQR-Studio/actions/runs/47775829819)
+
+ZBar and ZXing-C++ decoded the [Eiffel Tower sample](images/eiffel-tower-qr.png) at 1024, 512, 320 and 256 px wide. OpenCV did not decode this particular artistic sample at those widths.
 
 ## What the suite checks
 
