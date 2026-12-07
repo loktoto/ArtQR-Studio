@@ -1,49 +1,73 @@
 # Development and deployment
 
+[Documentation](README.md) · [User guide](GUIDE.md) · [Testing](TESTING.md) · [Releasing](RELEASING.md)
+
 ## Local use
-No npm dependencies or build step. Download the repository and open index.html, or serve it locally:
+
+Open [index.html](../index.html) in a browser or serve the checkout over localhost to try features such as clipboard access.
 
 ```sh
-python3 -m http.server 8080
+python -m http.server 8080
 ```
-Open http://localhost:8080. The browser handles encoding, photo processing and exports.
+
+Open `http://localhost:8080`. The app has no install step, runtime dependencies or backend.
 
 ## Structure
-- index.html: UI, CSS, QR encoder, renderer and localization.
-- docs/: multilingual guide, test notes, support details.
-- tests/: dependency-free encoder tests and Playwright browser regression.
-- vercel.json and _headers: static hosting security headers.
 
-## Hosting
-Vercel production: https://artqr-studio.vercel.app/
-Cloudflare Pages mirror: https://artqr-studio.pages.dev/
+```text
+index.html                 Standalone editor and application code
+_headers                   Cloudflare Pages response headers
+vercel.json                Vercel response headers
+docs/                      User guide, engineering docs and screenshots
+tests/                     QR encoder and browser regression suites
+.github/                   Test workflows and issue and PR templates
+```
 
-Both are deployed directly from the repository snapshot (`index.html`, with `vercel.json` for Vercel and `_headers` for Cloudflare Pages) via provider APIs rather than automatic Git integrations. To update, redeploy the reviewed `index.html` (and `_headers` / `vercel.json` security headers) on both providers. For a future Git-linked setup, connect this repository in the provider dashboard and set framework to Other, build command empty, and output directory to the root folder containing `index.html`.
+Search for these landmarks in [index.html](../index.html).
 
-See the [release guide](RELEASING.md) for packaging, post-deployment checks and rollback.
-
-Do not upload credentials or enable paid services without reviewing costs. No custom domain, environment variables or backend are needed. Cloudflare Pages serves static `index.html` and `_headers` directly without using a `workers.dev` account subdomain or Worker request quotas.
+| Area | Code landmark |
+| --- | --- |
+| Styles and editor markup | `<style>` and `<main class="workspace">` |
+| Interface languages and state | `I18N`, `state` and `applyI18n()` |
+| Content and QR encoding | `buildPayload()` and `QR.encode()` |
+| Preview, raster exports and vector exports | `renderQRToCanvas()` and `buildScalableSVG()` |
+| Finder geometry shared by the renderers | `FINDER_RADII` and `finderAccentPaths()` |
+| Scan feedback, reset and color controls | `updateDiagnostics()`, `applyScanSafeStyle()` and `syncColorUI()` |
 
 ## Testing
-Run node --test tests/qr-encoder.test.cjs. Test final graphics with real scanners and check the four languages and mobile/desktop browsers before releases.
-
-## Browser regression tests
-
-Use Python 3.12 or 3.13. On Debian/Ubuntu, install the native decoder/rasterizer libraries, create an isolated environment and install Chromium:
 
 ```sh
-sudo apt-get update && sudo apt-get install -y libzbar0 libcairo2
-python3 -m venv .venv
+node --test tests/qr-encoder.test.cjs
+```
+
+The encoder suite is dependency-free. Run the browser suite when changing the editor, rendering, exports or language layout.
+
+### Browser regression tests
+
+Use Python 3.12 or 3.13. On Debian or Ubuntu, install ZBar and the test packages in an isolated environment.
+
+```sh
+sudo apt-get update && sudo apt-get install -y libzbar0
+python -m venv .venv
 . .venv/bin/activate
 python -m pip install -r tests/requirements.txt
 python -m playwright install --with-deps chromium
 python tests/browser-regression.py --run-meta test-results/run-meta.json
 ```
 
-For a preinstalled Chromium, set `CHROMIUM_PATH` to its executable. To run the suite in Firefox, install it with `python -m playwright install firefox` and run `PLAYWRIGHT_BROWSER=firefox python tests/browser-regression.py`.
+On Windows, use the equivalent virtual environment commands from PowerShell.
 
-The suite records the browser, SHA-256 of the HTML it tested, and Git revision when the HTML matches the checkout's `HEAD`. For edited HTML and files copied out of Git, the hash still identifies the bytes and the revision is `null`. CI uploads this record as `browser-regression-metadata`.
+```powershell
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r tests/requirements.txt
+.venv/Scripts/python.exe -m playwright install chromium
+.venv/Scripts/python.exe tests/browser-regression.py --run-meta test-results/run-meta.json
+```
 
-The suite exercises restricted storage and checks real PNG, SVG and JSON downloads at desktop and touch viewport sizes. It also checks WebP downloads on browsers with a WebP canvas encoder and verifies that other browsers direct users to PNG or SVG. ZBar and OpenCV independently decode the QR images. Hosted access and physical device scanning require separate checks. Only the test environment needs these dependencies.
+Set `CHROMIUM_PATH` to use an existing Chromium executable. Install Firefox or WebKit with Playwright and set `PLAYWRIGHT_BROWSER` to `firefox` or `webkit` to run the same suite there. In a scheduled runner, invoke this suite directly from a current checkout so its assertions and recorded revision stay in sync.
 
-For an existing scheduled runner, invoke this same command from the checkout to keep the assertions and recorded revision in sync with the repository. The suite accepts a path to a specific HTML file as its first argument.
+The suite accepts an HTML path as its first argument. With `--run-meta`, it writes the browser version and SHA-256 of the tested file. It includes the Git commit when the HTML matches the checkout's `HEAD`. GitHub Actions saves this as `browser-regression-metadata`. See [coverage and release checks](TESTING.md).
+
+## Hosting
+
+[Vercel](https://artqr-studio.vercel.app/) and the [Cloudflare Pages mirror](https://artqr-studio.pages.dev/) use separate static snapshot deployments. The release files are `index.html` and the appropriate host header configuration. No database, environment variables or build command are required. Follow the [release guide](RELEASING.md) to deploy one verified revision to both hosts and confirm their responses match.

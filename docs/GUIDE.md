@@ -1,10 +1,12 @@
 # ArtQR Studio — User guide
 
+[Documentation](README.md) · [Open the studio](https://artqr-studio.vercel.app/)
+
 ## English
 1. Select Content, choose the payload type and enter your own information.
 2. Select Style & Photo. Choose Photo Fusion for a background picture or Clean Artistic for a plain/transparent canvas.
 3. Upload or paste a photo, or select a generated sample. Use the preset buttons and pattern/eye cards; adjust colors, zoom, opacity and filters.
-4. Open Pro controls for error correction, quiet zone, mask, logo, frame and style JSON. Choose Scan Optimization when readability is poor.
+4. Open Pro Tuning for error correction, quiet zone, mask, logo, frame and style JSON. Use Scan-Safe Fix if your export is difficult to scan.
 5. Export PNG, WebP or SVG. Verify the exported QR on a real scanner before sharing/printing. SVG photo artwork may include raster imagery.
 6. Save the HTML locally for offline use; export style JSON for style reuse (not a full photo/project backup).
 7. Offline Photo embeds a highly compressed image data URI in the QR payload. Many camera apps cannot display it; use compatible software. Never publish sensitive QR content.

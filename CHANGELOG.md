@@ -1,6 +1,13 @@
 # Changelog
 
-## 2026-12-07 — v2.5.0 production release
+## 2026-12-07 — v2.5.0 release candidate
+
+- Keep the locator ring and center continuous in all seven finder styles. Dots, Star and Heart use accents inside the dark core. Canvas and SVG share the same finder geometry.
+- Give the mobile language selector enough room for all four labels. Put Scan-Safe Fix and final-scan guidance next to the preview.
+- Check the full preset, pattern and finder matrix with ZBar and independently decode the formerly failing finder styles in saved exports.
+- Add a documentation index, a source map and a sourced product comparison.
+
+### Earlier v2.5.0 release preparation
 
 - Fix transparent SVG exports (`cleanCanvas === 'transparent'`) so finder eyes emit hollow `fill-rule="evenodd"` cutouts instead of solid 7×7 blocks, and match asymmetric `leaf` finder-eye radii (and `fitted` blend arrays) in vector SVG output.
 - Extend `tests/browser-regression.py` to decode exported transparent SVG files via ZBar and OpenCV.
