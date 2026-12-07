@@ -9,17 +9,6 @@
 [![Browser and decoder checks](https://github.com/loktoto/ArtQR-Studio/actions/workflows/browser-tests.yml/badge.svg?branch=main)](https://github.com/loktoto/ArtQR-Studio/actions/workflows/browser-tests.yml)
 [![Encoder and documentation checks](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml/badge.svg?branch=main)](https://github.com/loktoto/ArtQR-Studio/actions/workflows/encoder-tests.yml)
 
-## Where ArtQR Studio wins
-
-| Your job | What you get with ArtQR Studio | What the alternative does well |
-| --- | --- | --- |
-| **Make a photograph part of the QR** | Edit the crop, palette, opacity and QR geometry yourself. The photo workflow is free and the saved code points directly to your destination. | AriaQR offers paid picture codes with automated scan verification and editable links. [AriaQR](https://ariaqr.com/artistic-qr-code-generator) |
-| **Finish the design without internet** | Save one HTML file. Open it offline, import a photo, and export PNG or SVG. CI tests that exact workflow and checks for zero HTTP(S) requests. | PrivBay offers browser-local halftone PNGs with automatic on-device decoding. [PrivBay](https://privbay.com/qr-code-with-image/) |
-| **Deliver a reusable artwork file** | Make a clean vector QR or export a photo-blended design from the same workspace. Choose SVG, PNG up to 4096 px, or WebP where supported. | QRCode Monkey offers logo and shape customization for SVG, with EPS and PDF for classic codes. [QRCode Monkey](https://www.qrcode-monkey.com/) |
-| **Keep control of a printed link** | Encode your own published URL. The saved code can be scanned independently of ArtQR Studio hosting. | Bitly offers scan analytics and can redirect a printed code to a new destination. [Bitly](https://bitly.com/pages/products/qr-codes/) |
-
-[Compare six QR tools by workflow](docs/product/COMPARISON.md)
-
 ## Photo Fusion in action
 
 One destination, two actual exports. Photo Fusion uses the photograph throughout the QR artwork. Clean Artistic keeps the layout simple for a label, menu or sign.
@@ -32,6 +21,17 @@ One destination, two actual exports. Photo Fusion uses the photograph throughout
 Both designs encode the [official Eiffel Tower website](https://www.toureiffel.paris/en). Photo by NYC-Man2026, adapted for the fused QR. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Original photo, settings and decoder results](docs/product/GALLERY.md)
 
 [Desktop workspace](docs/images/screenshots/desktop.jpg) · [Mobile preview](docs/images/screenshots/mobile.jpg)
+
+## Where ArtQR Studio wins
+
+| Your job | What you get with ArtQR Studio | What the alternative does well |
+| --- | --- | --- |
+| **Make a photograph part of the QR** | Edit the crop, palette, opacity and QR geometry yourself. The photo workflow is free and the saved code points directly to your destination. | AriaQR offers paid picture codes with automated scan verification and editable links. [AriaQR](https://ariaqr.com/artistic-qr-code-generator) |
+| **Finish the design without internet** | Save one HTML file. Open it offline, import a photo, and export PNG or SVG. CI tests that exact workflow and checks for zero HTTP(S) requests. | PrivBay offers browser-local halftone PNGs with automatic on-device decoding. [PrivBay](https://privbay.com/qr-code-with-image/) |
+| **Deliver a reusable artwork file** | Make a clean vector QR or export a photo-blended design from the same workspace. Choose SVG, PNG up to 4096 px, or WebP where supported. | QRCode Monkey offers logo and shape customization for SVG, with EPS and PDF for classic codes. [QRCode Monkey](https://www.qrcode-monkey.com/) |
+| **Keep control of a printed link** | Encode your own published URL. The saved code can be scanned independently of ArtQR Studio hosting. | Bitly offers scan analytics and can redirect a printed code to a new destination. [Bitly](https://bitly.com/pages/products/qr-codes/) |
+
+[Compare six QR tools by workflow](docs/product/COMPARISON.md)
 
 ## Make your first QR
 
