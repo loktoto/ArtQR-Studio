@@ -1,0 +1,109 @@
+name: Scheduled UAT
+
+on:
+  schedule:
+    - cron: '5,10,15,20,25,30,35,40,45,50,55 * * * *'
+    - cron: '0 * * * *'
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Test suite to run
+        required: true
+        default: core
+        type: choice
+        options:
+          - core
+          - full
+
+permissions:
+  contents: read
+
+env:
+  SCHEDULED_RESULTS_DIR: scheduled-results
+
+jobs:
+  core:
+    concurrency:
+      group: scheduled-artqr-core-${{ github.ref }}
+      cancel-in-progress: false
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule != '0 * * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.suite == 'core')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/ms-playwright
+          key: scheduled-uat-${{ runner.os }}-${{ hashFiles('tests/requirements.txt') }}
+      - name: Install Python, ZBar and Chromium dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libzbar0
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r tests/requirements.txt
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Run core browser UAT
+        env:
+          SCHEDULED_SUITE: core
+        run: |
+          mkdir -p scheduled-results
+          set -o pipefail
+          .venv/bin/python -u tests/browser-scheduled-uat.py 2>&1 | tee scheduled-results/core.log
+      - name: Upload scheduled UAT results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scheduled-uat-core-${{ github.run_id }}-${{ github.run_attempt }}
+          path: scheduled-results/
+          if-no-files-found: warn
+          retention-days: 14
+
+  full:
+    concurrency:
+      group: scheduled-artqr-full-${{ github.ref }}
+      cancel-in-progress: false
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 * * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.suite == 'full')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/ms-playwright
+          key: scheduled-uat-${{ runner.os }}-${{ hashFiles('tests/requirements.txt') }}
+      - name: Install Python, ZBar and Chromium dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libzbar0
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r tests/requirements.txt
+          .venv/bin/python -m playwright install --with-deps chromium
+      - name: Run full regression
+        env:
+          SCHEDULED_SUITE: full
+        run: |
+          mkdir -p scheduled-results
+          set -o pipefail
+          .venv/bin/python -u tests/browser-scheduled-uat.py 2>&1 | tee scheduled-results/rotated-journey.log
+          node --test tests/qr-encoder.test.cjs tests/docs-links.test.cjs 2>&1 | tee scheduled-results/node-tests.log
+          .venv/bin/python -u tests/browser-regression.py --run-meta scheduled-results/run-meta.json 2>&1 | tee scheduled-results/browser-regression.log
+      - name: Upload scheduled UAT results
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scheduled-uat-full-${{ github.run_id }}-${{ github.run_attempt }}
+          path: scheduled-results/
+          if-no-files-found: warn
+          retention-days: 14
